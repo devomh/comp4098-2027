@@ -1,0 +1,841 @@
+---
+title: "The Data Lifecycle: exercises"
+unit: "I"
+lesson: 1
+type: exercises
+tags: [data lifecycle, web API, JSON, one-table queries, transactional work, analytical work, transactions, ACID]
+difficulty: introductory
+---
+
+# The Data Lifecycle: exercises
+
+> **Concept page:** [The Data Lifecycle: From an Earthquake Catalog to an Answer](l01_concept_data_lifecycle.qmd). Read it first.
+
+All the exercises are done by hand: you never need to run code. Try each one before you open its solution.
+Exercise 4 goes **step by step**, and its button **Try another** gives you the same exercise with another number.
+
+## From the source to the table
+
+#### Exercise 1 (Basic)
+
+An online shop does these seven tasks. Name the stage of the data lifecycle of each one, and give a reason of a few words.
+
+1. The web page sends each order the moment it is paid.
+2. The order is written in the database before the buyer sees "thank you".
+3. Dates written in two ways are put in one.
+4. The manager gets the sales by town for last month.
+5. Orders more than five years old go to files in cheap storage, with a description of each column.
+6. Every night a program asks the delivery company's API where the packages are.
+7. Two accounts of the same person, with two e-mail addresses, are joined.
+
+::: {.solucion}
+**Answer:** 1 capture, 2 store, 3 process, 4 analyze, 5 archive, 6 capture, 7 process.
+
+| Task | Stage | Reason |
+|:---------|:----|:-------------------|
+| 1. An order is sent | capture | The order is recorded as it happens. |
+| 2. An order is written | store | It is put where the shop can find it again. |
+| 3. Dates in one form | process | The data is cleaned, to be used later. |
+| 4. Sales by town | analyze | The data answers a question. |
+| 5. Old orders to files | archive | They leave daily use, and are kept with what a reader will need. |
+| 6. Where the packages are | capture | The data is born outside the shop, and here it comes in. |
+| 7. Two accounts joined | process | Two records of one person become one. |
+
+Task 6 is done by a program, but that does not make it "process". The stage depends on what happens to the data, not on who does
+the work: here new data arrives.
+
+Task 5 also puts data in a place, as task 2 does. The difference is the purpose: these orders are no longer in daily use. The
+description of the columns is part of the task. Without it, a reader may not know in some years what each column means.
+:::
+
+#### Exercise 2 (Intermediate)
+
+This exercise uses the earthquake service of [section 2 of the concept page](l01_concept_data_lifecycle.qmd#c2-request). Its times are
+UTC, and Puerto Rico's clock is UTC minus 4 hours.
+
+**(a)** You want the earthquakes of magnitude 4 or more of July 3, 2020, by Puerto Rico's clock. The box around Puerto Rico is already
+in the address. Write the conditions `starttime`, `endtime` and `minmagnitude`.
+
+**(b)** Another address has `format=geojson`, `starttime=2020-07-03` and `minmagnitude=4`, and nothing else. What does it ask for?
+
+**(c)** Suppose that the answer to your request in (a) announces 3 events, as many as our saved copy has for that day. With what do you
+compare that number? May the number change next year?
+
+::: {.solucion}
+**Answer:** (a) from `2020-07-03T04:00:00` to `2020-07-04T04:00:00`, with `minmagnitude=4`; (b) the earthquakes of the whole world since
+that day, and the service refuses; (c) with the number of events in the list of the same answer, and yes, it may change.
+
+**(a)** The day starts here at midnight, when it is already 4 in the morning UTC. It ends 24 hours later:
+
+```text
+starttime=2020-07-03T04:00:00
+endtime=2020-07-04T04:00:00
+minmagnitude=4
+```
+
+In this request, capture decides the clock. The UTC day of July 3 ends at 8 at night in Puerto Rico, so it leaves out the last 4 hours
+of our July 3. If you ask for the UTC day, no later stage can recover those hours from that answer.
+
+**(b)** There is no box, so it asks for the whole world. There is no `endtime`, so it asks from midnight UTC of July 3, 2020 until now.
+That is more than 20,000 earthquakes, the limit for one answer, so the service refuses (tried on 2026-12-14).
+
+**(c)** Count the events in the list `features` of that same answer, and compare. If the list does not have 3, something went wrong. If it has
+3, nothing shows that the answer was cut short. Next year the same request may announce another number, because the catalog is corrected.
+:::
+
+::: {.error-comun}
+To go from Puerto Rico's clock to UTC, a student subtracts the 4 hours:
+
+```text
+starttime=2020-07-02T20:00:00
+```
+
+Incorrect: UTC is ahead of our clock, not behind it. Midnight here is 4 in the morning UTC, so the 4 hours are added:
+
+```text
+starttime=2020-07-03T04:00:00
+```
+:::
+
+#### Exercise 3 (Intermediate)
+
+The shop's API answers a request with two orders. In Python, the answer has been read into the variable `answer`:
+
+```json
+{
+  "orders": [
+    {
+      "id": 110,
+      "placed": "2026-03-07T01:30:00Z",
+      "customer": {"name": "Ana", "town": "Humacao"},
+      "items": [
+        {"product": "novel", "price": 18, "quantity": 2},
+        {"product": "chess set", "price": 30, "quantity": 1}
+      ]
+    },
+    {
+      "id": 111,
+      "placed": "2026-03-07T15:10:00Z",
+      "customer": {"name": "Pedro", "town": "Ponce"},
+      "items": [
+        {"product": "novel", "price": 18, "quantity": 1}
+      ]
+    }
+  ]
+}
+```
+
+The `Z` at the end of a time means that it is UTC. Prices are in dollars.
+
+**(a)** Write the path to the town of the first order, and the path to the price of its second item.
+
+**(b)** Write the table with one row per order and the columns `order_id`, `day` (in Puerto Rico), `customer`, `town` and `total`. The total is
+the price times the quantity, added over the items of the order.
+
+**(c)** Write the table with one row per item and the columns `order_id`, `product`, `price` and `quantity`. Which of the two tables says how
+many novels were sold?
+
+**(d)** Suppose that each row of the table in (c) also had the `total` of its order. What would that column add up to? What should the sales
+add up to?
+
+::: {.solucion}
+**Answer:** (a) `answer["orders"][0]["customer"]["town"]` and\
+`answer["orders"][0]["items"][1]["price"]`; (b) two rows, with totals of 66 and
+18 dollars; (c) three rows, and this table says that 3 novels were sold; (d) it would add up to 150, and the sales are 84 dollars.
+
+**(a)** Positions in a list start at 0, so the first order is `[0]` and its second item is `[1]`. With `[2]`, Python looks for a third
+item, and this order has two.
+
+**(b)** The totals of the two orders:
+
+$$
+\begin{aligned}
+18 \cdot 2 + 30 \cdot 1 &= 66 && \text{order 110} \\
+18 \cdot 1 &= 18 && \text{order 111}
+\end{aligned}
+$$
+
+The first order was placed at 01:30 UTC of March 7, and that is 21:30 of March 6 in Puerto Rico. The second was placed at 11:10 of March 7.
+
+~~~text
+order_id  day         customer  town     total
+110       2026-03-06  Ana       Humacao  66
+111       2026-03-07  Pedro     Ponce    18
+~~~
+
+**(c)** One row per item:
+
+~~~text
+order_id  product    price  quantity
+110       novel      18     2
+110       chess set  30     1
+111       novel      18     1
+~~~
+
+This second table answers the question, because the first one has no products. Add the quantities of the rows with `novel`: $2 + 1 = 3$.
+Two rows say `novel`, but a row is not a novel: the first of them sold two.
+
+**(d)** The total of order 110 would be written twice, once for each of its items:
+
+$$
+\begin{aligned}
+66 + 66 + 18 &= 150 && \text{one total per item} \\
+66 + 18 &= 84 && \text{one total per order}
+\end{aligned}
+$$
+
+The shop sold 84 dollars. A number that belongs to an order was copied onto rows that are items, and the sum counted it again.
+:::
+
+## Questions for one table
+
+Exercises 4, 5, 6 and 9 use the shop's table `orders`. It has one row per order, and `total` is in dollars. The data is invented, and nothing
+is missing in it.
+
+| order_id | day | customer | town | category | total |
+|--:|:--|:--|:--|:--|--:|
+| 101 | 2026-03-02 | Ana | Humacao | books | 40 |
+| 102 | 2026-03-02 | Luis | Caguas | games | 60 |
+| 103 | 2026-03-03 | Marta | Humacao | music | 25 |
+| 104 | 2026-03-03 | Ana | Humacao | games | 60 |
+| 105 | 2026-03-04 | Pedro | Ponce | books | 35 |
+| 106 | 2026-03-05 | Luis | Caguas | music | 30 |
+| 107 | 2026-03-05 | Rosa | Caguas | books | 95 |
+| 108 | 2026-03-06 | Marta | Humacao | games | 75 |
+| 109 | 2026-03-06 | Pedro | Ponce | games | 15 |
+
+A question often has more than one good query. If yours is not the one in the solution but asks for the same thing and returns the same rows,
+it is right too.
+
+#### Exercise 4 (Basic)
+
+:::::: {.variantes}
+::::: {.variante}
+Follow this query on the table `orders`, one clause at a time, and give its result:
+
+```sql
+SELECT town, COUNT(*) AS n, SUM(total) AS sales
+FROM orders
+WHERE total >= 40
+GROUP BY town
+ORDER BY sales DESC
+LIMIT 1
+```
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Rows left after `WHERE`: [$5$]{.casilla}
+:::
+
+::: {.paso}
+Groups that `GROUP BY town` makes with those rows: [$2$]{.casilla}
+:::
+
+::: {.paso}
+The first group after `ORDER BY sales DESC` is
+
+- [Humacao]{.correcta}
+- Caguas
+
+  Caguas comes first if you leave out order 101 by mistake. Its total is exactly 40, and `>=` keeps it.
+- Ponce
+
+  The orders from Ponce are of 35 and 15 dollars. `WHERE` leaves both out, so Ponce has no group.
+:::
+
+::: {.paso}
+In the row of the result:
+
+- `n` is [$3$]{.casilla}
+
+- `sales` is [$175$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Answer:** $5$ rows are left, in $2$ groups. The result is one row: Humacao, with $n = 3$ and sales of $175$ dollars.
+
+1. `FROM orders` takes the 9 rows.
+2. `WHERE total >= 40` keeps the orders 101, 102, 104, 107 and 108. Order 101 is exactly 40, and it stays.
+3. `GROUP BY town` makes two groups: Humacao, with 101, 104 and 108, and Caguas, with 102 and 107.
+4. `SELECT` gives one row for each group, with its count and its sum:
+
+$$
+\begin{aligned}
+40 + 60 + 75 &= 175 && \text{Humacao, 3 orders} \\
+60 + 95 &= 155 && \text{Caguas, 2 orders}
+\end{aligned}
+$$
+
+5. `ORDER BY sales DESC` puts Humacao first, and `LIMIT 1` keeps that row.
+
+~~~text
+town     n  sales
+Humacao  3  175
+~~~
+
+The sum is computed after the `WHERE`. In the whole table Humacao has 200 dollars, but order 103, of 25, did not pass.
+:::
+:::::
+
+::::: {.variante}
+Follow this query on the table `orders`, one clause at a time, and give its result:
+
+```sql
+SELECT town, COUNT(*) AS n, SUM(total) AS sales
+FROM orders
+WHERE total >= 60
+GROUP BY town
+ORDER BY sales DESC
+LIMIT 1
+```
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Rows left after `WHERE`: [$4$]{.casilla}
+:::
+
+::: {.paso}
+Groups that `GROUP BY town` makes with those rows: [$2$]{.casilla}
+:::
+
+::: {.paso}
+The first group after `ORDER BY sales DESC` is
+
+- Humacao
+
+  Humacao is first in the whole table. Here `WHERE` took out its orders 101 and 103 before the sums.
+- [Caguas]{.correcta}
+- Ponce
+
+  The orders from Ponce are of 35 and 15 dollars. `WHERE` leaves both out, so Ponce has no group.
+:::
+
+::: {.paso}
+In the row of the result:
+
+- `n` is [$2$]{.casilla}
+
+- `sales` is [$155$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Answer:** $4$ rows are left, in $2$ groups. The result is one row: Caguas, with $n = 2$ and sales of $155$ dollars.
+
+`WHERE total >= 60` keeps the orders 102, 104, 107 and 108. Two of them, 102 and 104, are exactly 60. The groups are:
+
+$$
+\begin{aligned}
+60 + 95 &= 155 && \text{Caguas, 2 orders} \\
+60 + 75 &= 135 && \text{Humacao, 2 orders}
+\end{aligned}
+$$
+
+`ORDER BY` puts Caguas first, and `LIMIT 1` keeps that row.
+
+~~~text
+town    n  sales
+Caguas  2  155
+~~~
+:::
+:::::
+
+::::: {.variante}
+Follow this query on the table `orders`, one clause at a time, and give its result:
+
+```sql
+SELECT town, COUNT(*) AS n, SUM(total) AS sales
+FROM orders
+WHERE total >= 30
+GROUP BY town
+ORDER BY sales DESC
+LIMIT 1
+```
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Rows left after `WHERE`: [$7$]{.casilla}
+:::
+
+::: {.paso}
+Groups that `GROUP BY town` makes with those rows: [$3$]{.casilla}
+:::
+
+::: {.paso}
+The first group after `ORDER BY sales DESC` is
+
+- Ponce
+
+  Ponce has a group here, but with one order, of 35 dollars. It is the last of the three.
+- Humacao
+
+  Humacao comes first if you leave out order 106 by mistake. Its total is exactly 30, and `>=` keeps it.
+- [Caguas]{.correcta}
+:::
+
+::: {.paso}
+In the row of the result:
+
+- `n` is [$3$]{.casilla}
+
+- `sales` is [$185$]{.casilla}
+:::
+:::
+
+::: {.solucion}
+**Answer:** $7$ rows are left, in $3$ groups. The result is one row: Caguas, with $n = 3$ and sales of $185$ dollars.
+
+`WHERE total >= 30` takes out 103 and 109, and keeps the other seven orders. Order 106 is exactly 30, and it stays. The groups are:
+
+$$
+\begin{aligned}
+60 + 30 + 95 &= 185 && \text{Caguas, 3 orders} \\
+40 + 60 + 75 &= 175 && \text{Humacao, 3 orders}
+\end{aligned}
+$$
+
+Ponce has one order, of 35 dollars. `ORDER BY` puts Caguas first, and `LIMIT 1` keeps that row.
+
+~~~text
+town    n  sales
+Caguas  3  185
+~~~
+:::
+:::::
+::::::
+
+#### Exercise 5 (Intermediate)
+
+Write a query on `orders` for each question, and give the rows it returns.
+
+**(a)** The orders of 40 dollars or more from Humacao: `order_id` and `total`, the largest first.
+
+**(b)** The number of orders and the sales of each town, the largest sales first.
+
+**(c)** The average order of each town, with two decimals, the largest first. Which town "buys most"?
+
+**(d)** The number of orders of 40 dollars or more in each category, the largest first. Music is not there. What does that mean, and what does it
+not mean?
+
+::: {.solucion}
+**Answer:** (a) orders 108, 104 and 101; (b) Humacao 200, Caguas 185 and Ponce 50 dollars; (c) Caguas 61.67, Humacao 50 and Ponce 25 dollars, so
+the town that "buys most" depends on what you measure; (d) games 3 and books 2, and no music order reached 40 dollars.
+
+Every question asks for an order, so the order of the rows is part of each result.
+
+**(a)** Two conditions, joined with `AND`. A text goes in single quotes:
+
+```sql
+SELECT order_id, total
+FROM orders
+WHERE town = 'Humacao' AND total >= 40
+ORDER BY total DESC
+```
+
+~~~text
+order_id  total
+108       75
+104       60
+101       40
+~~~
+
+**(b)** One row for each town, so the query groups by `town`:
+
+```sql
+SELECT town, COUNT(*) AS n, SUM(total) AS sales
+FROM orders
+GROUP BY town
+ORDER BY sales DESC
+```
+
+~~~text
+town     n  sales
+Humacao  4  200
+Caguas   3  185
+Ponce    2  50
+~~~
+
+**(c)** The groups are the same, with another summary:
+
+```sql
+SELECT town, ROUND(AVG(total), 2) AS average
+FROM orders
+GROUP BY town
+ORDER BY average DESC
+```
+
+~~~text
+town     average
+Caguas   61.67
+Humacao  50.0
+Ponce    25.0
+~~~
+
+The database writes 50.0 for 50.00. Humacao buys most by number of orders and by sales. Caguas has the largest average order. "Buys most" is not
+yet a question for a table: it must say which of the three it means.
+
+**(d)** `WHERE` chooses the orders before the groups are made:
+
+```sql
+SELECT category, COUNT(*) AS n
+FROM orders
+WHERE total >= 40
+GROUP BY category
+ORDER BY n DESC
+```
+
+~~~text
+category  n
+games     3
+books     2
+~~~
+
+No music order passed the `WHERE`, so music has no group and no row. It does not mean that nobody bought music: the table has two music orders,
+of 25 and 30 dollars. And the result does not say 0 for music; it says nothing about it.
+:::
+
+::: {.error-comun}
+Two queries that the database refuses. The first one asks for the customer of each town:
+
+```sql
+SELECT town, customer, SUM(total) AS sales
+FROM orders
+GROUP BY town
+```
+
+Incorrect: a town's row stands for several orders, with several customers, and the query does not say which customer to show. Each column of
+this `SELECT` must be grouped, as `town`, or totalled, as `total` in `SUM(total)`:
+
+```sql
+SELECT town, SUM(total) AS sales
+FROM orders
+GROUP BY town
+```
+
+The second one writes a town without quotes:
+
+```sql
+SELECT order_id, total
+FROM orders
+WHERE town = Humacao
+```
+
+Incorrect: without quotes, `Humacao` is read as the name of a column, and the table has no such column. The text is `'Humacao'`:
+
+```sql
+SELECT order_id, total
+FROM orders
+WHERE town = 'Humacao'
+```
+:::
+
+#### Exercise 6 (Advanced)
+
+This query asks for three orders of the table `orders`:
+
+```sql
+SELECT order_id, total
+FROM orders
+ORDER BY total DESC
+LIMIT 3
+```
+
+Say whether each statement is true or false, and why.
+
+1. Orders 107 and 108 are in the result every time.
+2. The third row is order 102, because it was placed first.
+3. With `ORDER BY total DESC, order_id`, the result is always the same.
+4. With `WHERE total >= 60` in place of `LIMIT 3`, the query gives the same three orders.
+5. Without `ORDER BY`, the rows come by `order_id`.
+
+Then: what do you give a manager who asks for "the three largest"?
+
+::: {.solucion}
+**Answer:** 1 true, 2 false, 3 true, 4 false, 5 false. The manager gets the four orders, with a note that two tie, or three orders and the rule that
+chose them.
+
+The largest totals, with the tied orders by `order_id`:
+
+~~~text
+order_id  total
+107       95
+108       75
+102       60
+104       60
+~~~
+
+1. **True.** 95 and 75 are the two largest totals, and no other order has either of them.
+2. **False.** Orders 102 and 104 tie at 60 dollars, and nothing in the query chooses between them. The third row may be either one.
+3. **True.** A tie in `total` is now decided by `order_id`, and no two orders share an `order_id`. While the table does not change, the result
+   does not change.
+4. **False.** It gives 4 orders: the two that tie are both in it.
+5. **False.** Without `ORDER BY`, the database promises no order. The rows often come as they were loaded, and that is why the mistake is easy to
+   miss: one run that looks sorted promises nothing about the next one.
+
+**The manager.** There are no "three largest" without one more decision, since two orders tie for the third place. Give the four orders and
+say that two tie. Or give three, and say which rule chose the third: for example, the lower `order_id`.
+:::
+
+## Work and promises
+
+#### Exercise 7 (Intermediate)
+
+Is each operation of the shop transactional or analytical work? Say whether it needs a few particular rows, or a summary over many.
+
+1. A buyer pays: the order is saved and the stock goes down.
+2. The manager asks for the sales by town and month over five years.
+3. A driver marks a package as delivered.
+4. A buyer opens her last order to see its total.
+5. A program reads last year's orders to learn what those who buy again have in common.
+6. A clerk corrects the address of one customer.
+
+Then write operations 1 and 2 as rows of the table "Which system for which job" of
+[section 3 of the concept page](l01_concept_data_lifecycle.qmd#c3-system), with its columns: The job, Workload, What it cannot afford, System.
+
+::: {.solucion}
+**Answer:** 1, 3, 4 and 6 are transactional; 2 and 5 are analytical.
+
+1. **Transactional.** A few rows: the new order, and the stock of what was bought.
+2. **Analytical.** A summary over many rows: five years of orders.
+3. **Transactional.** One row, that package's.
+4. **Transactional.** It only reads, but it reads one particular order. Reading does not make an operation analytical.
+5. **Analytical.** A summary over many rows, though a program asks and not a manager.
+6. **Transactional.** One row, that customer's.
+
+The two rows of the table:
+
+| The job | Workload | What it cannot afford | System |
+|:---------|:------|:--------------|:-----|
+| Save a paid order and lower the stock | transactional | an order saved with the stock unchanged, or the same copy sold twice | PostgreSQL |
+| Sales by town and month over five years | analytical | a total over incomplete data | DuckDB |
+:::
+
+#### Exercise 8 (Intermediate)
+
+A clinic keeps its appointments in a database. On five mornings something goes wrong. For each one, which ACID promise, if it is kept, prevents
+the failure? One of the five is prevented by none.
+
+1. Moving an appointment deletes the old one and saves the new one. The server stops between the two, and the patient has none.
+2. The screen says "saved". The power fails a second later, and after the restart the appointment is not there.
+3. While one appointment is being moved, another screen shows the patient without any.
+4. A rule in the database says that every appointment is with a doctor on the list. One is saved with another doctor.
+5. The receptionist writes Tuesday. The patient had said Thursday.
+
+::: {.solucion}
+**Answer:** 1 atomicity, 2 durability, 3 isolation, 4 consistency, 5 none.
+
+1. **Atomicity.** The two changes are one transaction: both are made, or none. After the stop, the patient still has the old appointment.
+2. **Durability.** "Saved" means that the database confirmed the transaction, and a power failure does not undo it after that.
+3. **Isolation.** The other screen does not work with the unfinished changes of the move.
+4. **Consistency.** The rule is declared in the database, so a transaction that would break it is refused.
+5. **None.** Tuesday is a valid day, and it was saved safely. The database cannot know what the patient said. Reading the appointment back to the
+   patient prevents this one.
+
+Mornings 1 and 3 look alike: in both, the old appointment is gone and the new one is not there yet. In morning 1 something failed halfway. In
+morning 3 nothing failed: someone looked too soon.
+:::
+
+#### Exercise 9 (Intermediate)
+
+A program loads the table `orders`, the one that opens [Questions for one table](#questions-for-one-table), into an empty table, one row at a time, the newest order
+first. It does not use a transaction, and it stops after 5 rows: 109, 108, 107, 106 and 105.
+
+**(a)** On that table, give the sales by town, the largest first; the largest order; and the first day with sales.
+
+**(b)** Which of these answers agree with the whole table, and why?
+
+**(c)** The source announced 9 orders, one row each. Which query finds the problem?
+
+**(d)** How should the load be done? What would the table have had after the failure?
+
+::: {.solucion}
+**Answer:** (a) Caguas 125, Humacao 75 and Ponce 50 dollars; 95 dollars; 2026-03-04; (b) the largest order and Ponce's sales; (c) the one that
+counts the rows; (d) as one transaction, and the table would have had no rows.
+
+**(a)** The five rows are 105 (Ponce, 35), 106 (Caguas, 30), 107 (Caguas, 95), 108 (Humacao, 75) and 109 (Ponce, 15):
+
+$$
+\begin{aligned}
+30 + 95 &= 125 && \text{Caguas} \\
+35 + 15 &= 50 && \text{Ponce}
+\end{aligned}
+$$
+
+Humacao has one order, of 75 dollars. The largest order is 107, of 95 dollars. The first day is that of order 105.
+
+**(b)** Beside the whole table:
+
+| Answer | Five rows | Nine rows |
+|:--|:--|:--|
+| Sales of Caguas | 125 | 185 |
+| Sales of Humacao | 75 | 200 |
+| Sales of Ponce | 50 | 50 |
+| Largest order | 95 | 95 |
+| First day with sales | 2026-03-04 | 2026-03-02 |
+
+The largest order and Ponce's sales agree, because the rows they need happened to arrive. The others do not, and Caguas is first by mistake. One right
+answer does not make the table right, and nothing in the results marks which ones are wrong.
+
+**(c)** The query that counts the rows:
+
+```sql
+SELECT COUNT(*) AS n
+FROM orders
+```
+
+~~~text
+n
+5
+~~~
+
+It gives 5, fewer than the 9 announced. Each row is one of the orders announced, so a different count shows a problem.
+
+**(d)** The nine rows should be loaded as one transaction. Then the failure leaves the table with no rows, as it was before, and the load is repeated.
+An empty table is easy to notice; a table with five of nine rows still answers. [Step 5 of the lab](l01_lab_data_lifecycle.md) runs a load
+that stops halfway, with the earthquakes.
+:::
+
+## In another place
+
+#### Exercise 10 (Advanced)
+
+A sensor measures the water in a well, in meters, every ten minutes. Below 8 m the pump must stop. These are the readings of two hours (the data is
+invented):
+
+| Hour | Readings, m |
+|:--|:--|
+| from 10:00 | 12.0, 12.1, 11.9, 12.0, 12.1, 11.9 |
+| from 11:00 | 13.0, 13.1, 12.9, 7.0, 13.0, 13.0 |
+
+To save space, someone proposes to keep only the average of each hour.
+
+**(a)** Compute the two averages. What was lost?
+
+**(b)** With the averages only, can you give the month's average? Can you say if the pump was in danger? Can you correct a sensor that read 0.5 m too high
+in both hours?
+
+**(c)** In a year, one well fills 52,560 rows with the readings, or 8,760 with the averages. What would you keep?
+
+**(d)** The alarm that stops the pump, and the monthly report: which kind of work is each?
+
+::: {.solucion}
+**Answer:** (a) 12.0 m and 12.0 m, and the one low reading is lost; (b) yes, no, and yes; (c) the readings, or the average and the minimum of each
+hour; (d) the alarm is transactional, and the report is analytical.
+
+**(a)** The two averages:
+
+$$
+\begin{aligned}
+\frac{12.0 + 12.1 + 11.9 + 12.0 + 12.1 + 11.9}{6} &= \frac{72}{6} = 12 && \text{from 10:00} \\[6pt]
+\frac{13.0 + 13.1 + 12.9 + 7.0 + 13.0 + 13.0}{6} &= \frac{72}{6} = 12 && \text{from 11:00}
+\end{aligned}
+$$
+
+The averages are equal, but the hours were not. The reading of 7.0 m is gone, and with it the only sign of danger. "Equal averages, so nothing
+happened" is the wrong conclusion: the decision to keep only averages changed a later answer, with no error.
+
+**(b)** Three questions, three answers:
+
+- **The month's average: yes.** Every hour has the same number of readings, six, so the average of the hourly averages is the average of all the
+  readings. With missing readings it might not be (the second common error, below).
+- **The danger: no.** The question cannot be answered. Both hours say 12.0 m, and one of them went below 8 m.
+- **The correction: yes, for the averages.** If each reading is 0.5 m too high, so is their average:
+
+$$
+\begin{aligned}
+12.0 - 0.5 &= 11.5 && \text{each of the two hours, in meters}
+\end{aligned}
+$$
+
+**(c)** The number of rows in a year of 365 days:
+
+$$
+\begin{aligned}
+6 \cdot 24 \cdot 365 &= 52560 && \text{the readings, six an hour} \\
+24 \cdot 365 &= 8760 && \text{the averages, one an hour}
+\end{aligned}
+$$
+
+Two answers are good, and each one gives up something:
+
+- **Keep the readings** while someone may still question them. It takes six times as many rows. The averages and the minimums can be computed from them later.
+- **Keep the average and the minimum** of each hour. The minimums are 11.9 m and 7.0 m, and the second one shows the danger. It does not show
+  how long it lasted.
+
+The averages alone are not enough for a pump that must stop below 8 m.
+
+**(d)** The alarm is **transactional** work: it looks at one reading at a time, the one that has just arrived. The report is **analytical** work: it needs a
+summary over the many readings of the month.
+:::
+
+## Special cases and common errors
+
+The queries of this section use the table `orders`, the one that opens [Questions for one table](#questions-for-one-table).
+
+::: {.error-comun}
+**A count in the `WHERE`.** A student wants the towns with more than two orders:
+
+```sql
+SELECT town, COUNT(*) AS n
+FROM orders
+WHERE n > 2
+GROUP BY town
+```
+
+Incorrect: `WHERE` chooses rows before the groups are made, when there is no `n` yet. The database refuses the query. For now, order by `n` and read
+the first rows:
+
+```sql
+SELECT town, COUNT(*) AS n
+FROM orders
+GROUP BY town
+ORDER BY n DESC
+```
+
+~~~text
+town     n
+Humacao  4
+Caguas   3
+Ponce    2
+~~~
+
+The towns with more than two orders are Humacao and Caguas.
+:::
+
+::: {.error-comun}
+**The average of averages.** A student wants the shop's average order, and takes the averages of the three towns, 50, 61.67 and 25 dollars:
+
+$$
+\begin{aligned}
+\frac{200 + 185 + 50}{9} &= \frac{50 + 61.67 + 25}{3} && \text{Incorrect: the right side is 45.56, not the average order}
+\end{aligned}
+$$
+
+It gives Ponce, with two orders, the same weight as Humacao, with four. The average order divides all the sales by all the orders:
+
+$$
+\begin{aligned}
+\frac{200 + 185 + 50}{9} &= \frac{435}{9} \approx 48.33
+\end{aligned}
+$$
+
+In SQL it is `AVG(total)` without `GROUP BY`. The two numbers always agree when every group has the same size, as the hours of Exercise 10.
+:::
+
+::: {.error-comun}
+**A request without its box.** A student wants the earthquakes around Puerto Rico, and the address has the dates and the magnitude, but not the box.
+
+Incorrect: without the box, the request is for the whole world. For one day the service answers, with no error, and the events of other
+countries are in the list. For a long period it may refuse, as in Exercise 2.
+
+Read the address before you send it: each condition of the question must be in it.
+:::
+
+::: {.error-comun}
+**A count without saying what a row is.** The table of Exercise 3(c) has one row per item. A student counts its rows to know how many orders there are,
+and gets 3.
+
+Incorrect: `COUNT(*)` counts rows, and here a row is one line of an order. There are 2 orders, with 3 lines and 4 units in all. Before you
+count, finish this sentence: "one row of this table is one ...".
+:::

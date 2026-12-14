@@ -1,0 +1,4 @@
+# GENERATED from ../course.yml by _tools/course_config.py. Do not edit; run `generate`.
+lang: en
+website:
+  title: COMP 4098 — Data Systems for Data Science

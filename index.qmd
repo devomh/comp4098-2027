@@ -1,0 +1,75 @@
+---
+title: "COMP 4098 — Data Systems for Data Science"
+subtitle: "University of Puerto Rico at Humacao · Department of Mathematics"
+toc: false
+---
+
+Every analysis starts with data that somebody had to store, protect and deliver. This course is
+about the systems that do it, and about choosing the right one for the problem at hand. It starts
+with the relational model and transactions in PostgreSQL, moves to analytical SQL and column
+storage in DuckDB, continues with data that does not fit in tables (MongoDB and Redis), and shows
+how an application reaches its data safely. It ends with vector search and retrieval-augmented
+generation (RAG), where a language model answers from your own documents.
+
+Everything here runs. Every number, table and figure on these pages was produced by executing the
+code you see next to it.
+
+::: {.callout-tip}
+## Start here
+
+Begin with the first lesson of Module 1:
+[The Data Lifecycle](u01_relational/l01_concept_data_lifecycle.qmd). Read its concept page, then
+open its [lab](u01_relational/l01_lab_data_lifecycle.md), which runs in the browser with nothing to
+install.
+:::
+
+## How the course works
+
+- **Concept pages** introduce each idea with worked examples and the reasoning behind it. Start
+  there in each lesson.
+- **Labs** are notebooks that you open in Google Colab and run yourself. Each one is paired with
+  its concept page.
+- **Exercise pages** give you a few more problems on the same ideas, with the solution one click
+  away.
+
+## Course coverage
+
+| Module | Lessons | What you will do |
+|-----------|---|--------------------|
+| 1. [Relational Foundations & Transactional SQL](u01_relational/l01_concept_data_lifecycle.qmd) | L01-L08 | Model a problem with entities and relationships, normalize it to third normal form, and build it in PostgreSQL with constraints and transactions |
+| 2. Analytical SQL & Architecture | L09-L16 | Compare row and column storage; query files with DuckDB; use joins, aggregations, window functions and CTEs; measure PostgreSQL against DuckDB on a large table |
+| 3. NoSQL and Flexible Data Models | L17-L20 | Weigh the trade-offs of distributed systems; model nested data as documents; query it with MongoDB's aggregation pipeline |
+| 4. Security and Data Access | L21-L24 | Build a cache with Redis; carry out an SQL injection in the lab and close the hole; organize database access with connection pools, DAOs and SQLAlchemy |
+| 5. Modern Architectures & AI | L25-L30 | Turn text into embeddings, search it by similarity, and build the final project, a system that answers questions about your own data |
+
+## Running the labs
+
+Labs are Jupyter notebooks designed for **Google Colab**: free, in the browser, with nothing to
+install on your computer. Every lab page has an *Open in Colab* button at the top; click it and the
+notebook opens ready to run.
+
+- **Run the setup cells first.** They install what Colab lacks, which in some labs includes a
+  database server, and load the data. Colab resets between sessions, so run them every time you
+  open a lab.
+- **Save your own copy.** The button opens the course's notebook as a read-only view. Use *File ·
+  Save a copy in Drive* before you start, or you will lose your changes when you close the tab.
+- **The lab pages on this site are read-only.** They show the code with the output it produced;
+  you learn by running it.
+
+## What you will be able to do
+
+By the end of the course you should be able to:
+
+1. choose a storage engine for a workload, transactional or analytical, and defend the choice;
+2. answer analytical questions in SQL with joins, aggregations, window functions and CTEs;
+3. model and query the same information as tables, as documents and as key-value pairs;
+4. write the layer that connects an application to its database, safely and without tying one to
+   the other;
+5. build a retrieval-augmented generation system over your own documents.
+
+## How you are assessed
+
+| | |
+|---|------------|
+| **Partial exams** | Three, worth 75% of the grade. The quizzes and assignments count toward them. |
+| **Final project** | Worth 25% of the grade. You build a system that answers questions about your own data, and present it at the end of the semester. |

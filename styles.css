@@ -1,0 +1,15 @@
+/* SVG marks carry no intrinsic display size, so Quarto renders them at full
+   viewBox height and push the search box and nav below the fold (delivery spec §9.4). */
+.sidebar-logo { max-height: 72px; width: auto; margin-top: 0.75rem; margin-bottom: 0.25rem; }
+
+/* Sidebar (decision 0032). A lesson's other pages carry a hidden "L02 · " prefix: hidden here, it
+   shows in the previous/next links and breadcrumbs, which reuse the sidebar text. Those entries
+   sit indented under the lesson's "L02 · <title>" entry, with a small gap before each lesson. */
+#quarto-sidebar .nav-lnum { display: none; }
+#quarto-sidebar .sidebar-section .sidebar-item a:has(.nav-lnum) { padding-left: 1.1rem; font-size: 0.92em; }
+#quarto-sidebar .sidebar-section .sidebar-item:not(:has(.nav-lnum)) .menu-text { font-weight: 500; }
+#quarto-sidebar .sidebar-section .sidebar-item:not(:has(.nav-lnum)):not(:first-child) { margin-top: 0.5rem; }
+
+/* SQL blocks: the highlighter takes `day`, `time` and `month` for data types, so some of our columns
+   would be red beside others in plain text. A type has the colour of the text here. */
+code.sourceCode.sql span.dt { color: inherit; }

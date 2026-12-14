@@ -1,0 +1,20 @@
+quakes_2020.geojson - earthquakes around Puerto Rico, 2019-12-28 to 2020-12-31 (the course's one copy)
+
+Request:  https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2019-12-28T04:00:00&endtime=2021-01-01T04:00:00&minmagnitude=2.5&minlatitude=17&maxlatitude=19.5&minlongitude=-68.5&maxlongitude=-64.5
+Service:  USGS FDSN event web service, API 2.9.0; documentation:
+          https://earthquake.usgs.gov/fdsnws/event/1/
+Answered: 2026-12-14 16:53:49 UTC, 5,127,666 bytes, SHA-256
+          5a1c87bb854582b89adffe65d185a55402bb14fde288cbffe637675d6f51b6dd
+Catalog:  ANSS Comprehensive Earthquake Catalog (ComCat), U.S. Geological Survey. Most events come from
+          the Puerto Rico Seismic Network (net "pr").
+License:  USGS-authored or produced data are in the public domain in the United States (USGS policy on
+          copyrights and credits). Credit: U.S. Geological Survey.
+          Records contributed by other networks, the Puerto Rico Seismic Network above all: credit them too.
+Changed:  of each event, kept: id; properties mag, magType, place, time, updated, felt, sig, net;
+          geometry (longitude, latitude, depth in km). Values and order (newest first) unchanged.
+Saved:    7,088 events, 1,882,342 bytes, SHA-256
+          fe0d4f9fa4f2b44ef02375617402d767192ab4f8134a8c609da50e84ca26980e
+Times:    milliseconds since 1970-01-01 00:00 UTC. The period is whole days in Puerto Rico (UTC-4).
+Used by:  L01 (first use). Later labs load this same file from the course's public repository.
+Script:   the request's dates, box and minimum magnitude are the course's; the catalog is revised, so
+          the same request may answer something else today.
