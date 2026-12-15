@@ -1,0 +1,708 @@
+---
+title: "Denormalization and the Star Schema: exercises"
+unit: "I"
+lesson: 6
+type: exercises
+tags: [denormalization, star schema, fact table, dimension, grain, measure, chain of joins, INSERT INTO SELECT, SQL]
+difficulty: introductory
+---
+
+# Denormalization and the Star Schema: exercises
+
+> **Concept page:** [Denormalization: the Cost of Reads and Writes, and the Star Schema](l06_concept_denormalization.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use a small university, kept in six normalized tables.
+A table is written as a schema line, as in Lesson 4: `PK` on every column of the primary key, `FK ->` before the table a
+foreign key points to.
+
+```text
+departments(dept_id PK, name)
+professors(emp_id PK, name, dept_id FK -> departments)
+courses(course_code PK, title, credits)
+sections(section_id PK, course_code FK -> courses, term,
+         emp_id FK -> professors, capacity, credits)
+students(student_id PK, name)
+enrollments(student_id PK FK -> students, section_id PK FK -> sections, grade)
+```
+
+A section is one course taught in one term by one professor. A professor belongs to one department; a course belongs to
+none. `sections.credits` is fixed when a section opens; `courses.credits` is today's catalog. A missing value is shown as
+`NULL`.
+
+`departments`, 3 rows, and `professors`, 4 rows:
+
+~~~text
+dept_id  name
+10       Computer Science
+20       Mathematics
+30       History
+~~~
+
+~~~text
+emp_id  name       dept_id
+101     Ana Soto   10
+102     Luis Vega  20
+103     Rosa Cruz  20
+104     Omar Diaz  30
+~~~
+
+`courses`, 4 rows:
+
+~~~text
+course_code  title           credits
+COMP3201     Databases       3
+MATH2101     Calculus I      3
+MATH3101     Linear Algebra  3
+HIST1101     World History   3
+~~~
+
+`sections`, 6 rows. The section with `section_id` 6 has no professor yet:
+
+~~~text
+section_id  course_code  term     emp_id  capacity  credits
+1           COMP3201     2026-01  101     30        3
+2           MATH2101     2026-01  102     35        4
+3           MATH2101     2026-01  103     35        4
+4           HIST1101     2026-01  104     40        3
+5           MATH3101     2026-08  102     25        3
+6           COMP3201     2026-08  NULL    30        3
+~~~
+
+`students`, 7 rows. Cora Leon has no enrollment:
+
+~~~text
+student_id  name
+1001        Eva Ruiz
+1002        Juan Paz
+1003        Rita Gil
+1004        Noel Rios
+1005        Lea Mora
+1006        Ivan Sola
+1007        Cora Leon
+~~~
+
+`enrollments`, 12 rows. The 2026-08 enrollments have no grade yet:
+
+~~~text
+student_id  section_id  grade
+1001        1           A
+1002        1           B
+1003        1           A
+1003        2           C
+1004        2           B
+1005        3           A
+1001        3           B
+1006        4           A
+1002        4           B
+1003        5           NULL
+1004        6           NULL
+1005        6           NULL
+~~~
+
+The university's star schema, filled from these six tables, has one fact table and two dimensions. Its `professor` and
+`department` are names; its rows are not printed:
+
+```text
+fact_enrollments(student_id PK FK -> dim_student,
+                 section_id PK FK -> dim_section, grade, credits)
+dim_student(student_id PK, name)
+dim_section(section_id PK, term, course_code, title, professor,
+            department, capacity)
+```
+
+## What a design costs
+
+#### Exercise 1 (Basic)
+
+For each question, how many tables must its query read on the university's normalized tables, and how many on its star?
+How many joins does each query make?
+
+1. enrollments by course title
+2. enrollments by department
+3. enrollments by department and course title
+4. students by name with their grades
+
+::: {.solucion}
+**Answer:**
+
+| Question | Normalized: tables | Star: tables |
+|---|---|---|
+| enrollments by course title | 3 | 2 |
+| enrollments by department | 4 | 2 |
+| enrollments by department and course title | 5 | 2 |
+| students by name with their grades | 2 | 2 |
+
+Each query makes one join fewer than the tables it reads: 2, 3, 4 and 1 joins on the normalized tables, 1 join each on
+the star.
+
+A question reads the table that holds what it counts and every table that holds what it groups by, and the tables
+that link them. Each join follows a foreign key to the key it points to ([section 1 of the concept
+page](l06_concept_denormalization.qmd#c1-cost)).
+
+1. An enrollment is a row of `enrollments`; the title is in `courses`. The path is `enrollments` to `sections` (by
+   `section_id`) to `courses` (by `course_code`): 3 tables, 2 joins. On the star, the title is a column of
+   `dim_section`: `fact_enrollments` and `dim_section`, 2 tables, 1 join.
+2. The department is the professor's, so it lies two tables past `sections`: `enrollments`, `sections`, `professors`,
+   `departments`, 4 tables, 3 joins. `courses` is no help: it has no department. On the star, `department` is a column
+   of `dim_section`: 2 tables.
+3. Both paths: `enrollments`, `sections`, `courses`, `professors`, `departments`, 5 tables, 4 joins. On the star, the
+   title and the department are both in `dim_section`: still 2 tables.
+4. `students` and `enrollments`: 2 tables, 1 join. On the star, `fact_enrollments` and `dim_student`: 2 tables. The
+   star reads no fewer here, and `dim_section` is not read: a dimension the question does not use is not joined.
+:::
+
+#### Exercise 2 (Intermediate)
+
+The boxes below run a database inside this page, with the university's six tables: there is nothing to install, save
+or send. **Run** shows your query's rows; **Check** compares them with the answer.
+
+::: {.sql-data name=uni}
+```sql
+CREATE TABLE departments (dept_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO departments VALUES (10, 'Computer Science'), (20, 'Mathematics'), (30, 'History');
+CREATE TABLE professors (emp_id INTEGER PRIMARY KEY, name VARCHAR,
+dept_id INTEGER REFERENCES departments (dept_id));
+INSERT INTO professors VALUES (101, 'Ana Soto', 10), (102, 'Luis Vega', 20), (103, 'Rosa Cruz', 20),
+(104, 'Omar Diaz', 30);
+CREATE TABLE courses (course_code VARCHAR PRIMARY KEY, title VARCHAR, credits INTEGER);
+INSERT INTO courses VALUES ('COMP3201', 'Databases', 3), ('MATH2101', 'Calculus I', 3),
+('MATH3101', 'Linear Algebra', 3), ('HIST1101', 'World History', 3);
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR REFERENCES courses (course_code),
+term VARCHAR, emp_id INTEGER REFERENCES professors (emp_id), capacity INTEGER, credits INTEGER);
+INSERT INTO sections VALUES (1, 'COMP3201', '2026-01', 101, 30, 3), (2, 'MATH2101', '2026-01', 102, 35, 4),
+(3, 'MATH2101', '2026-01', 103, 35, 4), (4, 'HIST1101', '2026-01', 104, 40, 3),
+(5, 'MATH3101', '2026-08', 102, 25, 3), (6, 'COMP3201', '2026-08', NULL, 30, 3);
+CREATE TABLE students (student_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO students VALUES (1001, 'Eva Ruiz'), (1002, 'Juan Paz'), (1003, 'Rita Gil'), (1004, 'Noel Rios'),
+(1005, 'Lea Mora'), (1006, 'Ivan Sola'), (1007, 'Cora Leon');
+CREATE TABLE enrollments (student_id INTEGER REFERENCES students (student_id),
+section_id INTEGER REFERENCES sections (section_id), grade VARCHAR, PRIMARY KEY (student_id, section_id));
+INSERT INTO enrollments VALUES (1001, 1, 'A'), (1002, 1, 'B'), (1003, 1, 'A'), (1003, 2, 'C'), (1004, 2, 'B'),
+(1005, 3, 'A'), (1001, 3, 'B'), (1006, 4, 'A'), (1002, 4, 'B'), (1003, 5, NULL), (1004, 6, NULL), (1005, 6, NULL);
+```
+:::
+
+**(a)** In the box, write the query that gives the number of enrollments of the term 2026-01 for each department's name.
+The box starts with the first join of the chain.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT * FROM enrollments JOIN sections ON enrollments.section_id = sections.section_id
+```
+
+```{.sql .wrong}
+SELECT departments.name, COUNT(*) AS n
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+GROUP BY departments.name
+```
+
+```{.sql .wrong}
+SELECT departments.name, COUNT(*) AS n
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.emp_id = departments.dept_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+:::
+
+**(b)** Add up the counts of (a). Then count the term's enrollments from `enrollments` and `sections` alone. Are the two
+numbers equal? Why can the chain of (a) leave out no enrollment of 2026-01 here?
+
+::: {.solucion}
+**Answer:** (a) Computer Science 3, History 2, Mathematics 4. (b) Both give 9: they are equal, because each 2026-01
+section has a professor, and each professor a department.
+
+**(a)** The chain of Exercise 1, question 2: `enrollments`, `sections`, `professors`, `departments`, each `ON` pairing
+a foreign key with the key it points to. `WHERE` keeps the term, and `GROUP BY` makes one row for each department. The
+order of the rows does not count:
+
+```sql
+SELECT departments.name, COUNT(*) AS n
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+
+~~~text
+name              n
+Computer Science  3
+History           2
+Mathematics       4
+~~~
+
+`professors.emp_id = departments.dept_id` is an `ON` that pairs columns that mean different things. It returns no row
+and no error: no professor's number is a department's number.
+
+**(b)** $3 + 2 + 4 = 9$. The term's enrollments, counted from two tables:
+
+```sql
+SELECT COUNT(*) AS n
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+WHERE sections.term = '2026-01'
+```
+
+~~~text
+n
+9
+~~~
+
+An inner join keeps a row only when it finds a partner. An enrollment of 2026-01 would be lost if its section had no
+professor, or its professor no department. Sections 1 to 4 each have a professor, and each professor has a department,
+so every enrollment of the term finds a partner at each join.
+:::
+
+## Building a star
+
+#### Exercise 3 (Intermediate)
+
+The university's star is printed above the exercises.
+
+**(a)** What is the grain of `fact_enrollments`? Its measure? Its dimensions?
+
+**(b)** In the box, write the `SELECT` that gives the rows of `dim_section`, column for column as its schema line,
+from four tables:
+
+```text
+dim_section(section_id PK, term, course_code, title, professor,
+            department, capacity)
+```
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT section_id, term, course_code FROM sections
+```
+
+```{.sql .wrong}
+SELECT sections.section_id, sections.term, courses.course_code,
+    courses.title, professors.name, departments.name,
+    sections.capacity
+FROM sections
+JOIN courses ON sections.course_code = courses.course_code
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.emp_id = departments.dept_id
+```
+
+```{.sql .wrong}
+SELECT sections.section_id, sections.term, courses.course_code,
+    courses.title, professors.name, departments.name,
+    sections.capacity
+FROM sections
+JOIN courses ON sections.section_id = courses.credits
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+```
+:::
+
+**(c)** Which section is missing from the rows of (b)? What happens to its enrollments in a query on the star?
+
+**(d)** By hand: write the statement that adds it to `dim_section`, with `'Unknown'` for its professor and its
+department.
+
+::: {.solucion}
+**Answer:** (a) One row for each enrollment; the measure is `credits`; the dimensions are the student (`dim_student`)
+and the section (`dim_section`). (b) The five rows below. (c) The section with `section_id` 6: it has no professor, so the join leaves it out,
+and its 2 enrollments find no partner in `dim_section`. (d) The `INSERT` below; `dim_section` then has 6 rows.
+
+**(a)** `fact_enrollments` has the key of `enrollments`, so each of its rows is one enrollment. `credits` is the number
+a question adds up (the credits a student carries). `grade` is a column of the enrollment too, but a letter is not added
+up.
+
+**(b)** `sections` gives the key, the term and the capacity; `courses` the title; `professors` the professor's name; and
+`departments`, two tables past `sections`, the department's name ([section 2 of the concept
+page](l06_concept_denormalization.qmd#c2-build)). The order of the rows does not count, and the box compares the rows,
+not the columns' names:
+
+```sql
+SELECT sections.section_id, sections.term, courses.course_code,
+    courses.title, professors.name, departments.name,
+    sections.capacity
+FROM sections
+JOIN courses ON sections.course_code = courses.course_code
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+```
+
+| section_id | term | course_code | title | professor | department | capacity |
+|---:|---|---|---|---|---|---:|
+| 1 | 2026-01 | COMP3201 | Databases | Ana Soto | Computer Science | 30 |
+| 2 | 2026-01 | MATH2101 | Calculus I | Luis Vega | Mathematics | 35 |
+| 3 | 2026-01 | MATH2101 | Calculus I | Rosa Cruz | Mathematics | 35 |
+| 4 | 2026-01 | HIST1101 | World History | Omar Diaz | History | 40 |
+| 5 | 2026-08 | MATH3101 | Linear Algebra | Luis Vega | Mathematics | 25 |
+
+One row for each section: a `dim_section` filled with a row for each enrollment would repeat a section's key, which its
+`PK` refuses.
+
+**(c)** The section with `section_id` 6 has `emp_id` `NULL`, so `sections.emp_id = professors.emp_id` finds no professor for it, and the inner
+join drops it. Its 2 enrollments (students 1004 and 1005) are still in `fact_enrollments`, which is filled from
+`enrollments`; a query that joins `fact_enrollments` to `dim_section` drops them as well.
+
+**(d)** The section itself is known: only its professor and its department are not. The statement takes its row from
+`sections` and `courses`, the two tables that have it, and writes the two names as `'Unknown'`:
+
+```sql
+INSERT INTO dim_section
+SELECT sections.section_id, sections.term, courses.course_code,
+    courses.title, 'Unknown', 'Unknown', sections.capacity
+FROM sections
+JOIN courses ON sections.course_code = courses.course_code
+WHERE sections.emp_id IS NULL
+```
+
+It adds one row, `(6, 2026-08, COMP3201, Databases, Unknown, Unknown, 30)`, and `dim_section` has 6 rows. This row is a
+section, with its own key; it is not an unknown member, which stands for a key a fact row lacks.
+:::
+
+#### Exercise 4 (Intermediate)
+
+A wide table of enrollments has one row for each enrollment, with every column of `dim_section` (its six rows, as
+Exercise 3 (d) leaves it) and the student's name. For each change below, how many rows must change in the normalized
+tables, in the star's dimension, and in the wide table?
+
+1. Luis Vega moves to Computer Science.
+2. Calculus I is renamed Calculus 1.
+3. Cora Leon changes her name.
+
+What does change 3 show about the wide table?
+
+::: {.solucion}
+**Answer:**
+
+| Change | Normalized | Star | Wide table |
+|---|---|---|---|
+| Luis Vega moves to Computer Science | 1 | 2 | 3 |
+| Calculus I is renamed Calculus 1 | 1 | 2 | 4 |
+| Cora Leon changes her name | 1 | 1 | 0 |
+
+The wide table has 12 rows, one for each enrollment. Change 3: Cora has no enrollment, so the wide table cannot hold her
+at all.
+
+Each design keeps a fact in one row or in each of its copies ([section 1 of the concept
+page](l06_concept_denormalization.qmd#c1-cost)).
+
+1. Normalized: Luis Vega's row of `professors`, 1. Star: his department is copied into each `dim_section` row of a
+   section he teaches, the sections with `section_id` 2 and 5, so 2. Wide table: one row for each enrollment in those sections,
+   $2 + 1 = 3$.
+2. Normalized: the row of MATH2101 in `courses`, 1. Star: sections 2 and 3, 2. Wide table: $2 + 2 = 4$.
+3. Normalized: her row of `students`, 1. Star: her row of `dim_student`, 1. Wide table: 0.
+
+The wide table's rows are enrollments, not sections: counting Luis Vega's two sections for it misses that section 2 has
+two enrollments. [Exercise 1 of the lab](l06_lab_denormalization.md) asks what a change costs on the shop.
+:::
+
+## Judging copies and designs
+
+#### Exercise 5 (Advanced)
+
+**(a)** In the box, write the query that gives the seats offered in the term 2026-01 for each department's name: the
+sum of `capacity`.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT section_id, term, capacity FROM sections
+```
+
+```{.sql .wrong}
+SELECT departments.name, SUM(sections.capacity) AS seats
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+
+```{.sql .wrong}
+SELECT departments.name, COUNT(*) AS seats
+FROM sections
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+:::
+
+**(b)** A dean sums `capacity` for 2026-01 by department on the wide table of enrollments of Exercise 4, which has
+`dim_section`'s `capacity`. What does that give, and why?
+
+**(c)** Where does `capacity` belong in the star?
+
+::: {.solucion}
+**Answer:** (a) Computer Science 30, History 40, Mathematics 70. (b) Computer Science 90, History 80, Mathematics 140:
+each capacity is added once for each enrollment of its section. (c) In `dim_section`, where it is: it is a column of the
+section, summed over the rows of `dim_section`.
+
+**(a)** The seats are the sections', so the query reads one row for each section and no enrollment. The order of the
+rows does not count:
+
+```sql
+SELECT departments.name, SUM(sections.capacity) AS seats
+FROM sections
+JOIN professors ON sections.emp_id = professors.emp_id
+JOIN departments ON professors.dept_id = departments.dept_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+
+~~~text
+name              seats
+Computer Science  30
+History           40
+Mathematics       70
+~~~
+
+**(b)** The wide table repeats a section's capacity in each of its enrollments. The 2026-01 sections, each with its
+number of enrollments, are (1, 3), (2, 2), (3, 2) and (4, 2). So
+
+- Computer Science: $30 \cdot 3 = 90$;
+- History: $40 \cdot 2 = 80$;
+- Mathematics: $35 \cdot 2 + 35 \cdot 2 = 140$.
+
+`capacity` belongs to a coarser row than the wide table's: one row for each section, not for each enrollment. Summed at
+the finer grain, it counts a seat once for each student who sits in it.
+
+**(c)** `dim_section` has one row for each section, so its `capacity` is summed once per section: summing it there,
+grouped by `department`, gives the rows of (a) ([section 2 of the concept page](l06_concept_denormalization.qmd#c2-grain)).
+:::
+
+#### Exercise 6 (Advanced)
+
+`fact_enrollments` is filled by this `SELECT`, and the star's three tables are rebuilt from the six normalized tables
+each night:
+
+```sql
+SELECT enrollments.student_id, enrollments.section_id,
+    enrollments.grade, sections.credits
+FROM enrollments
+JOIN sections ON enrollments.section_id = sections.section_id
+```
+
+Recall that `sections.credits` is fixed when the section opens, and `courses.credits` is today's catalog. True or false,
+and why?
+
+1. `courses` gives MATH2101 3 credits; the next rebuild sets the credits of its 2026-01 enrollments in
+   `fact_enrollments` to 3.
+2. Calculus I is renamed in `courses`: after the next rebuild, `dim_section` shows the new title in each of its
+   sections.
+3. Renaming Calculus I with an `UPDATE` of `dim_section`, and not of `courses`, lasts past the next rebuild.
+4. A grade is a measure of `fact_enrollments`.
+5. A section's capacity can be a measure of `fact_enrollments`, summed for the seats offered.
+
+::: {.solucion}
+**Answer:** (1) false; (2) true; (3) false; (4) false; (5) false.
+
+1. **False.** The fill reads `sections.credits`, not `courses.credits`. Sections 2 and 3 opened with 4 credits, so the
+   rebuild copies 4 again: their enrollments keep 4 credits. A section's credits are a value of their moment, which the
+   rebuild copies as they are ([section 3 of the concept page](l06_concept_denormalization.qmd#c3-moment)).
+2. **True.** `dim_section` takes `title` from `courses` at each rebuild, so sections 2 and 3 both show the new title.
+   This copy follows its source.
+3. **False.** The next rebuild fills `dim_section` again from `courses`, which still says Calculus I: the new title is
+   lost. A change goes in the normalized tables, and the rebuild carries it to the star.
+4. **False.** A grade belongs to the enrollment, one per row of `fact_enrollments`, but it is a letter, and a letter is
+   not added up. `credits` is the table's measure.
+5. **False.** Exercise 5: the capacity is the section's. In `fact_enrollments` it would sit in each enrollment of its
+   section and be counted once per enrollment, 90 seats for Computer Science where it offers 30. It stays in
+   `dim_section`.
+
+Claims 1 and 3 fail for opposite reasons: in 1, a value of its moment is taken for a copy that must follow its source;
+in 3, a copy that must follow is changed as if it were the source.
+:::
+
+#### Exercise 7 (Advanced)
+
+Three jobs at the university use the same data:
+
+- the registrar's enrollment system: many small writes, a seat at a time, all day;
+- the dean's dashboard: the same questions each morning; the data changes during the day;
+- a model of who fails Calculus I: one table for pandas, read once, never written.
+
+For each, which design fits: normalized tables, a star rebuilt each night, or a wide table built by a query? What does
+the choice cost?
+
+::: {.solucion}
+**Answer:** the registrar: normalized tables; the dean: a star, rebuilt nightly; the model: a wide table, built by a
+query.
+
+- **The registrar.** Each change touches one row (Exercise 4), and the keys refuse a second enrollment of a student in
+  the same section. The cost is on the reads: a question by department reads a chain of four or five tables
+  (Exercise 1).
+- **The dean.** Each question reads two tables (Exercise 1), and the same questions come back each morning. The cost:
+  the copies are a night old, so a change made during the day shows the next morning, and the star is rebuilt each
+  night.
+- **The model.** One query builds the table, and pandas reads it with no join. The cost: a student with no enrollment
+  is in no row (Cora Leon, Exercise 4). Its copies never have to follow, since nobody writes it.
+
+A star for the registrar's writes would lose each seat taken during the day at the next rebuild, since the rebuild
+starts from the normalized tables; and one wide table for every job would give the registrar a row to change for each
+copy ([section 3 of the concept page](l06_concept_denormalization.qmd#c3-choose)).
+:::
+
+## In another place
+
+#### Exercise 8 (Advanced)
+
+A music service keeps each play: the listener, the song, the day, the seconds played, and the plan, free or premium,
+the listener had then. A listener's plan can change. A song has a title, an album, an artist and a length.
+
+**(a)** Design a star for the seconds played by artist and by listener's country, each month: its grain, its measure,
+its dimensions, as schema lines.
+
+**(b)** Here are six plays and the listeners' plans today:
+
+~~~text
+play_id  played_on   song_id  listener_id  seconds  plan
+1        2026-03-01  501      7            180      free
+2        2026-03-01  502      7            200      free
+3        2026-03-02  501      8            240      free
+4        2026-04-05  501      8            210      premium
+5        2026-04-05  503      9            150      free
+6        2026-04-06  502      9            120      free
+~~~
+
+~~~text
+listener_id  country      plan
+7            Puerto Rico  premium
+8            Mexico       premium
+9            Chile        free
+~~~
+
+Total the seconds by plan in two ways: by the plan kept with each play, and by each listener's plan today. Which tells
+what free listeners played?
+
+**(c)** Is a song's length a measure?
+
+**(d)** The app writes each play as it happens; analysts ask fixed questions each month. Which design for each?
+
+**(e)** By hand: some plays have `listener_id` `NULL`, because the listener was not signed in. Write the row
+`dim_listener` needs for them, and what fills `fact_plays.listener_id` from the service's table of plays, `plays`.
+
+::: {.solucion}
+**Answer:** (a) One row for each play; the measure is `seconds`; the dimensions are the listener and the song:
+
+```text
+fact_plays(play_id PK, played_on, song_id FK -> dim_song,
+           listener_id FK -> dim_listener, seconds, plan)
+dim_listener(listener_id PK, country, plan)
+dim_song(song_id PK, title, album, artist, length)
+```
+
+**(b)** By the plan at the play: free 890, premium 210. By today's plan: free 270, premium 830. The plan at the play
+tells what free listeners played. **(c)** No. **(d)** Normalized tables for the app; a star, rebuilt nightly, for the analysts.
+**(e)** A row 0, `Unknown` in its country and its plan, and `COALESCE(plays.listener_id, 0)`.
+
+**(a)** The artist is the song's and the country the listener's, so each goes in its dimension; the month is read from
+`played_on`. The `plan` in `fact_plays` is the plan at the play, a value of its moment; the `plan` in `dim_listener` is
+today's.
+
+**(b)** By the plan at the play, free is plays 1, 2, 3, 5 and 6:
+
+- free: $180 + 200 + 240 + 150 + 120 = 890$;
+- premium: $210$.
+
+By today's plan, listeners 7 and 8 are premium and listener 9 is free:
+
+- free: $150 + 120 = 270$;
+- premium: $180 + 200 + 240 + 210 = 830$.
+
+Today's plan moves the free plays of listeners 7 and 8 to premium: they were free when they played. Only the plan kept
+with each play answers what free listeners played; with the plan only in `dim_listener`, the star could not.
+
+**(c)** The length is the song's, one value for each song, in `dim_song`. Summed over `fact_plays` it would be added
+once for each play of the song, as `capacity` was in Exercise 5.
+
+**(d)** The app's writes touch one row each in normalized tables; the analysts' questions read two or three tables of a
+star rebuilt each night, as the dean's did in Exercise 7.
+
+**(e)** A play that was not signed in has no listener, so `dim_listener` needs an unknown member: a row 0, with
+`Unknown` for its country and its plan.
+
+```sql
+INSERT INTO dim_listener VALUES (0, 'Unknown', 'Unknown')
+```
+
+The fill of `fact_plays` takes the listener from `COALESCE(plays.listener_id, 0)`: the play's listener, or 0 when it
+has none. Without that row, a join of `fact_plays` to `dim_listener` drops those plays with no error, as the shop's
+star would drop the guests' lines without its row 0 ([section 2 of the concept
+page](l06_concept_denormalization.qmd#c2-build)).
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**"A chain must start from the table with the measure."**
+
+Incorrect: believing the chain of Exercise 2 can only be written from `enrollments` outward. The same inner joins, written from
+`departments` to `enrollments`, give the same rows:
+
+```sql
+SELECT departments.name, COUNT(*) AS n
+FROM departments
+JOIN professors ON professors.dept_id = departments.dept_id
+JOIN sections ON sections.emp_id = professors.emp_id
+JOIN enrollments ON enrollments.section_id = sections.section_id
+WHERE sections.term = '2026-01'
+GROUP BY departments.name
+```
+
+An inner join keeps the pairs of rows that match, whichever table is written first. Start where the question reads most
+easily; each `ON` must still pair a foreign key with its key.
+:::
+
+::: {.error-comun}
+**A filter left out of the chain.**
+
+Exercise 2's query without `WHERE sections.term = '2026-01'` counts every term: Computer Science 3, History 2,
+Mathematics 5.
+
+Incorrect: reading that 5 as the Mathematics enrollments of 2026-01. The Linear Algebra section of 2026-08 adds one.
+(The two enrollments of the Databases section of 2026-08 are not counted either way: it has no professor.)
+
+Put the question's condition in the `WHERE` of the chain: `WHERE sections.term = '2026-01'`.
+:::
+
+::: {.error-comun}
+**A count of sections for a count of seats.**
+
+`COUNT(*)` in place of `SUM(sections.capacity)` in Exercise 5 gives Computer Science 1, History 1, Mathematics 2.
+
+Incorrect: calling these the seats offered. `COUNT(*)` counts the rows, one for each section.
+
+The seats are the sum of a column: `SUM(sections.capacity)`, which gives 30, 40 and 70.
+:::
+
+::: {.error-comun}
+**A chain that multiplies rows.**
+
+This query means to count each department's professors, but its chain goes on to `sections`:
+
+```sql
+SELECT departments.name, COUNT(*) AS n
+FROM departments
+JOIN professors ON professors.dept_id = departments.dept_id
+JOIN sections ON sections.emp_id = professors.emp_id
+GROUP BY departments.name
+ORDER BY departments.name
+```
+
+~~~text
+name              n
+Computer Science  1
+History           1
+Mathematics       3
+~~~
+
+Incorrect: reading 3 as Mathematics' professors. `emp_id` is no key of `sections`, so each professor meets each of
+their sections: Luis Vega teaches two, and Mathematics has 2 professors.
+
+A question about professors needs no sections. Without the last join the counts are 1, 1 and 2; if the chain must go on
+to `sections` (to filter by term, say), count `COUNT(DISTINCT professors.emp_id)`.
+:::

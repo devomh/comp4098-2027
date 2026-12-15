@@ -1,0 +1,3001 @@
+customer_id,name,town,joined_on
+1,Bianca Medina,Coamo,2022-11-13
+2,Valeria Pagan,Yabucoa,2023-06-28
+3,Javier Otero,Naguabo,2023-10-21
+4,Norma Ramos,Carolina,2024-02-06
+5,Emilio Sierra,Arecibo,2024-10-24
+6,Norma Acosta,Cidra,2022-10-16
+7,Jorge Flores,Carolina,2025-11-05
+8,Ana Carrasquillo,Coamo,2023-07-20
+9,Raul Ayala,Guaynabo,2024-04-05
+10,Wanda Irizarry,Carolina,2022-06-16
+11,Emilio Torres,Cayey,2023-02-04
+12,Ramon Medina,Guaynabo,2023-01-29
+13,Rafael Pacheco,Hatillo,2025-10-26
+14,Bianca Padilla,Carolina,2022-09-27
+15,Karla Padilla,Cayey,2024-11-20
+16,Diego Carrasquillo,Santa Isabel,2024-05-23
+17,Teresa Cruz,Cabo Rojo,2024-12-04
+18,Teresa Feliciano,Ponce,2024-09-14
+19,Norma Rosario,Fajardo,2024-11-26
+20,Irene Navarro,Arecibo,2025-07-30
+21,Raul Feliciano,Cidra,2023-09-26
+22,Bianca Matos,Caguas,2024-09-02
+23,Isabel Velez,Lajas,2023-05-18
+24,Monica Sierra,Lajas,2024-03-17
+25,Irene Nieves,San Juan,2023-01-17
+26,Andres Pacheco,Arecibo,2024-07-09
+27,Hugo Rosario,Cayey,2024-01-31
+28,Pablo Nieves,Carolina,2025-10-03
+29,Elena Delgado,San Juan,2022-09-09
+30,Felix Bonilla,Arecibo,2023-08-20
+31,Emilio Bonilla,Isabela,2023-04-20
+32,Carlos Irizarry,Caguas,2022-06-05
+33,Teresa Gonzalez,Carolina,2023-09-17
+34,Carlos Soto,Moca,2025-05-19
+35,Daniel Velez,Guaynabo,2023-06-02
+36,Diego Otero,Carolina,2022-08-22
+37,Nadia Reyes,San Juan,2023-08-03
+38,Luis Medina,San Juan,2024-04-17
+39,Marcos Santiago,Fajardo,2022-06-25
+40,Ines Soto,Cayey,2023-01-07
+41,Fernando Carrasquillo,Barranquitas,2025-06-09
+42,Rosa Rosado,San Juan,2024-02-20
+43,Andres Vargas,Humacao,2023-01-07
+44,Julia Soto,Salinas,2022-10-03
+45,Nadia Irizarry,Aguadilla,2024-05-30
+46,Ramon Montalvo,Carolina,2025-08-10
+47,Pablo Rosado,Salinas,2024-08-20
+48,Javier Acosta,San Juan,2023-07-22
+49,Nadia Mercado,Naguabo,2023-06-12
+50,Monica Rosado,Barranquitas,2024-11-17
+51,Sofia Medina,Cidra,2024-06-20
+52,Paola Padilla,Humacao,2022-11-13
+53,Carla Rios,Caguas,2025-06-12
+54,Beatriz Vega,Moca,2022-08-19
+55,Lucia Carrasquillo,Naguabo,2023-11-27
+56,Luis Bonilla,Guaynabo,2025-10-14
+57,Teresa Vargas,Arecibo,2023-12-03
+58,Alondra Velez,Guaynabo,2022-12-03
+59,Isabel Feliciano,Toa Baja,2025-10-22
+60,Adriana Colberg,Humacao,2022-09-07
+61,Alondra Quiles,Barceloneta,2024-09-19
+62,Gloria Vega,Toa Baja,2022-06-10
+63,Adriana Figueroa,Barceloneta,2024-01-02
+64,Rosa Perez,Las Piedras,2023-08-31
+65,Pablo Vega,Isabela,2025-03-22
+66,Luis Colberg,Las Piedras,2025-03-04
+67,Ines Carrasquillo,Moca,2025-04-16
+68,Ramon Irizarry,Carolina,2023-12-24
+69,Raul Perez,Salinas,2023-03-20
+70,Rosa Serrano,Carolina,2025-09-22
+71,Angel Burgos,Toa Baja,2023-03-11
+72,Ramon Rosado,Ponce,2023-10-17
+73,Ines Colberg,Cidra,2025-06-29
+74,Manuel Irizarry,Cayey,2025-06-04
+75,Victor Ortiz,Aguadilla,2025-08-26
+76,Eduardo Colberg,Hatillo,2024-06-19
+77,Camila Pacheco,Aibonito,2022-07-21
+78,Lucia Diaz,Arecibo,2025-11-25
+79,Monica Soto,Guaynabo,2024-10-25
+80,Adriana Padilla,San Juan,2024-06-08
+81,Monica Reyes,Cayey,2023-04-14
+82,Rosa Rosario,Coamo,2023-05-01
+83,Pablo Medina,Trujillo Alto,2023-05-16
+84,Victor Vega,Cayey,2024-03-12
+85,Eduardo Morales,Cayey,2025-02-17
+86,Lucia Ortiz,Barceloneta,2025-09-17
+87,Javier Navarro,Toa Baja,2025-10-15
+88,Angel Colon,Cidra,2024-10-07
+89,Carla Mercado,Trujillo Alto,2023-12-08
+90,Karla Castro,Santa Isabel,2025-05-25
+91,Rosa Diaz,Guaynabo,2023-07-04
+92,Irene Otero,Cayey,2024-02-02
+93,Paola Colon,Guaynabo,2025-11-14
+94,Monica Acosta,Trujillo Alto,2025-10-09
+95,Sofia Torres,Dorado,2024-09-06
+96,Felix Santiago,Toa Baja,2023-11-11
+97,Beatriz Reyes,Aguadilla,2024-06-01
+98,Gloria Maldonado,Yabucoa,2024-11-30
+99,Monica Santiago,San Juan,2025-08-24
+100,Luis Burgos,Aibonito,2024-05-04
+101,Manuel Pagan,Guaynabo,2023-10-19
+102,Daniel Castro,San Juan,2023-07-17
+103,Teresa Santiago,Fajardo,2025-09-17
+104,Diego Figueroa,Vega Baja,2024-06-02
+105,Pablo Otero,Barceloneta,2025-01-22
+106,Ana Gonzalez,Cabo Rojo,2023-12-30
+107,Miguel Ayala,Toa Baja,2022-12-04
+108,Alondra Lugo,Isabela,2024-04-19
+109,Diego Sierra,Santa Isabel,2023-08-24
+110,Miguel Flores,Isabela,2023-07-12
+111,Rosa Montalvo,San Juan,2024-04-25
+112,Rafael Torres,Fajardo,2022-06-23
+113,Victor Quiles,Trujillo Alto,2025-07-07
+114,Julia Ramos,Naguabo,2025-11-23
+115,Sofia Navarro,Cidra,2024-03-27
+116,Lorena Pacheco,Humacao,2024-08-01
+117,Adriana Quiles,Cidra,2025-05-18
+118,Emilio Vargas,Santa Isabel,2025-09-28
+119,Carla Feliciano,Cayey,2024-01-24
+120,Rosa Acosta,Caguas,2022-12-14
+121,Omar Gonzalez,San Juan,2025-07-04
+122,Raul Burgos,San Juan,2023-12-24
+123,Raul Morales,Guayama,2023-06-20
+124,Elena Vega,Carolina,2025-02-28
+125,Luis Santiago,Toa Baja,2025-07-09
+126,Valeria Lugo,Cabo Rojo,2025-02-10
+127,Isabel Laboy,Ponce,2022-09-13
+128,Wanda Pagan,Barranquitas,2025-11-25
+129,Rafael Padilla,San Juan,2024-12-19
+130,Ines Castro,Naguabo,2022-10-17
+131,Gloria Feliciano,Barceloneta,2024-10-25
+132,Wanda Burgos,Toa Baja,2024-09-20
+133,Karla Lugo,Guayama,2025-04-18
+134,Wanda Serrano,Toa Baja,2023-09-05
+135,Julia Carrasquillo,Carolina,2024-03-02
+136,Lorena Aponte,Hatillo,2025-02-01
+137,Gabriel Ayala,Guaynabo,2023-06-09
+138,Omar Velez,San Juan,2025-11-14
+139,Lorena Perez,Caguas,2022-09-02
+140,Julia Flores,Carolina,2025-10-11
+141,Ana Velez,Guayama,2023-05-28
+142,Omar Sierra,Aibonito,2023-01-24
+143,Pablo Ortiz,San Juan,2023-06-25
+144,Ricardo Diaz,Toa Baja,2022-12-03
+145,Elena Velez,Arecibo,2025-08-17
+146,Daniel Irizarry,Guaynabo,2023-11-20
+147,Pablo Acosta,Isabela,2024-04-14
+148,Julia Padilla,Guayama,2025-03-09
+149,Isabel Acosta,Barceloneta,2022-09-09
+150,Angel Feliciano,Fajardo,2025-07-19
+151,Camila Quiles,Barranquitas,2024-09-04
+152,Alondra Montalvo,Cabo Rojo,2025-11-24
+153,Emilio Matos,Barranquitas,2025-10-08
+154,Carlos Ayala,Caguas,2023-10-12
+155,Victor Ramos,Santa Isabel,2023-11-26
+156,Norma Rios,Cidra,2024-08-10
+157,Ramon Laboy,Isabela,2023-09-13
+158,Carla Maldonado,Caguas,2023-03-23
+159,Laura Rios,Lajas,2022-07-22
+160,Angel Delgado,Hatillo,2023-02-03
+161,Julia Ortiz,Cabo Rojo,2023-05-16
+162,Victor Reyes,Yabucoa,2023-07-21
+163,Angel Pagan,Humacao,2024-12-07
+164,Adriana Otero,Vega Baja,2023-05-14
+165,Marcos Flores,Cidra,2023-04-01
+166,Nadia Diaz,Fajardo,2023-03-24
+167,Nadia Torres,Vega Baja,2022-10-16
+168,Jorge Rivera,Arecibo,2024-05-18
+169,Ines Rios,Guayama,2023-09-17
+170,Gloria Quiles,Trujillo Alto,2023-01-31
+171,Ricardo Pacheco,Fajardo,2022-10-17
+172,Sofia Diaz,Carolina,2023-11-13
+173,Norma Marrero,Naguabo,2025-07-24
+174,Eduardo Colon,San Juan,2025-10-22
+175,Manuel Bonilla,Coamo,2025-08-24
+176,Karla Pagan,Toa Baja,2022-07-17
+177,Julia Reyes,Trujillo Alto,2023-09-05
+178,Isabel Quiles,Cayey,2025-02-27
+179,Julia Diaz,Hatillo,2024-01-14
+180,Daniel Navarro,Moca,2023-01-08
+181,Pablo Castro,Yabucoa,2025-02-19
+182,Ramon Aponte,Trujillo Alto,2024-08-16
+183,Sofia Nieves,Aibonito,2023-03-15
+184,Gloria Colon,San Juan,2024-03-31
+185,Karla Flores,Ponce,2025-03-10
+186,Alondra Diaz,Cidra,2024-01-29
+187,Emilio Nieves,Trujillo Alto,2025-05-30
+188,Fernando Rosado,Lajas,2023-07-23
+189,Julia Vargas,Guaynabo,2023-06-30
+190,Victor Mercado,Santa Isabel,2023-02-03
+191,Raul Sierra,Salinas,2022-07-11
+192,Karla Morales,Carolina,2024-05-14
+193,Gloria Cruz,Aguadilla,2023-05-02
+194,Nadia Sierra,Caguas,2023-11-14
+195,Elena Quiles,Fajardo,2024-06-25
+196,Alondra Castro,Caguas,2024-05-06
+197,Adriana Feliciano,Las Piedras,2023-04-13
+198,Lucia Sierra,San Juan,2025-05-13
+199,Javier Irizarry,Guayama,2023-05-10
+200,Elena Ayala,Ponce,2024-11-09
+201,Natalia Ramos,Yabucoa,2024-10-19
+202,Marcos Navarro,Dorado,2023-04-08
+203,Eduardo Gonzalez,Barranquitas,2024-06-09
+204,Rafael Quiles,Aibonito,2023-11-08
+205,Teresa Vega,Naguabo,2022-11-09
+206,Nadia Ramos,Humacao,2023-05-03
+207,Hugo Lugo,Fajardo,2023-08-28
+208,Omar Montalvo,Lajas,2025-10-27
+209,Valeria Carrasquillo,Fajardo,2023-10-08
+210,Irene Marrero,Toa Baja,2025-09-20
+211,Alondra Rosado,Caguas,2023-04-09
+212,Teresa Pagan,Trujillo Alto,2024-06-01
+213,Sofia Matos,Trujillo Alto,2023-12-24
+214,Ines Santiago,Naguabo,2023-03-13
+215,Ramon Flores,Salinas,2025-09-26
+216,Rafael Montalvo,Fajardo,2024-10-29
+217,Gloria Santiago,Coamo,2023-12-07
+218,Norma Vargas,Coamo,2025-11-04
+219,Gabriel Castro,Guaynabo,2023-11-12
+220,Irene Montalvo,Trujillo Alto,2022-09-30
+221,Natalia Rosario,Toa Baja,2024-11-23
+222,Gloria Ortiz,Guaynabo,2025-03-08
+223,Fernando Perez,Guayama,2025-07-10
+224,Pablo Rivera,Vega Baja,2024-11-01
+225,Eduardo Santiago,Arecibo,2024-08-29
+226,Daniel Delgado,Las Piedras,2025-09-18
+227,Daniel Ortiz,Toa Baja,2025-04-13
+228,Wanda Aponte,Hatillo,2025-04-01
+229,Carlos Colberg,Arecibo,2025-01-28
+230,Diego Vega,Hatillo,2022-06-21
+231,Camila Torres,Salinas,2023-11-10
+232,Victor Bonilla,Trujillo Alto,2022-10-17
+233,Rosa Cruz,Cayey,2022-11-14
+234,Hugo Carrasquillo,Toa Baja,2024-10-05
+235,Nadia Acosta,Carolina,2025-11-08
+236,Pablo Pagan,Barranquitas,2022-06-25
+237,Irene Mercado,Carolina,2022-09-12
+238,Luis Marrero,Guaynabo,2023-07-15
+239,Camila Reyes,Carolina,2024-12-05
+240,Rosa Reyes,Cidra,2024-02-28
+241,Diego Diaz,Naguabo,2022-10-20
+242,Pablo Ayala,Humacao,2022-11-05
+243,Lucia Cabrera,Humacao,2025-09-08
+244,Norma Bonilla,San Juan,2022-12-15
+245,Elena Marrero,Barranquitas,2023-05-17
+246,Felix Cruz,Guayama,2024-04-16
+247,Rosa Morales,Humacao,2023-06-11
+248,Sergio Irizarry,Lajas,2024-05-17
+249,Ramon Matos,Caguas,2024-12-13
+250,Wanda Gonzalez,San Juan,2025-05-04
+251,Irene Rivera,Barceloneta,2022-06-27
+252,Gabriel Gonzalez,Aibonito,2025-03-12
+253,Irene Matos,San Juan,2023-02-22
+254,Pedro Vargas,Salinas,2024-07-07
+255,Andres Burgos,Trujillo Alto,2025-11-01
+256,Ana Flores,Guaynabo,2024-10-10
+257,Norma Navarro,Caguas,2025-01-23
+258,Manuel Soto,Ponce,2023-03-16
+259,Natalia Montalvo,Toa Baja,2024-06-22
+260,Fernando Vargas,Yabucoa,2023-09-01
+261,Diego Cruz,Trujillo Alto,2025-07-07
+262,Bianca Gonzalez,Hatillo,2023-05-22
+263,Manuel Ayala,Moca,2023-12-13
+264,Valeria Irizarry,Caguas,2022-06-15
+265,Victor Ayala,Yabucoa,2023-06-27
+266,Felix Nieves,Fajardo,2022-09-17
+267,Carla Figueroa,Aguadilla,2025-10-21
+268,Angel Aponte,San Juan,2024-11-03
+269,Felix Irizarry,Arecibo,2023-09-30
+270,Javier Padilla,Coamo,2022-11-13
+271,Nadia Feliciano,Trujillo Alto,2024-08-03
+272,Beatriz Acosta,Cidra,2024-02-10
+273,Alondra Vega,Carolina,2022-06-26
+274,Marta Maldonado,Guayama,2023-04-01
+275,Daniel Carrasquillo,Moca,2024-06-16
+276,Javier Sierra,Salinas,2025-03-24
+277,Javier Gonzalez,Ponce,2024-07-27
+278,Ines Mercado,Barranquitas,2025-11-08
+279,Karla Otero,Salinas,2024-01-22
+280,Natalia Marrero,Trujillo Alto,2024-10-19
+281,Miguel Serrano,Barceloneta,2024-12-09
+282,Javier Rios,Trujillo Alto,2023-06-17
+283,Valeria Perez,Aibonito,2024-06-20
+284,Miguel Montalvo,San Juan,2022-09-23
+285,Manuel Torres,Carolina,2023-08-31
+286,Pedro Torres,Cayey,2024-07-23
+287,Elena Soto,Naguabo,2024-12-25
+288,Wanda Delgado,Toa Baja,2023-10-24
+289,Carla Bonilla,Dorado,2022-06-01
+290,Karla Maldonado,Toa Baja,2023-02-23
+291,Pedro Diaz,Cayey,2024-05-15
+292,Valeria Acosta,Las Piedras,2025-04-09
+293,Ines Velez,Toa Baja,2023-07-06
+294,Sergio Santiago,Trujillo Alto,2023-05-12
+295,Diego Rivera,Guaynabo,2023-08-15
+296,Marta Figueroa,Barranquitas,2025-07-26
+297,Ricardo Burgos,Barceloneta,2025-03-16
+298,Hugo Pacheco,Humacao,2025-04-21
+299,Luis Maldonado,Arecibo,2025-04-02
+300,Isabel Otero,Toa Baja,2023-02-01
+301,Ricardo Lugo,Guaynabo,2025-08-26
+302,Pedro Pacheco,Barranquitas,2024-11-13
+303,Victor Flores,Yabucoa,2024-08-03
+304,Victor Padilla,Toa Baja,2023-07-16
+305,Paola Carrasquillo,Yabucoa,2024-10-14
+306,Nadia Velez,Dorado,2024-01-08
+307,Irene Rios,Fajardo,2025-06-06
+308,Rafael Bonilla,Humacao,2022-09-16
+309,Raul Ramos,Aguadilla,2025-03-20
+310,Ana Rivera,Yabucoa,2025-02-14
+311,Hugo Sierra,Cidra,2025-06-30
+312,Marcos Marrero,Moca,2023-05-26
+313,Diego Navarro,Toa Baja,2025-07-20
+314,Valeria Serrano,Aguadilla,2023-09-15
+315,Emilio Irizarry,Hatillo,2024-12-08
+316,Sergio Feliciano,Aibonito,2022-07-23
+317,Laura Diaz,Toa Baja,2025-05-12
+318,Lucia Rosario,Caguas,2023-12-11
+319,Sofia Castro,Guaynabo,2022-06-15
+320,Carla Colon,Yabucoa,2023-07-01
+321,Isabel Rios,Toa Baja,2023-11-17
+322,Beatriz Navarro,Guaynabo,2022-11-06
+323,Marcos Bonilla,Coamo,2022-11-30
+324,Lorena Otero,Fajardo,2024-02-04
+325,Fernando Rosario,San Juan,2025-07-05
+326,Angel Perez,Ponce,2023-04-29
+327,Omar Otero,Coamo,2025-02-21
+328,Andres Acosta,Caguas,2024-08-16
+329,Emilio Otero,Trujillo Alto,2023-02-21
+330,Nadia Rivera,Las Piedras,2024-12-13
+331,Angel Otero,Trujillo Alto,2024-06-09
+332,Marta Rivera,Naguabo,2024-07-11
+333,Rosa Bonilla,Aibonito,2022-12-06
+334,Miguel Acosta,Santa Isabel,2024-11-17
+335,Valeria Quiles,Naguabo,2024-04-23
+336,Daniel Maldonado,Lajas,2024-06-12
+337,Julia Maldonado,Naguabo,2025-10-17
+338,Ricardo Navarro,Yabucoa,2023-07-03
+339,Monica Perez,Toa Baja,2023-07-05
+340,Emilio Feliciano,Cabo Rojo,2022-10-16
+341,Angel Acosta,Toa Baja,2023-10-01
+342,Bianca Acosta,Toa Baja,2023-07-31
+343,Valeria Feliciano,Carolina,2024-08-22
+344,Isabel Vega,Las Piedras,2023-04-28
+345,Julia Santiago,Trujillo Alto,2024-09-05
+346,Paola Gonzalez,Cidra,2023-01-05
+347,Omar Acosta,Moca,2024-02-06
+348,Carla Velez,Humacao,2023-04-02
+349,Irene Pacheco,Hatillo,2023-12-05
+350,Gabriel Irizarry,Guaynabo,2025-07-18
+351,Paola Quiles,Humacao,2025-08-08
+352,Sergio Rosado,San Juan,2025-10-02
+353,Marta Navarro,Las Piedras,2022-09-20
+354,Sergio Navarro,San Juan,2023-02-22
+355,Angel Cabrera,Santa Isabel,2023-07-29
+356,Carla Vega,Aibonito,2024-07-22
+357,Jorge Santiago,Guayama,2023-07-12
+358,Rosa Ortiz,Guaynabo,2023-09-28
+359,Monica Ayala,San Juan,2025-07-24
+360,Jorge Rosado,Humacao,2022-08-09
+361,Diego Pacheco,Arecibo,2022-09-20
+362,Rafael Burgos,Guaynabo,2023-03-04
+363,Natalia Colon,Dorado,2025-01-17
+364,Ana Rosado,Toa Baja,2022-09-22
+365,Teresa Rosario,Cayey,2022-06-21
+366,Ramon Morales,Naguabo,2022-12-23
+367,Teresa Colberg,Barranquitas,2025-08-25
+368,Norma Ortiz,Guayama,2024-05-24
+369,Marta Carrasquillo,Moca,2025-04-24
+370,Beatriz Ramos,Caguas,2025-06-27
+371,Monica Maldonado,Dorado,2024-05-17
+372,Miguel Bonilla,Guaynabo,2025-06-28
+373,Karla Rosario,Guaynabo,2024-09-20
+374,Carlos Sierra,Trujillo Alto,2024-12-09
+375,Daniel Medina,Barranquitas,2023-10-14
+376,Julia Colberg,Guayama,2023-04-21
+377,Ricardo Vargas,Carolina,2024-09-13
+378,Luis Nieves,Toa Baja,2024-08-13
+379,Marcos Cabrera,Toa Baja,2023-10-13
+380,Felix Otero,Aibonito,2025-06-01
+381,Beatriz Marrero,Toa Baja,2025-06-01
+382,Camila Rivera,Ponce,2023-12-21
+383,Rafael Serrano,Cabo Rojo,2023-01-10
+384,Norma Aponte,Cidra,2023-02-19
+385,Ana Ramos,Guaynabo,2022-12-29
+386,Daniel Vargas,Dorado,2023-04-24
+387,Ines Serrano,Guaynabo,2024-01-20
+388,Karla Colon,Santa Isabel,2023-05-31
+389,Raul Rosario,Yabucoa,2022-11-20
+390,Gabriel Vega,Cidra,2023-11-15
+391,Gloria Delgado,Aguadilla,2022-12-05
+392,Daniel Otero,San Juan,2025-08-18
+393,Nadia Colberg,Las Piedras,2024-12-06
+394,Ricardo Rios,Guaynabo,2023-12-08
+395,Carla Cruz,Vega Baja,2022-10-11
+396,Pedro Navarro,Naguabo,2023-09-23
+397,Valeria Laboy,Cayey,2023-07-27
+398,Emilio Marrero,Yabucoa,2023-06-27
+399,Eduardo Laboy,Trujillo Alto,2023-04-27
+400,Gabriel Mercado,Humacao,2022-06-11
+401,Angel Pacheco,Santa Isabel,2024-06-12
+402,Bianca Feliciano,Dorado,2023-01-08
+403,Marta Ayala,San Juan,2025-11-18
+404,Carlos Figueroa,Toa Baja,2022-09-28
+405,Marcos Vargas,Guaynabo,2023-03-19
+406,Sofia Perez,Salinas,2025-01-01
+407,Jorge Colon,Trujillo Alto,2025-04-08
+408,Raul Lugo,Cayey,2023-10-29
+409,Angel Maldonado,Cayey,2025-11-22
+410,Bianca Vega,Vega Baja,2023-07-13
+411,Adriana Rivera,Vega Baja,2022-07-05
+412,Marcos Soto,Cabo Rojo,2024-02-17
+413,Marta Vega,Cidra,2022-11-08
+414,Ramon Delgado,Las Piedras,2025-09-08
+415,Ramon Torres,Guaynabo,2024-11-27
+416,Ricardo Serrano,Isabela,2023-04-02
+417,Valeria Velez,Caguas,2024-01-28
+418,Pedro Serrano,Dorado,2023-12-11
+419,Paola Perez,Carolina,2023-06-17
+420,Julia Cabrera,Arecibo,2024-05-03
+421,Rosa Santiago,Vega Baja,2023-09-12
+422,Wanda Soto,Ponce,2023-12-10
+423,Javier Nieves,Salinas,2024-01-02
+424,Javier Diaz,Aibonito,2025-03-13
+425,Paola Castro,Moca,2024-01-16
+426,Omar Flores,Caguas,2024-12-09
+427,Lorena Feliciano,Cayey,2024-08-29
+428,Nadia Perez,Hatillo,2025-01-19
+429,Camila Nieves,Salinas,2022-07-18
+430,Ricardo Padilla,San Juan,2025-06-25
+431,Andres Diaz,Ponce,2025-03-15
+432,Diego Laboy,Cabo Rojo,2024-03-07
+433,Camila Flores,Toa Baja,2022-11-17
+434,Pedro Padilla,Cidra,2022-06-10
+435,Bianca Rosado,Caguas,2025-06-21
+436,Ramon Velez,Toa Baja,2022-10-16
+437,Gloria Nieves,San Juan,2023-09-11
+438,Lorena Ortiz,Hatillo,2024-01-28
+439,Lorena Velez,San Juan,2024-01-02
+440,Angel Marrero,Hatillo,2022-10-30
+441,Alondra Pacheco,Guayama,2024-06-10
+442,Raul Vargas,Naguabo,2023-11-27
+443,Laura Carrasquillo,Barranquitas,2022-11-20
+444,Bianca Morales,Toa Baja,2025-07-31
+445,Eduardo Padilla,Hatillo,2022-10-04
+446,Omar Colon,Vega Baja,2023-11-09
+447,Fernando Serrano,Aguadilla,2022-12-02
+448,Luis Carrasquillo,Guaynabo,2025-06-27
+449,Pedro Irizarry,San Juan,2024-10-08
+450,Emilio Diaz,Humacao,2025-03-14
+451,Gabriel Nieves,Guaynabo,2025-06-12
+452,Javier Rivera,Cayey,2022-06-15
+453,Pablo Navarro,Dorado,2025-08-12
+454,Raul Navarro,Moca,2022-06-16
+455,Teresa Flores,Fajardo,2024-10-11
+456,Rafael Navarro,Fajardo,2022-10-22
+457,Teresa Serrano,Aibonito,2023-02-19
+458,Rafael Colberg,Las Piedras,2023-10-25
+459,Laura Rivera,Naguabo,2023-10-09
+460,Miguel Cabrera,Coamo,2023-12-19
+461,Beatriz Colberg,Toa Baja,2025-03-27
+462,Karla Delgado,Barceloneta,2024-04-16
+463,Raul Rivera,Isabela,2023-04-25
+464,Irene Quiles,Humacao,2025-04-13
+465,Andres Padilla,San Juan,2022-11-29
+466,Camila Mercado,Cidra,2025-10-18
+467,Marcos Reyes,Vega Baja,2024-07-19
+468,Omar Feliciano,Las Piedras,2022-06-19
+469,Ines Ortiz,San Juan,2024-08-02
+470,Pablo Colberg,Guaynabo,2022-12-31
+471,Angel Ramos,Lajas,2024-07-20
+472,Manuel Sierra,Trujillo Alto,2025-05-02
+473,Norma Sierra,Barceloneta,2025-07-02
+474,Camila Delgado,Guayama,2024-06-12
+475,Ramon Diaz,Caguas,2023-10-11
+476,Eduardo Pagan,Guaynabo,2023-01-11
+477,Luis Reyes,Ponce,2024-03-24
+478,Sofia Rosario,Cayey,2023-02-07
+479,Elena Ramos,San Juan,2024-11-28
+480,Ricardo Pagan,Lajas,2024-08-10
+481,Adriana Cruz,Humacao,2022-08-10
+482,Adriana Ortiz,Hatillo,2024-01-14
+483,Natalia Diaz,Vega Baja,2024-09-30
+484,Omar Quiles,Moca,2024-07-26
+485,Natalia Serrano,Cidra,2023-11-18
+486,Angel Matos,Carolina,2024-03-19
+487,Wanda Santiago,Cidra,2022-10-05
+488,Natalia Bonilla,Lajas,2023-01-27
+489,Fernando Marrero,Naguabo,2024-06-13
+490,Gabriel Rios,Salinas,2024-06-13
+491,Wanda Perez,Trujillo Alto,2024-12-27
+492,Felix Montalvo,Toa Baja,2025-03-03
+493,Natalia Ayala,Barceloneta,2023-12-22
+494,Emilio Rios,Aibonito,2024-01-27
+495,Monica Bonilla,Humacao,2023-10-20
+496,Luis Flores,Cidra,2025-08-06
+497,Norma Colberg,Trujillo Alto,2024-03-18
+498,Andres Mercado,Cabo Rojo,2023-01-12
+499,Ramon Santiago,Barceloneta,2024-02-23
+500,Miguel Maldonado,Toa Baja,2022-10-22
+501,Wanda Bonilla,Cidra,2023-06-08
+502,Rosa Carrasquillo,Arecibo,2024-12-23
+503,Isabel Flores,Carolina,2023-02-17
+504,Manuel Montalvo,Isabela,2023-06-24
+505,Norma Morales,Guaynabo,2025-06-27
+506,Daniel Rosario,Isabela,2025-06-18
+507,Carla Laboy,Ponce,2023-04-08
+508,Andres Flores,Trujillo Alto,2025-06-04
+509,Felix Marrero,Coamo,2025-09-10
+510,Laura Vargas,Dorado,2022-11-16
+511,Felix Ramos,Arecibo,2025-01-04
+512,Marta Matos,Cidra,2024-09-06
+513,Victor Laboy,Arecibo,2023-05-06
+514,Elena Vargas,Santa Isabel,2025-11-23
+515,Angel Torres,Trujillo Alto,2023-06-22
+516,Ines Vega,Carolina,2023-04-12
+517,Ines Padilla,Toa Baja,2022-11-01
+518,Natalia Maldonado,Cayey,2024-01-22
+519,Gloria Montalvo,Santa Isabel,2024-09-13
+520,Miguel Laboy,Aibonito,2025-02-23
+521,Paola Irizarry,Guaynabo,2022-12-04
+522,Emilio Laboy,Las Piedras,2023-10-04
+523,Laura Reyes,Guaynabo,2024-11-01
+524,Lorena Rosado,Las Piedras,2025-05-13
+525,Ines Colon,Barceloneta,2022-07-02
+526,Fernando Santiago,Carolina,2024-09-01
+527,Diego Colberg,Moca,2024-11-24
+528,Marcos Ayala,San Juan,2022-08-18
+529,Bianca Maldonado,Hatillo,2024-08-19
+530,Ines Delgado,Carolina,2023-03-05
+531,Monica Ortiz,Arecibo,2023-12-27
+532,Jorge Nieves,Cayey,2023-02-02
+533,Emilio Rosario,Cidra,2022-06-23
+534,Lorena Colberg,Naguabo,2024-06-29
+535,Omar Rosado,Toa Baja,2024-11-17
+536,Elena Rosario,Isabela,2023-03-19
+537,Ines Figueroa,Naguabo,2022-07-16
+538,Valeria Rios,Trujillo Alto,2023-10-12
+539,Isabel Aponte,Isabela,2022-12-07
+540,Fernando Quiles,Barranquitas,2024-04-14
+541,Teresa Reyes,Toa Baja,2025-10-24
+542,Natalia Pacheco,Caguas,2024-08-17
+543,Carlos Marrero,Carolina,2025-07-31
+544,Valeria Padilla,Hatillo,2022-07-16
+545,Beatriz Gonzalez,Trujillo Alto,2023-07-10
+546,Pedro Carrasquillo,Toa Baja,2023-09-30
+547,Carla Quiles,Santa Isabel,2024-03-06
+548,Isabel Burgos,San Juan,2022-06-26
+549,Rafael Rivera,Moca,2023-11-10
+550,Carla Diaz,Caguas,2023-09-18
+551,Karla Medina,Fajardo,2024-08-18
+552,Hugo Padilla,Ponce,2023-06-02
+553,Sergio Acosta,Vega Baja,2023-08-10
+554,Emilio Vega,Trujillo Alto,2024-09-24
+555,Wanda Quiles,Guayama,2025-04-02
+556,Jorge Navarro,Carolina,2023-08-27
+557,Adriana Matos,Carolina,2023-06-30
+558,Omar Perez,Fajardo,2023-08-19
+559,Ines Maldonado,Humacao,2022-11-15
+560,Hugo Nieves,Yabucoa,2025-09-01
+561,Julia Ayala,Moca,2024-11-13
+562,Camila Diaz,Dorado,2024-05-22
+563,Ana Reyes,Barranquitas,2023-06-18
+564,Karla Rios,Dorado,2023-04-30
+565,Ana Colon,Yabucoa,2023-02-28
+566,Bianca Rivera,Salinas,2025-08-22
+567,Hugo Quiles,Toa Baja,2025-01-10
+568,Emilio Navarro,Carolina,2024-04-23
+569,Bianca Rios,Fajardo,2024-07-24
+570,Lorena Nieves,Naguabo,2024-11-24
+571,Valeria Burgos,Trujillo Alto,2022-12-26
+572,Monica Marrero,Aguadilla,2023-03-23
+573,Marta Perez,Hatillo,2022-08-14
+574,Gabriel Matos,Guaynabo,2023-02-20
+575,Lorena Navarro,Barranquitas,2023-11-27
+576,Laura Vega,Cidra,2022-08-18
+577,Omar Reyes,Trujillo Alto,2022-08-27
+578,Eduardo Vargas,Fajardo,2025-04-13
+579,Manuel Maldonado,Toa Baja,2025-01-19
+580,Rafael Ramos,Fajardo,2024-07-28
+581,Omar Aponte,Toa Baja,2023-08-16
+582,Bianca Colberg,Guaynabo,2024-10-31
+583,Ricardo Vega,Trujillo Alto,2024-12-30
+584,Laura Feliciano,Barceloneta,2023-12-18
+585,Emilio Padilla,Humacao,2022-10-27
+586,Javier Cruz,Barceloneta,2023-12-03
+587,Rafael Acosta,Las Piedras,2024-03-31
+588,Angel Cruz,Moca,2024-04-19
+589,Fernando Velez,Barranquitas,2025-10-29
+590,Hugo Figueroa,Naguabo,2025-11-12
+591,Adriana Reyes,Toa Baja,2023-04-17
+592,Rafael Sierra,Toa Baja,2023-03-15
+593,Norma Ayala,Ponce,2023-11-16
+594,Paola Laboy,Cidra,2022-07-06
+595,Javier Quiles,Guaynabo,2022-11-23
+596,Ana Acosta,Carolina,2024-03-15
+597,Fernando Padilla,Barranquitas,2023-09-27
+598,Beatriz Mercado,Barranquitas,2023-12-16
+599,Natalia Otero,Salinas,2022-12-27
+600,Luis Rivera,Ponce,2023-02-19
+601,Gabriel Burgos,Barranquitas,2024-02-21
+602,Omar Irizarry,Barceloneta,2023-12-06
+603,Pedro Aponte,Carolina,2024-10-06
+604,Sofia Ayala,Trujillo Alto,2024-08-02
+605,Diego Ortiz,San Juan,2025-07-27
+606,Hugo Delgado,Trujillo Alto,2023-03-23
+607,Nadia Ayala,Arecibo,2022-12-10
+608,Gloria Burgos,Ponce,2024-03-25
+609,Omar Carrasquillo,Caguas,2024-12-31
+610,Eduardo Pacheco,Trujillo Alto,2025-02-17
+611,Ramon Acosta,Guayama,2023-06-26
+612,Manuel Lugo,Guaynabo,2022-11-25
+613,Adriana Gonzalez,Barranquitas,2025-05-04
+614,Daniel Marrero,Fajardo,2023-07-22
+615,Elena Montalvo,Toa Baja,2024-05-17
+616,Diego Soto,Ponce,2022-06-13
+617,Elena Padilla,Humacao,2022-10-22
+618,Pedro Otero,Guayama,2023-08-11
+619,Gloria Colberg,Fajardo,2022-10-28
+620,Raul Delgado,San Juan,2024-10-30
+621,Monica Carrasquillo,Toa Baja,2025-11-18
+622,Luis Cruz,Las Piedras,2022-11-19
+623,Isabel Padilla,Santa Isabel,2022-10-28
+624,Sergio Medina,Cidra,2023-12-16
+625,Beatriz Torres,Vega Baja,2024-09-11
+626,Rosa Flores,Dorado,2023-09-21
+627,Norma Santiago,Vega Baja,2023-06-08
+628,Julia Sierra,Carolina,2023-10-04
+629,Karla Ayala,Naguabo,2023-01-13
+630,Ramon Burgos,Naguabo,2023-01-07
+631,Victor Montalvo,Lajas,2025-01-27
+632,Ramon Mercado,Guayama,2025-03-24
+633,Carlos Santiago,Yabucoa,2023-09-02
+634,Fernando Cruz,Guaynabo,2024-12-24
+635,Javier Reyes,Yabucoa,2025-08-03
+636,Victor Castro,Guaynabo,2024-07-16
+637,Laura Laboy,San Juan,2022-06-11
+638,Elena Reyes,Salinas,2025-08-19
+639,Lorena Lugo,San Juan,2025-07-21
+640,Eduardo Burgos,San Juan,2025-03-10
+641,Ramon Rosario,San Juan,2024-07-03
+642,Monica Burgos,Cayey,2024-04-11
+643,Karla Figueroa,Santa Isabel,2023-06-23
+644,Javier Colberg,Las Piedras,2025-08-26
+645,Manuel Vargas,Toa Baja,2023-06-08
+646,Marcos Lugo,Naguabo,2024-10-04
+647,Nadia Serrano,Las Piedras,2022-09-18
+648,Irene Padilla,San Juan,2022-10-04
+649,Sergio Rivera,Arecibo,2023-01-14
+650,Norma Soto,Vega Baja,2025-06-17
+651,Emilio Montalvo,Guaynabo,2025-05-31
+652,Ana Lugo,Dorado,2023-10-06
+653,Laura Nieves,Humacao,2024-08-28
+654,Camila Gonzalez,San Juan,2025-04-25
+655,Daniel Flores,Yabucoa,2025-03-25
+656,Daniel Reyes,Naguabo,2022-07-27
+657,Carlos Otero,Cidra,2023-11-06
+658,Beatriz Quiles,Barceloneta,2025-03-02
+659,Natalia Cruz,Trujillo Alto,2024-09-14
+660,Irene Sierra,Santa Isabel,2025-08-11
+661,Hugo Ortiz,Salinas,2024-05-24
+662,Eduardo Ortiz,Carolina,2022-08-09
+663,Omar Medina,Trujillo Alto,2023-12-12
+664,Felix Torres,Guaynabo,2025-01-17
+665,Lorena Castro,Carolina,2025-06-02
+666,Luis Rosario,Aguadilla,2024-09-19
+667,Jorge Morales,Vega Baja,2023-04-07
+668,Ana Morales,Cidra,2022-09-01
+669,Julia Nieves,Toa Baja,2024-11-21
+670,Marcos Ramos,Isabela,2022-11-17
+671,Marta Pacheco,Caguas,2025-07-13
+672,Karla Vega,Ponce,2025-09-10
+673,Laura Santiago,Aguadilla,2024-03-02
+674,Elena Santiago,Naguabo,2024-03-13
+675,Laura Medina,San Juan,2024-08-14
+676,Hugo Rivera,Vega Baja,2022-12-23
+677,Emilio Castro,Hatillo,2024-07-12
+678,Norma Carrasquillo,Barceloneta,2023-08-20
+679,Marcos Rios,San Juan,2024-09-08
+680,Monica Matos,Isabela,2023-03-09
+681,Fernando Ortiz,Vega Baja,2025-03-16
+682,Miguel Perez,Aibonito,2023-10-21
+683,Natalia Velez,San Juan,2025-03-25
+684,Sergio Otero,Toa Baja,2022-11-06
+685,Emilio Carrasquillo,Yabucoa,2022-09-28
+686,Paola Rios,Dorado,2024-08-22
+687,Carla Sierra,San Juan,2025-05-29
+688,Ramon Colberg,Guaynabo,2022-07-26
+689,Norma Feliciano,Carolina,2022-09-23
+690,Eduardo Maldonado,Arecibo,2025-02-15
+691,Laura Flores,Caguas,2025-03-10
+692,Laura Ortiz,Guaynabo,2025-03-02
+693,Andres Laboy,Yabucoa,2023-01-07
+694,Bianca Reyes,Yabucoa,2025-04-12
+695,Lorena Reyes,Barceloneta,2024-08-28
+696,Rosa Velez,Las Piedras,2025-08-05
+697,Javier Aponte,Caguas,2025-01-04
+698,Raul Colberg,Moca,2025-01-26
+699,Luis Ramos,Barranquitas,2023-06-29
+700,Beatriz Montalvo,Guaynabo,2024-07-19
+701,Carla Nieves,Yabucoa,2023-09-19
+702,Andres Rosado,Lajas,2025-08-28
+703,Omar Nieves,Yabucoa,2023-10-31
+704,Andres Maldonado,Caguas,2025-01-03
+705,Monica Torres,Aibonito,2023-05-30
+706,Isabel Morales,Ponce,2022-12-15
+707,Ana Perez,Hatillo,2022-07-20
+708,Beatriz Vargas,Trujillo Alto,2023-05-06
+709,Laura Velez,Carolina,2025-09-07
+710,Julia Navarro,Santa Isabel,2024-08-26
+711,Natalia Rios,Isabela,2025-08-21
+712,Teresa Nieves,Carolina,2024-08-06
+713,Victor Soto,Caguas,2024-05-14
+714,Lucia Pagan,Aibonito,2023-10-10
+715,Ramon Nieves,San Juan,2024-08-11
+716,Carlos Colon,Cabo Rojo,2024-12-22
+717,Adriana Laboy,Dorado,2023-03-19
+718,Marta Flores,Arecibo,2025-01-10
+719,Monica Velez,Las Piedras,2023-02-20
+720,Daniel Pagan,Cidra,2023-07-09
+721,Fernando Ayala,Moca,2023-09-14
+722,Victor Rosario,Cabo Rojo,2022-07-02
+723,Victor Burgos,Trujillo Alto,2022-07-18
+724,Sergio Colon,Lajas,2025-11-30
+725,Raul Figueroa,Cabo Rojo,2025-01-05
+726,Paola Medina,Vega Baja,2023-12-29
+727,Natalia Matos,Las Piedras,2023-08-05
+728,Gabriel Montalvo,Trujillo Alto,2024-08-22
+729,Irene Castro,Guayama,2022-10-03
+730,Laura Marrero,Ponce,2025-04-10
+731,Sergio Montalvo,Las Piedras,2025-05-05
+732,Pablo Padilla,Las Piedras,2025-03-23
+733,Angel Diaz,Toa Baja,2023-07-17
+734,Felix Delgado,Naguabo,2025-07-15
+735,Valeria Ayala,Yabucoa,2023-12-02
+736,Teresa Castro,Yabucoa,2022-11-17
+737,Miguel Velez,Barranquitas,2023-03-25
+738,Hugo Marrero,Trujillo Alto,2022-07-17
+739,Rafael Ayala,Aguadilla,2024-11-20
+740,Sergio Velez,Coamo,2024-12-24
+741,Alondra Rios,Carolina,2022-08-01
+742,Elena Rosado,Aguadilla,2022-07-14
+743,Fernando Lugo,Toa Baja,2023-10-01
+744,Gabriel Medina,Cayey,2024-10-18
+745,Lorena Maldonado,Fajardo,2024-02-17
+746,Marta Reyes,Guaynabo,2025-11-22
+747,Ramon Ortiz,Vega Baja,2025-04-15
+748,Camila Ortiz,Cabo Rojo,2025-06-06
+749,Felix Castro,Fajardo,2025-03-13
+750,Carlos Medina,Carolina,2024-08-08
+751,Bianca Vargas,Moca,2023-06-07
+752,Omar Santiago,Vega Baja,2022-06-27
+753,Wanda Carrasquillo,San Juan,2022-09-09
+754,Beatriz Otero,Guaynabo,2022-09-02
+755,Marcos Figueroa,Las Piedras,2023-05-26
+756,Miguel Reyes,Guaynabo,2022-10-19
+757,Marcos Rosado,Guaynabo,2025-01-20
+758,Rosa Torres,Humacao,2023-06-19
+759,Manuel Vega,Caguas,2025-02-28
+760,Felix Laboy,Trujillo Alto,2022-11-26
+761,Alondra Irizarry,Cidra,2024-12-12
+762,Ricardo Maldonado,Isabela,2025-02-10
+763,Wanda Reyes,Trujillo Alto,2023-02-12
+764,Isabel Medina,Humacao,2022-11-25
+765,Paola Pacheco,Guayama,2023-06-28
+766,Victor Irizarry,Cidra,2025-11-22
+767,Andres Cruz,Santa Isabel,2025-03-15
+768,Ricardo Nieves,Toa Baja,2025-10-04
+769,Rafael Morales,Las Piedras,2025-02-19
+770,Alondra Carrasquillo,Carolina,2023-05-04
+771,Eduardo Castro,Arecibo,2023-10-08
+772,Beatriz Cruz,Cidra,2022-09-03
+773,Victor Vargas,Carolina,2023-10-08
+774,Irene Morales,Las Piedras,2023-09-08
+775,Fernando Pagan,Barceloneta,2025-02-03
+776,Ines Laboy,Las Piedras,2022-08-04
+777,Beatriz Matos,San Juan,2023-10-07
+778,Sergio Ortiz,Caguas,2023-08-01
+779,Diego Rosado,Isabela,2025-06-07
+780,Lucia Otero,San Juan,2023-01-18
+781,Elena Burgos,Cidra,2024-04-01
+782,Irene Colon,Aguadilla,2023-01-17
+783,Carla Colberg,Santa Isabel,2025-08-14
+784,Carla Burgos,San Juan,2022-08-17
+785,Jorge Montalvo,Carolina,2025-02-11
+786,Eduardo Reyes,Yabucoa,2023-02-14
+787,Diego Aponte,Cidra,2025-02-16
+788,Manuel Diaz,Cidra,2022-11-17
+789,Valeria Colberg,Isabela,2023-10-11
+790,Luis Soto,Carolina,2025-04-27
+791,Laura Rosario,Guaynabo,2025-11-09
+792,Nadia Medina,Cidra,2024-08-15
+793,Marta Castro,Dorado,2024-08-27
+794,Bianca Perez,Trujillo Alto,2024-02-19
+795,Angel Rosado,Trujillo Alto,2025-05-01
+796,Teresa Rios,Lajas,2025-01-07
+797,Eduardo Serrano,Aguadilla,2023-10-30
+798,Teresa Medina,Lajas,2022-10-17
+799,Norma Pagan,Guayama,2022-07-19
+800,Camila Cabrera,Cayey,2024-09-14
+801,Sofia Ortiz,Dorado,2023-11-30
+802,Miguel Matos,Barceloneta,2023-11-08
+803,Andres Gonzalez,San Juan,2023-08-01
+804,Carla Delgado,Coamo,2022-11-10
+805,Natalia Santiago,Aguadilla,2023-01-09
+806,Marcos Feliciano,Guaynabo,2023-09-12
+807,Javier Pagan,Trujillo Alto,2023-06-26
+808,Wanda Colon,Moca,2024-08-07
+809,Sofia Colberg,Naguabo,2022-09-27
+810,Diego Quiles,Dorado,2025-04-22
+811,Karla Irizarry,Guaynabo,2025-10-11
+812,Laura Burgos,Toa Baja,2023-09-12
+813,Emilio Acosta,Guayama,2023-11-05
+814,Marcos Matos,Cabo Rojo,2022-10-21
+815,Manuel Feliciano,Yabucoa,2023-03-25
+816,Victor Delgado,Hatillo,2025-08-05
+817,Carlos Rios,Yabucoa,2025-06-13
+818,Ramon Carrasquillo,Humacao,2023-12-12
+819,Miguel Aponte,San Juan,2023-07-04
+820,Ricardo Reyes,Isabela,2024-12-22
+821,Angel Reyes,Ponce,2025-09-20
+822,Camila Vargas,Fajardo,2025-02-25
+823,Marcos Cruz,Cidra,2022-07-11
+824,Luis Aponte,Aguadilla,2025-04-21
+825,Rafael Maldonado,Cayey,2024-04-18
+826,Eduardo Lugo,Ponce,2023-11-03
+827,Raul Reyes,Toa Baja,2022-10-05
+828,Felix Burgos,Guaynabo,2024-09-19
+829,Fernando Feliciano,Aguadilla,2022-12-30
+830,Beatriz Flores,Naguabo,2025-07-09
+831,Gloria Ramos,Toa Baja,2022-10-20
+832,Carla Morales,Moca,2023-06-21
+833,Carla Navarro,Humacao,2024-08-05
+834,Irene Feliciano,Fajardo,2024-10-21
+835,Pablo Marrero,Cayey,2025-10-20
+836,Bianca Santiago,Carolina,2025-10-02
+837,Nadia Gonzalez,Fajardo,2025-04-03
+838,Elena Feliciano,Coamo,2023-05-14
+839,Diego Vargas,Barranquitas,2022-07-15
+840,Monica Lugo,Guayama,2025-04-24
+841,Gloria Rosario,Arecibo,2025-10-12
+842,Raul Montalvo,Fajardo,2024-02-16
+843,Manuel Otero,Trujillo Alto,2025-04-07
+844,Bianca Figueroa,Vega Baja,2024-01-16
+845,Andres Marrero,Aibonito,2023-03-07
+846,Gloria Rivera,Cidra,2022-08-08
+847,Pedro Velez,Yabucoa,2025-09-16
+848,Marcos Montalvo,San Juan,2023-07-22
+849,Omar Cruz,Isabela,2025-03-10
+850,Lucia Delgado,Dorado,2022-12-12
+851,Valeria Flores,Dorado,2023-04-07
+852,Ramon Ramos,Aguadilla,2025-06-03
+853,Laura Quiles,Yabucoa,2024-06-13
+854,Manuel Rosario,Salinas,2024-04-04
+855,Lucia Acosta,Humacao,2022-06-24
+856,Pedro Sierra,Yabucoa,2024-05-31
+857,Isabel Vargas,Toa Baja,2025-06-26
+858,Ramon Serrano,Salinas,2023-03-23
+859,Marcos Torres,Moca,2025-09-24
+860,Felix Quiles,Carolina,2025-01-25
+861,Javier Burgos,Guaynabo,2024-06-27
+862,Eduardo Rosario,Salinas,2024-01-30
+863,Julia Torres,Toa Baja,2025-01-11
+864,Pablo Aponte,Trujillo Alto,2024-09-09
+865,Gloria Navarro,Cidra,2023-11-25
+866,Carlos Flores,Guaynabo,2022-11-11
+867,Omar Rosario,Barceloneta,2022-11-25
+868,Pedro Feliciano,Cayey,2024-09-06
+869,Alondra Maldonado,Guaynabo,2024-09-26
+870,Manuel Serrano,Lajas,2024-09-15
+871,Ramon Maldonado,Caguas,2023-08-23
+872,Luis Quiles,Trujillo Alto,2024-06-23
+873,Lorena Rivera,Fajardo,2024-07-31
+874,Ana Pacheco,Guaynabo,2025-08-12
+875,Felix Padilla,Vega Baja,2023-03-31
+876,Irene Serrano,Arecibo,2024-12-19
+877,Paola Soto,Las Piedras,2023-02-05
+878,Felix Serrano,Cidra,2023-09-01
+879,Ramon Ayala,Coamo,2025-08-28
+880,Luis Feliciano,Caguas,2025-06-28
+881,Felix Mercado,Guaynabo,2023-04-20
+882,Manuel Burgos,Salinas,2022-07-29
+883,Raul Carrasquillo,Dorado,2025-02-28
+884,Javier Flores,Aguadilla,2025-04-04
+885,Marta Delgado,Caguas,2023-06-30
+886,Monica Cabrera,Santa Isabel,2023-01-15
+887,Irene Colberg,Arecibo,2025-01-21
+888,Javier Rosado,Fajardo,2024-03-09
+889,Jorge Soto,Guayama,2023-07-05
+890,Norma Serrano,San Juan,2025-03-07
+891,Elena Mercado,Barranquitas,2023-01-11
+892,Laura Delgado,Aibonito,2024-06-02
+893,Alondra Otero,San Juan,2025-01-13
+894,Omar Vega,Lajas,2025-03-06
+895,Emilio Ortiz,Isabela,2023-04-10
+896,Sofia Quiles,Hatillo,2024-09-03
+897,Daniel Lugo,Aibonito,2025-08-26
+898,Lucia Soto,Cidra,2025-02-17
+899,Omar Navarro,Vega Baja,2025-03-07
+900,Hugo Montalvo,San Juan,2023-10-05
+901,Laura Acosta,Carolina,2023-05-17
+902,Irene Rosado,Aibonito,2024-02-20
+903,Marcos Mercado,Barranquitas,2023-04-20
+904,Raul Colon,Dorado,2024-03-06
+905,Alondra Padilla,Vega Baja,2023-04-11
+906,Raul Santiago,Caguas,2023-05-15
+907,Lucia Mercado,Cayey,2025-08-31
+908,Sergio Lugo,Fajardo,2024-11-22
+909,Beatriz Serrano,Aibonito,2025-03-12
+910,Lucia Morales,Guaynabo,2025-06-30
+911,Angel Nieves,San Juan,2023-02-11
+912,Teresa Sierra,Isabela,2025-06-06
+913,Gabriel Laboy,Caguas,2025-05-13
+914,Norma Lugo,Trujillo Alto,2022-11-05
+915,Diego Burgos,Salinas,2023-06-03
+916,Bianca Delgado,Lajas,2023-09-05
+917,Hugo Feliciano,Barceloneta,2025-04-28
+918,Jorge Matos,Toa Baja,2022-10-17
+919,Ines Rosario,Cayey,2022-07-30
+920,Valeria Medina,San Juan,2025-02-21
+921,Marcos Nieves,Toa Baja,2025-03-17
+922,Alondra Gonzalez,Cabo Rojo,2025-02-27
+923,Daniel Bonilla,Vega Baja,2025-08-13
+924,Marta Bonilla,Hatillo,2022-07-20
+925,Pedro Rios,Vega Baja,2024-07-30
+926,Emilio Morales,Trujillo Alto,2022-11-28
+927,Nadia Quiles,Aibonito,2022-09-12
+928,Raul Velez,San Juan,2025-06-17
+929,Wanda Rosado,Lajas,2023-01-29
+930,Sofia Soto,Carolina,2025-05-06
+931,Javier Matos,Trujillo Alto,2024-11-20
+932,Lorena Bonilla,Hatillo,2025-05-22
+933,Monica Colberg,Naguabo,2023-07-02
+934,Daniel Rosado,Humacao,2023-06-07
+935,Eduardo Soto,Fajardo,2025-11-07
+936,Gloria Gonzalez,Toa Baja,2023-02-09
+937,Raul Marrero,Santa Isabel,2023-07-03
+938,Diego Velez,Moca,2024-02-13
+939,Javier Maldonado,San Juan,2025-05-06
+940,Ricardo Laboy,Naguabo,2022-07-14
+941,Carla Marrero,Carolina,2023-11-30
+942,Adriana Ayala,Vega Baja,2024-01-16
+943,Irene Medina,San Juan,2023-04-21
+944,Isabel Matos,Hatillo,2022-11-27
+945,Emilio Maldonado,Aibonito,2022-07-08
+946,Pedro Colon,Caguas,2024-02-05
+947,Marta Sierra,Caguas,2024-08-31
+948,Victor Nieves,Guaynabo,2025-10-21
+949,Ana Ayala,Guaynabo,2025-05-11
+950,Eduardo Ayala,Lajas,2025-10-11
+951,Gabriel Figueroa,Cidra,2023-02-25
+952,Manuel Ramos,Cidra,2025-10-24
+953,Elena Serrano,Santa Isabel,2025-05-13
+954,Wanda Maldonado,Humacao,2022-09-29
+955,Ana Mercado,Naguabo,2024-02-03
+956,Pedro Colberg,Caguas,2022-07-17
+957,Fernando Montalvo,Santa Isabel,2025-06-12
+958,Javier Torres,Ponce,2022-09-22
+959,Sofia Rivera,Trujillo Alto,2025-07-05
+960,Carlos Pacheco,Humacao,2022-06-12
+961,Irene Cabrera,Toa Baja,2025-04-17
+962,Elena Medina,Cayey,2023-12-23
+963,Daniel Santiago,Arecibo,2025-03-21
+964,Nadia Laboy,Trujillo Alto,2025-06-04
+965,Julia Morales,Guaynabo,2022-09-23
+966,Teresa Colon,Cayey,2024-04-01
+967,Victor Serrano,Salinas,2022-07-20
+968,Valeria Castro,Naguabo,2025-08-04
+969,Pablo Reyes,Salinas,2022-10-16
+970,Marta Ortiz,Hatillo,2023-10-12
+971,Javier Marrero,San Juan,2022-09-13
+972,Ramon Marrero,Caguas,2025-04-14
+973,Sofia Padilla,Yabucoa,2024-03-11
+974,Jorge Gonzalez,Aibonito,2023-06-21
+975,Carla Castro,Trujillo Alto,2025-08-07
+976,Nadia Padilla,San Juan,2023-03-29
+977,Diego Cabrera,Humacao,2022-12-21
+978,Carlos Castro,Caguas,2024-03-05
+979,Carlos Vega,Toa Baja,2022-12-19
+980,Laura Padilla,Fajardo,2024-08-22
+981,Isabel Cruz,Hatillo,2024-12-04
+982,Nadia Nieves,Trujillo Alto,2022-09-04
+983,Marta Morales,Santa Isabel,2025-11-20
+984,Laura Perez,Guaynabo,2024-11-25
+985,Camila Colberg,Carolina,2022-10-03
+986,Bianca Aponte,Humacao,2023-04-20
+987,Isabel Colon,Fajardo,2024-11-17
+988,Victor Figueroa,Yabucoa,2023-01-23
+989,Julia Gonzalez,Barranquitas,2023-01-18
+990,Teresa Delgado,Aguadilla,2023-08-04
+991,Sofia Reyes,Lajas,2025-01-25
+992,Paola Rosario,Cabo Rojo,2022-10-18
+993,Ana Matos,Guaynabo,2024-12-03
+994,Irene Soto,Toa Baja,2025-05-09
+995,Daniel Burgos,Aguadilla,2024-09-20
+996,Ricardo Torres,Carolina,2025-04-01
+997,Norma Diaz,Toa Baja,2025-06-28
+998,Ines Rivera,Barranquitas,2023-03-16
+999,Victor Rosado,Arecibo,2023-01-30
+1000,Rafael Marrero,Carolina,2022-11-29
+1001,Hugo Cruz,Arecibo,2024-06-12
+1002,Lorena Rios,Guaynabo,2022-12-24
+1003,Angel Irizarry,San Juan,2023-10-24
+1004,Ricardo Gonzalez,Humacao,2023-09-15
+1005,Laura Ramos,Trujillo Alto,2024-08-24
+1006,Lucia Aponte,Dorado,2022-09-15
+1007,Julia Irizarry,Fajardo,2023-07-09
+1008,Camila Bonilla,Aguadilla,2023-06-14
+1009,Andres Delgado,Coamo,2024-07-22
+1010,Pablo Colon,Cabo Rojo,2022-07-23
+1011,Angel Bonilla,Humacao,2024-02-21
+1012,Bianca Laboy,Guaynabo,2023-02-18
+1013,Ana Rosario,Ponce,2024-06-28
+1014,Victor Matos,Guayama,2025-03-11
+1015,Julia Serrano,Arecibo,2025-03-19
+1016,Javier Mercado,Hatillo,2022-10-31
+1017,Beatriz Maldonado,Aibonito,2024-04-12
+1018,Pablo Irizarry,Aibonito,2022-07-14
+1019,Ricardo Ramos,Toa Baja,2022-08-24
+1020,Ines Feliciano,San Juan,2024-10-01
+1021,Victor Pagan,Caguas,2022-08-04
+1022,Sergio Rosario,Lajas,2024-04-22
+1023,Marta Diaz,Arecibo,2025-11-27
+1024,Rosa Pagan,Cidra,2023-03-04
+1025,Miguel Soto,Moca,2022-12-18
+1026,Carlos Mercado,Humacao,2023-11-16
+1027,Pedro Mercado,Lajas,2024-01-10
+1028,Camila Rios,Las Piedras,2024-03-25
+1029,Fernando Colon,Yabucoa,2024-11-06
+1030,Bianca Rosario,Lajas,2025-07-22
+1031,Pedro Rosado,Cidra,2025-04-17
+1032,Hugo Morales,Ponce,2024-12-26
+1033,Emilio Perez,Salinas,2022-10-15
+1034,Gabriel Aponte,Aguadilla,2024-09-10
+1035,Andres Rosario,San Juan,2023-12-16
+1036,Marcos Quiles,Carolina,2023-04-17
+1037,Pedro Vega,Caguas,2024-09-21
+1038,Beatriz Perez,Coamo,2022-09-05
+1039,Adriana Navarro,Carolina,2023-08-25
+1040,Bianca Sierra,Caguas,2023-02-24
+1041,Bianca Otero,Carolina,2023-10-12
+1042,Pedro Rivera,Trujillo Alto,2025-02-28
+1043,Daniel Serrano,Arecibo,2023-08-01
+1044,Lucia Colon,Moca,2025-05-13
+1045,Felix Diaz,Toa Baja,2024-02-20
+1046,Alondra Rosario,Salinas,2025-11-04
+1047,Karla Pacheco,Santa Isabel,2025-02-16
+1048,Sergio Perez,Fajardo,2025-07-17
+1049,Natalia Mercado,Coamo,2022-10-10
+1050,Beatriz Pagan,Arecibo,2023-12-12
+1051,Ricardo Delgado,Cidra,2022-10-16
+1052,Paola Feliciano,Guayama,2025-01-07
+1053,Irene Vargas,Naguabo,2025-08-02
+1054,Lucia Rosado,Cidra,2025-06-10
+1055,Sergio Pacheco,Las Piedras,2022-12-19
+1056,Natalia Carrasquillo,Caguas,2025-11-14
+1057,Nadia Rosario,Naguabo,2024-06-15
+1058,Javier Castro,Moca,2024-10-12
+1059,Diego Bonilla,Caguas,2023-02-20
+1060,Wanda Figueroa,Carolina,2022-09-12
+1061,Pablo Rosario,Hatillo,2022-12-12
+1062,Miguel Irizarry,Guayama,2025-08-14
+1063,Bianca Diaz,Carolina,2025-05-26
+1064,Julia Rios,Guaynabo,2023-03-08
+1065,Laura Torres,Carolina,2023-03-27
+1066,Rosa Quiles,Las Piedras,2024-02-08
+1067,Manuel Acosta,Caguas,2025-03-11
+1068,Manuel Pacheco,Toa Baja,2022-10-26
+1069,Karla Carrasquillo,Caguas,2023-07-17
+1070,Natalia Figueroa,Lajas,2024-10-31
+1071,Teresa Burgos,Salinas,2023-10-26
+1072,Luis Rosado,Las Piedras,2023-05-10
+1073,Nadia Montalvo,Humacao,2024-03-14
+1074,Camila Pagan,Toa Baja,2025-09-16
+1075,Camila Aponte,Dorado,2024-10-01
+1076,Felix Vargas,Cayey,2023-04-21
+1077,Raul Flores,Isabela,2024-09-17
+1078,Paola Diaz,Cidra,2025-09-22
+1079,Eduardo Diaz,Coamo,2025-08-24
+1080,Paola Rosado,Lajas,2024-05-21
+1081,Diego Pagan,Guaynabo,2025-09-07
+1082,Ricardo Marrero,Yabucoa,2024-04-04
+1083,Carla Torres,San Juan,2022-08-17
+1084,Lorena Ayala,Toa Baja,2025-01-14
+1085,Sofia Cabrera,Cidra,2025-04-23
+1086,Marta Ramos,Carolina,2025-09-29
+1087,Miguel Vega,Salinas,2025-10-07
+1088,Andres Otero,Cidra,2025-04-12
+1089,Rafael Irizarry,Naguabo,2024-12-02
+1090,Laura Cabrera,Toa Baja,2023-08-07
+1091,Paola Santiago,Humacao,2024-05-23
+1092,Pedro Figueroa,Barceloneta,2023-08-12
+1093,Monica Rivera,Aguadilla,2025-07-12
+1094,Isabel Montalvo,Aguadilla,2024-09-30
+1095,Ricardo Aponte,Cidra,2025-05-22
+1096,Luis Padilla,Guaynabo,2024-07-12
+1097,Marta Quiles,Vega Baja,2022-06-26
+1098,Diego Torres,Isabela,2025-10-27
+1099,Natalia Vargas,Ponce,2023-12-01
+1100,Nadia Colon,Cayey,2024-03-16
+1101,Wanda Laboy,Guaynabo,2025-08-29
+1102,Sofia Aponte,Aibonito,2024-05-14
+1103,Carlos Velez,Toa Baja,2025-08-07
+1104,Pablo Cruz,Aibonito,2023-11-02
+1105,Sofia Marrero,Toa Baja,2023-12-17
+1106,Hugo Flores,Trujillo Alto,2023-11-07
+1107,Pedro Maldonado,Trujillo Alto,2025-02-02
+1108,Eduardo Perez,Fajardo,2023-05-06
+1109,Carla Ramos,Trujillo Alto,2023-02-03
+1110,Wanda Medina,Aibonito,2025-04-26
+1111,Rafael Velez,Carolina,2024-07-11
+1112,Lorena Flores,Naguabo,2025-11-24
+1113,Diego Rios,Caguas,2024-12-18
+1114,Alondra Ortiz,Vega Baja,2024-08-15
+1115,Norma Medina,Hatillo,2022-09-14
+1116,Sergio Quiles,Fajardo,2025-03-19
+1117,Norma Montalvo,Carolina,2024-06-04
+1118,Beatriz Rosado,Guaynabo,2023-03-14
+1119,Nadia Delgado,Trujillo Alto,2025-10-13
+1120,Paola Pagan,San Juan,2023-05-06
+1121,Elena Lugo,Hatillo,2024-01-30
+1122,Teresa Rivera,Vega Baja,2024-12-16
+1123,Sofia Pacheco,Santa Isabel,2022-10-09
+1124,Adriana Carrasquillo,Cidra,2025-03-06
+1125,Hugo Burgos,Barceloneta,2023-04-27
+1126,Luis Acosta,Isabela,2023-04-25
+1127,Sergio Maldonado,Guaynabo,2025-07-18
+1128,Eduardo Cabrera,Salinas,2024-02-12
+1129,Jorge Maldonado,Las Piedras,2022-11-02
+1130,Teresa Laboy,Aguadilla,2023-08-16
+1131,Marcos Medina,Carolina,2025-05-08
+1132,Luis Laboy,Carolina,2022-11-02
+1133,Javier Cabrera,Cidra,2025-07-27
+1134,Carlos Ramos,Dorado,2022-06-28
+1135,Ana Rios,Carolina,2024-02-27
+1136,Omar Pagan,Salinas,2024-04-21
+1137,Luis Sierra,Carolina,2024-07-01
+1138,Pablo Gonzalez,Cayey,2022-06-22
+1139,Rafael Nieves,Naguabo,2023-08-26
+1140,Gloria Laboy,Fajardo,2022-09-01
+1141,Carla Serrano,Hatillo,2023-03-09
+1142,Miguel Rivera,Carolina,2023-08-18
+1143,Ana Padilla,Trujillo Alto,2023-12-21
+1144,Elena Aponte,Guaynabo,2025-06-04
+1145,Angel Quiles,Aibonito,2022-06-08
+1146,Miguel Carrasquillo,Fajardo,2022-07-22
+1147,Paola Delgado,Carolina,2023-02-19
+1148,Emilio Quiles,Barceloneta,2024-12-30
+1149,Ramon Vega,Guaynabo,2023-08-30
+1150,Laura Gonzalez,Las Piedras,2023-04-05
+1151,Nadia Soto,Coamo,2024-07-31
+1152,Emilio Delgado,Toa Baja,2023-04-13
+1153,Gloria Carrasquillo,Carolina,2024-08-27
+1154,Omar Pacheco,Trujillo Alto,2024-04-15
+1155,Bianca Colon,Fajardo,2024-05-29
+1156,Sofia Cruz,Carolina,2022-08-21
+1157,Beatriz Rios,San Juan,2023-12-09
+1158,Rafael Delgado,Aibonito,2022-08-15
+1159,Monica Vega,Toa Baja,2025-05-02
+1160,Ana Torres,Moca,2025-04-25
+1161,Gabriel Quiles,Cidra,2024-09-20
+1162,Sergio Reyes,Isabela,2023-04-08
+1163,Ines Flores,Ponce,2023-09-19
+1164,Julia Colon,Moca,2022-08-30
+1165,Natalia Padilla,Carolina,2022-07-02
+1166,Bianca Burgos,Cidra,2023-08-30
+1167,Laura Sierra,Cidra,2025-06-16
+1168,Laura Aponte,Dorado,2023-07-04
+1169,Ines Bonilla,San Juan,2023-05-23
+1170,Carlos Acosta,Aguadilla,2025-01-26
+1171,Ines Cabrera,Guayama,2024-02-01
+1172,Eduardo Aponte,Fajardo,2025-11-04
+1173,Gloria Pagan,Salinas,2024-04-24
+1174,Ramon Cabrera,Cayey,2023-07-19
+1175,Wanda Pacheco,Aibonito,2023-06-18
+1176,Alondra Matos,Hatillo,2022-10-17
+1177,Rosa Otero,Guayama,2025-10-22
+1178,Adriana Medina,Salinas,2022-12-30
+1179,Jorge Padilla,Dorado,2025-08-14
+1180,Eduardo Marrero,Barranquitas,2023-02-04
+1181,Norma Torres,San Juan,2024-02-06
+1182,Valeria Mercado,Guaynabo,2023-04-27
+1183,Adriana Cabrera,Caguas,2025-04-21
+1184,Manuel Delgado,Aibonito,2024-12-24
+1185,Gabriel Acosta,Barranquitas,2023-01-24
+1186,Manuel Gonzalez,Vega Baja,2022-09-21
+1187,Ramon Lugo,Humacao,2023-07-09
+1188,Manuel Castro,Cabo Rojo,2024-06-25
+1189,Isabel Torres,Trujillo Alto,2022-12-17
+1190,Luis Mercado,Cabo Rojo,2023-05-29
+1191,Angel Rios,Carolina,2024-10-04
+1192,Ines Marrero,Carolina,2023-03-07
+1193,Bianca Bonilla,Caguas,2024-01-03
+1194,Beatriz Lugo,Cayey,2025-02-04
+1195,Wanda Colberg,Humacao,2022-12-07
+1196,Rafael Rosario,Aguadilla,2025-05-03
+1197,Beatriz Velez,Humacao,2024-05-13
+1198,Lorena Quiles,Barranquitas,2023-07-14
+1199,Gloria Reyes,Toa Baja,2024-02-08
+1200,Carla Carrasquillo,Moca,2023-05-12
+1201,Valeria Delgado,Trujillo Alto,2022-10-15
+1202,Andres Torres,Vega Baja,2023-01-31
+1203,Carlos Nieves,Vega Baja,2023-08-18
+1204,Rosa Medina,Cidra,2025-08-17
+1205,Gloria Rios,Aguadilla,2025-08-08
+1206,Valeria Gonzalez,Hatillo,2023-06-28
+1207,Monica Castro,Cayey,2025-03-14
+1208,Teresa Navarro,Carolina,2023-02-16
+1209,Teresa Ortiz,Guayama,2024-08-29
+1210,Karla Sierra,Santa Isabel,2025-02-20
+1211,Adriana Serrano,Humacao,2025-01-12
+1212,Norma Nieves,Naguabo,2024-11-30
+1213,Laura Pacheco,San Juan,2023-01-14
+1214,Ines Reyes,Guaynabo,2023-12-17
+1215,Lucia Rios,Caguas,2022-06-18
+1216,Karla Acosta,Aibonito,2024-06-14
+1217,Ines Medina,Trujillo Alto,2023-01-01
+1218,Felix Medina,Aibonito,2022-08-22
+1219,Luis Diaz,Barranquitas,2023-02-09
+1220,Bianca Pagan,Toa Baja,2025-02-22
+1221,Carla Flores,Aibonito,2024-05-25
+1222,Jorge Medina,Cidra,2023-01-26
+1223,Karla Rivera,San Juan,2025-03-18
+1224,Daniel Soto,Caguas,2025-11-11
+1225,Felix Vega,Guaynabo,2025-06-29
+1226,Elena Rivera,San Juan,2022-12-28
+1227,Lucia Nieves,Toa Baja,2023-05-29
+1228,Daniel Mercado,Guaynabo,2023-03-08
+1229,Victor Sierra,Toa Baja,2023-02-06
+1230,Julia Vega,Naguabo,2023-09-22
+1231,Adriana Aponte,Isabela,2024-02-24
+1232,Manuel Figueroa,Aguadilla,2024-12-10
+1233,Rosa Marrero,Dorado,2024-08-04
+1234,Hugo Torres,Toa Baja,2023-05-20
+1235,Victor Velez,Cayey,2022-12-06
+1236,Fernando Morales,Moca,2024-10-07
+1237,Sergio Diaz,Carolina,2025-04-07
+1238,Lorena Matos,Guayama,2025-02-11
+1239,Raul Gonzalez,Aibonito,2022-07-31
+1240,Carlos Cruz,Salinas,2025-08-16
+1241,Elena Pagan,Moca,2024-06-08
+1242,Isabel Marrero,Toa Baja,2025-09-16
+1243,Gloria Pacheco,Toa Baja,2022-06-27
+1244,Hugo Matos,Toa Baja,2024-03-05
+1245,Nadia Maldonado,Santa Isabel,2025-02-28
+1246,Sergio Castro,Naguabo,2024-08-05
+1247,Sofia Velez,Las Piedras,2022-08-16
+1248,Irene Lugo,Santa Isabel,2023-06-25
+1249,Andres Navarro,Santa Isabel,2025-07-13
+1250,Jorge Feliciano,Ponce,2023-09-15
+1251,Bianca Lugo,Trujillo Alto,2023-07-01
+1252,Ana Bonilla,Yabucoa,2024-02-06
+1253,Sergio Nieves,Barceloneta,2024-03-14
+1254,Luis Lugo,Yabucoa,2023-10-09
+1255,Rafael Laboy,Guayama,2023-03-11
+1256,Natalia Pagan,San Juan,2025-05-17
+1257,Eduardo Rios,Dorado,2025-04-18
+1258,Pablo Pacheco,Fajardo,2023-05-17
+1259,Karla Santiago,Cidra,2024-10-24
+1260,Camila Otero,Trujillo Alto,2023-02-03
+1261,Gloria Serrano,Coamo,2025-07-12
+1262,Lucia Cruz,Salinas,2025-11-13
+1263,Pablo Figueroa,Arecibo,2025-01-01
+1264,Natalia Navarro,Trujillo Alto,2024-03-15
+1265,Manuel Medina,Las Piedras,2024-08-16
+1266,Fernando Navarro,Lajas,2025-10-10
+1267,Wanda Mercado,Hatillo,2022-07-05
+1268,Alondra Mercado,San Juan,2024-10-24
+1269,Jorge Acosta,Toa Baja,2024-10-27
+1270,Nadia Pacheco,Cidra,2025-06-18
+1271,Omar Matos,Salinas,2024-11-25
+1272,Eduardo Sierra,Carolina,2024-06-26
+1273,Ramon Pacheco,Carolina,2025-05-22
+1274,Rosa Rios,Naguabo,2023-10-01
+1275,Manuel Nieves,Coamo,2025-03-14
+1276,Isabel Diaz,San Juan,2024-05-06
+1277,Wanda Lugo,Santa Isabel,2022-11-11
+1278,Gabriel Marrero,Cayey,2022-06-21
+1279,Felix Cabrera,Barranquitas,2025-07-31
+1280,Monica Ramos,Cayey,2025-06-24
+1281,Rafael Rios,Toa Baja,2024-08-10
+1282,Eduardo Rosado,Las Piedras,2024-10-06
+1283,Fernando Reyes,Lajas,2025-05-25
+1284,Pedro Perez,Carolina,2024-12-26
+1285,Carlos Padilla,Isabela,2023-03-28
+1286,Paola Figueroa,Cidra,2025-11-07
+1287,Jorge Cabrera,Carolina,2023-12-10
+1288,Lorena Gonzalez,Caguas,2024-12-09
+1289,Ana Colberg,Cayey,2025-10-29
+1290,Luis Gonzalez,Vega Baja,2023-02-10
+1291,Carla Rivera,Trujillo Alto,2024-04-04
+1292,Alondra Serrano,Toa Baja,2024-11-10
+1293,Gloria Bonilla,Isabela,2023-07-05
+1294,Omar Lugo,Salinas,2023-12-30
+1295,Bianca Cabrera,Caguas,2024-11-21
+1296,Elena Castro,Guaynabo,2023-05-30
+1297,Elena Navarro,San Juan,2025-03-25
+1298,Camila Ramos,Moca,2023-02-02
+1299,Teresa Mercado,Salinas,2025-05-18
+1300,Wanda Rios,Yabucoa,2024-03-28
+1301,Monica Nieves,Humacao,2023-05-09
+1302,Laura Montalvo,Aibonito,2024-03-07
+1303,Omar Diaz,Toa Baja,2024-02-20
+1304,Wanda Marrero,Santa Isabel,2023-12-29
+1305,Diego Maldonado,Toa Baja,2023-05-18
+1306,Gloria Ayala,Santa Isabel,2023-03-07
+1307,Adriana Colon,Yabucoa,2025-04-27
+1308,Paola Navarro,Santa Isabel,2022-11-24
+1309,Nadia Pagan,Carolina,2024-02-01
+1310,Nadia Aponte,Ponce,2024-05-28
+1311,Natalia Burgos,Carolina,2022-08-23
+1312,Manuel Santiago,Guayama,2025-02-10
+1313,Lucia Marrero,San Juan,2022-07-09
+1314,Ines Pagan,Naguabo,2024-10-08
+1315,Rafael Lugo,Coamo,2023-06-23
+1316,Gabriel Ortiz,Isabela,2024-02-10
+1317,Rafael Cabrera,Vega Baja,2023-01-30
+1318,Camila Castro,Naguabo,2022-07-12
+1319,Karla Diaz,Humacao,2022-07-07
+1320,Emilio Rosado,Cayey,2023-09-29
+1321,Javier Ayala,Cidra,2024-08-18
+1322,Pablo Vargas,Guayama,2022-12-31
+1323,Miguel Rosado,Ponce,2023-09-03
+1324,Hugo Laboy,Guaynabo,2023-06-13
+1325,Beatriz Soto,Trujillo Alto,2023-04-21
+1326,Ines Navarro,Ponce,2023-05-28
+1327,Monica Montalvo,Guaynabo,2025-11-18
+1328,Pedro Castro,Toa Baja,2025-02-19
+1329,Irene Torres,Caguas,2025-09-21
+1330,Daniel Cruz,San Juan,2022-06-25
+1331,Laura Lugo,San Juan,2023-03-17
+1332,Gabriel Cabrera,Toa Baja,2025-08-11
+1333,Rosa Navarro,Cayey,2022-08-18
+1334,Eduardo Cruz,Carolina,2023-11-25
+1335,Lucia Navarro,Toa Baja,2025-06-12
+1336,Felix Rosario,Barceloneta,2022-12-17
+1337,Paola Maldonado,Caguas,2022-08-06
+1338,Daniel Feliciano,Aibonito,2023-05-15
+1339,Paola Otero,Aibonito,2025-08-24
+1340,Julia Rivera,Dorado,2022-07-08
+1341,Diego Medina,Naguabo,2025-02-01
+1342,Norma Perez,Aguadilla,2025-10-10
+1343,Javier Soto,Carolina,2023-11-05
+1344,Alondra Aponte,Las Piedras,2023-08-21
+1345,Natalia Reyes,Arecibo,2025-05-06
+1346,Raul Aponte,Trujillo Alto,2022-10-13
+1347,Bianca Soto,Guayama,2024-01-03
+1348,Natalia Soto,Cidra,2023-08-29
+1349,Paola Mercado,Carolina,2023-01-15
+1350,Javier Perez,Trujillo Alto,2024-03-11
+1351,Omar Torres,Guaynabo,2023-12-17
+1352,Adriana Rosado,Santa Isabel,2025-10-07
+1353,Lucia Feliciano,Arecibo,2024-02-12
+1354,Manuel Carrasquillo,Dorado,2025-10-20
+1355,Andres Lugo,Caguas,2024-08-07
+1356,Lorena Burgos,Humacao,2024-07-03
+1357,Miguel Cruz,Santa Isabel,2023-09-14
+1358,Carlos Vargas,Carolina,2024-12-21
+1359,Omar Vargas,Lajas,2025-03-29
+1360,Carla Pagan,Caguas,2024-12-26
+1361,Lorena Medina,Dorado,2023-04-17
+1362,Omar Ramos,Trujillo Alto,2025-09-03
+1363,Pedro Rosario,Moca,2025-02-14
+1364,Lucia Ayala,Toa Baja,2023-11-12
+1365,Lucia Vega,Moca,2024-01-14
+1366,Victor Rios,Carolina,2024-01-25
+1367,Eduardo Irizarry,Hatillo,2024-09-12
+1368,Valeria Torres,Yabucoa,2025-07-08
+1369,Carla Matos,Dorado,2025-10-03
+1370,Monica Laboy,San Juan,2022-09-08
+1371,Norma Rivera,Santa Isabel,2024-12-26
+1372,Ines Irizarry,Coamo,2024-01-15
+1373,Pablo Cabrera,Vega Baja,2023-04-30
+1374,Marcos Rivera,Guayama,2024-05-26
+1375,Gabriel Morales,Cidra,2023-09-11
+1376,Nadia Vega,Barranquitas,2022-11-24
+1377,Marcos Colberg,Aguadilla,2022-11-15
+1378,Monica Diaz,Guaynabo,2025-08-29
+1379,Norma Laboy,San Juan,2024-10-06
+1380,Sergio Pagan,San Juan,2024-05-19
+1381,Emilio Reyes,Barceloneta,2025-04-23
+1382,Carlos Laboy,Humacao,2022-11-12
+1383,Julia Otero,Salinas,2022-10-25
+1384,Norma Cruz,Caguas,2025-01-29
+1385,Marta Rios,Cayey,2022-06-19
+1386,Daniel Laboy,Humacao,2024-05-04
+1387,Pablo Laboy,Carolina,2023-11-27
+1388,Alondra Flores,Fajardo,2023-06-28
+1389,Valeria Bonilla,San Juan,2025-06-21
+1390,Camila Lugo,Cayey,2025-02-24
+1391,Hugo Colberg,Santa Isabel,2025-08-31
+1392,Carlos Rosado,Fajardo,2024-12-09
+1393,Raul Castro,Carolina,2023-09-01
+1394,Fernando Cabrera,Santa Isabel,2022-09-27
+1395,Adriana Torres,Fajardo,2024-05-08
+1396,Hugo Serrano,Hatillo,2025-04-11
+1397,Omar Rivera,Guayama,2025-09-03
+1398,Diego Marrero,Carolina,2025-06-07
+1399,Carlos Feliciano,Cidra,2025-06-24
+1400,Ines Diaz,Caguas,2023-04-26
+1401,Rosa Matos,Naguabo,2023-10-28
+1402,Andres Perez,San Juan,2024-04-12
+1403,Luis Irizarry,Caguas,2023-03-10
+1404,Ines Nieves,Las Piedras,2023-07-10
+1405,Pedro Santiago,Barranquitas,2024-11-27
+1406,Ricardo Mercado,Guayama,2022-11-15
+1407,Manuel Cabrera,Trujillo Alto,2022-08-12
+1408,Andres Ayala,Barranquitas,2025-04-16
+1409,Valeria Marrero,San Juan,2024-12-22
+1410,Lorena Cruz,Trujillo Alto,2024-01-20
+1411,Marcos Carrasquillo,Salinas,2025-06-13
+1412,Beatriz Feliciano,Aibonito,2024-09-26
+1413,Raul Rios,Ponce,2022-10-08
+1414,Jorge Serrano,Barranquitas,2024-08-19
+1415,Gabriel Feliciano,Carolina,2024-04-10
+1416,Laura Figueroa,Trujillo Alto,2022-11-18
+1417,Nadia Flores,Humacao,2024-09-11
+1418,Valeria Santiago,Cayey,2025-01-22
+1419,Natalia Rivera,Humacao,2024-12-16
+1420,Rosa Ayala,Moca,2024-05-28
+1421,Alondra Cruz,Caguas,2023-09-07
+1422,Jorge Vargas,Barranquitas,2023-02-07
+1423,Beatriz Castro,Naguabo,2024-03-10
+1424,Manuel Morales,Toa Baja,2024-02-22
+1425,Teresa Velez,Barranquitas,2024-03-21
+1426,Karla Montalvo,Cabo Rojo,2025-10-21
+1427,Rosa Ramos,Santa Isabel,2023-01-12
+1428,Adriana Lugo,Isabela,2025-10-04
+1429,Luis Perez,Dorado,2023-10-04
+1430,Jorge Mercado,Fajardo,2025-01-22
+1431,Elena Acosta,Yabucoa,2023-02-05
+1432,Natalia Rosado,Ponce,2024-04-09
+1433,Daniel Nieves,Santa Isabel,2023-12-02
+1434,Lorena Padilla,San Juan,2022-07-05
+1435,Raul Torres,Yabucoa,2023-04-20
+1436,Angel Montalvo,Santa Isabel,2025-08-03
+1437,Diego Mercado,Dorado,2025-09-20
+1438,Angel Vargas,Caguas,2024-06-26
+1439,Bianca Carrasquillo,Trujillo Alto,2022-11-22
+1440,Javier Medina,Hatillo,2025-08-18
+1441,Teresa Torres,Coamo,2024-05-10
+1442,Ramon Bonilla,Carolina,2024-01-12
+1443,Bianca Quiles,Las Piedras,2022-11-14
+1444,Lorena Rosario,Cabo Rojo,2025-10-05
+1445,Andres Vega,Cabo Rojo,2025-02-16
+1446,Alondra Acosta,Ponce,2022-07-20
+1447,Carla Aponte,Barceloneta,2023-02-03
+1448,Karla Laboy,Caguas,2025-10-02
+1449,Marcos Rosario,Ponce,2025-11-25
+1450,Gloria Matos,Salinas,2024-04-08
+1451,Daniel Rios,Santa Isabel,2025-07-09
+1452,Marta Marrero,Carolina,2023-05-02
+1453,Marcos Pacheco,Humacao,2022-10-16
+1454,Sofia Maldonado,Naguabo,2025-05-06
+1455,Daniel Ramos,Carolina,2024-10-05
+1456,Marta Serrano,Salinas,2025-10-17
+1457,Hugo Pagan,Humacao,2024-09-13
+1458,Luis Matos,Carolina,2023-03-22
+1459,Bianca Irizarry,Cayey,2022-12-30
+1460,Camila Soto,Las Piedras,2024-05-08
+1461,Luis Colon,Guayama,2025-04-30
+1462,Ricardo Matos,Barceloneta,2025-05-25
+1463,Omar Castro,Coamo,2023-11-22
+1464,Natalia Irizarry,Toa Baja,2022-10-27
+1465,Daniel Aponte,Hatillo,2024-04-03
+1466,Emilio Ayala,Vega Baja,2025-10-10
+1467,Felix Matos,San Juan,2024-04-28
+1468,Sofia Laboy,Naguabo,2023-06-09
+1469,Ricardo Feliciano,Toa Baja,2025-05-12
+1470,Pablo Velez,Barceloneta,2022-08-05
+1471,Gloria Diaz,Barranquitas,2024-10-25
+1472,Gabriel Sierra,Aguadilla,2023-03-06
+1473,Emilio Burgos,Trujillo Alto,2024-07-10
+1474,Beatriz Pacheco,Barranquitas,2023-09-10
+1475,Gabriel Perez,Fajardo,2024-06-07
+1476,Laura Morales,Santa Isabel,2025-02-24
+1477,Diego Lugo,Toa Baja,2025-10-29
+1478,Norma Flores,Santa Isabel,2022-09-27
+1479,Hugo Ramos,Guaynabo,2023-09-05
+1480,Ana Pagan,Naguabo,2024-03-14
+1481,Manuel Velez,Naguabo,2023-10-09
+1482,Teresa Quiles,Cidra,2023-09-28
+1483,Natalia Castro,Fajardo,2023-08-10
+1484,Ines Acosta,Cidra,2025-03-28
+1485,Miguel Colberg,Trujillo Alto,2022-10-24
+1486,Lorena Carrasquillo,Arecibo,2025-11-27
+1487,Norma Irizarry,Isabela,2023-06-12
+1488,Felix Lugo,San Juan,2023-09-05
+1489,Ricardo Rivera,Carolina,2025-01-22
+1490,Alondra Ayala,Lajas,2023-09-02
+1491,Daniel Torres,Trujillo Alto,2024-08-09
+1492,Laura Pagan,Fajardo,2022-12-23
+1493,Isabel Carrasquillo,Naguabo,2024-04-09
+1494,Raul Bonilla,Trujillo Alto,2023-01-27
+1495,Hugo Diaz,Barranquitas,2025-07-13
+1496,Omar Ayala,Guaynabo,2024-09-17
+1497,Natalia Vega,Guayama,2022-06-08
+1498,Raul Serrano,Las Piedras,2022-12-24
+1499,Fernando Delgado,Cabo Rojo,2025-03-21
+1500,Rosa Castro,Toa Baja,2023-12-10
+1501,Felix Colon,Hatillo,2023-08-10
+1502,Sergio Vargas,Carolina,2023-08-28
+1503,Victor Feliciano,Vega Baja,2023-08-13
+1504,Gabriel Delgado,Vega Baja,2023-03-10
+1505,Gloria Cabrera,Guayama,2024-02-11
+1506,Andres Irizarry,Toa Baja,2023-07-14
+1507,Norma Castro,Aibonito,2024-07-31
+1508,Daniel Acosta,San Juan,2023-07-02
+1509,Miguel Delgado,Cabo Rojo,2022-09-10
+1510,Pedro Cabrera,Carolina,2022-11-30
+1511,Rafael Flores,Cabo Rojo,2025-01-28
+1512,Victor Santiago,Coamo,2023-12-19
+1513,Marta Cabrera,Santa Isabel,2022-06-23
+1514,Ines Cruz,Toa Baja,2025-03-21
+1515,Camila Serrano,Trujillo Alto,2025-11-18
+1516,Ines Perez,Santa Isabel,2025-04-18
+1517,Gabriel Ramos,Cidra,2024-01-13
+1518,Julia Feliciano,Coamo,2025-03-18
+1519,Ricardo Velez,Hatillo,2025-02-07
+1520,Hugo Reyes,Barranquitas,2023-06-30
+1521,Carlos Rivera,San Juan,2025-05-10
+1522,Teresa Rosado,Carolina,2022-08-17
+1523,Sergio Rios,Fajardo,2023-07-27
+1524,Alondra Sierra,Aguadilla,2024-01-07
+1525,Rafael Feliciano,Caguas,2022-09-09
+1526,Emilio Pacheco,Salinas,2022-12-14
+1527,Nadia Burgos,Vega Baja,2025-09-05
+1528,Alondra Cabrera,Ponce,2024-03-30
+1529,Elena Cabrera,Cayey,2025-08-25
+1530,Bianca Navarro,Naguabo,2023-01-26
+1531,Elena Ortiz,Isabela,2025-03-25
+1532,Isabel Ramos,Barranquitas,2024-01-26
+1533,Jorge Castro,Cidra,2022-08-12
+1534,Marta Rosado,Fajardo,2024-05-15
+1535,Pedro Soto,Naguabo,2025-03-24
+1536,Lorena Laboy,Salinas,2023-11-11
+1537,Ricardo Ayala,Guaynabo,2024-10-09
+1538,Sofia Sierra,Las Piedras,2023-01-20
+1539,Ana Navarro,Naguabo,2023-05-26
+1540,Manuel Aponte,Barceloneta,2024-09-09
+1541,Alondra Soto,Aguadilla,2025-01-22
+1542,Sergio Delgado,Carolina,2025-02-26
+1543,Alondra Colon,Isabela,2023-01-02
+1544,Nadia Rios,Santa Isabel,2024-08-18
+1545,Adriana Bonilla,San Juan,2022-09-19
+1546,Pedro Ramos,Las Piedras,2025-08-19
+1547,Daniel Padilla,Caguas,2025-08-31
+1548,Luis Serrano,Las Piedras,2023-08-14
+1549,Wanda Feliciano,Trujillo Alto,2023-03-23
+1550,Camila Feliciano,Yabucoa,2022-07-15
+1551,Camila Rosario,Guayama,2024-05-21
+1552,Isabel Ayala,Coamo,2025-01-31
+1553,Miguel Marrero,Humacao,2025-03-06
+1554,Angel Figueroa,Humacao,2022-09-15
+1555,Gabriel Rosado,Ponce,2023-08-19
+1556,Teresa Acosta,Cidra,2025-09-13
+1557,Sofia Bonilla,Hatillo,2024-04-15
+1558,Ana Serrano,Isabela,2022-11-19
+1559,Manuel Perez,Carolina,2024-08-17
+1560,Lucia Quiles,Hatillo,2023-01-06
+1561,Rafael Rosado,Cayey,2023-02-24
+1562,Gabriel Rivera,San Juan,2023-09-04
+1563,Irene Cruz,San Juan,2024-05-04
+1564,Ricardo Medina,Trujillo Alto,2022-08-11
+1565,Felix Rosado,Moca,2024-02-05
+1566,Marta Cruz,San Juan,2023-06-13
+1567,Irene Maldonado,Guaynabo,2022-08-26
+1568,Teresa Ramos,Carolina,2022-11-02
+1569,Andres Colberg,Guaynabo,2025-07-09
+1570,Diego Delgado,Naguabo,2025-06-16
+1571,Elena Bonilla,Trujillo Alto,2025-05-23
+1572,Teresa Cabrera,Arecibo,2024-01-30
+1573,Omar Padilla,Hatillo,2024-08-24
+1574,Felix Figueroa,Humacao,2023-05-13
+1575,Camila Montalvo,Isabela,2024-07-05
+1576,Manuel Padilla,San Juan,2025-07-18
+1577,Javier Ramos,San Juan,2025-11-28
+1578,Gloria Marrero,Toa Baja,2024-08-14
+1579,Monica Serrano,Lajas,2023-09-13
+1580,Raul Soto,Trujillo Alto,2025-03-18
+1581,Manuel Quiles,Barranquitas,2025-01-25
+1582,Lucia Laboy,Guaynabo,2025-09-07
+1583,Lucia Gonzalez,Toa Baja,2025-07-12
+1584,Angel Santiago,Las Piedras,2024-05-24
+1585,Felix Sierra,Aibonito,2023-11-28
+1586,Rosa Pacheco,Salinas,2025-01-10
+1587,Eduardo Nieves,Lajas,2023-06-06
+1588,Diego Montalvo,Moca,2025-02-16
+1589,Omar Ortiz,Guayama,2025-10-24
+1590,Javier Velez,Barceloneta,2025-01-15
+1591,Monica Rosario,Fajardo,2022-07-29
+1592,Lucia Matos,Toa Baja,2024-11-06
+1593,Carla Rosado,Arecibo,2022-12-04
+1594,Carlos Rosario,Aibonito,2024-09-05
+1595,Marcos Velez,Yabucoa,2022-12-10
+1596,Marta Mercado,Cabo Rojo,2025-06-27
+1597,Elena Carrasquillo,Naguabo,2023-11-05
+1598,Lucia Figueroa,Arecibo,2025-07-11
+1599,Gabriel Otero,Aibonito,2025-10-29
+1600,Andres Quiles,Barceloneta,2022-09-12
+1601,Lucia Ramos,Naguabo,2023-07-13
+1602,Gloria Lugo,Guayama,2022-08-22
+1603,Luis Figueroa,Toa Baja,2024-06-01
+1604,Ana Ortiz,Toa Baja,2023-11-06
+1605,Emilio Ramos,Aibonito,2023-11-11
+1606,Adriana Maldonado,Barranquitas,2023-04-08
+1607,Julia Rosario,Guayama,2023-10-28
+1608,Manuel Reyes,Dorado,2025-02-05
+1609,Pedro Bonilla,Moca,2024-11-26
+1610,Pedro Marrero,Cabo Rojo,2024-01-21
+1611,Jorge Bonilla,Toa Baja,2023-11-12
+1612,Marta Otero,Guaynabo,2023-07-10
+1613,Elena Pacheco,Guayama,2024-12-27
+1614,Hugo Gonzalez,Carolina,2023-04-20
+1615,Karla Navarro,San Juan,2023-12-29
+1616,Isabel Gonzalez,Guaynabo,2022-10-06
+1617,Rosa Lugo,Aibonito,2024-07-09
+1618,Beatriz Irizarry,Caguas,2024-06-07
+1619,Norma Matos,Barceloneta,2022-11-24
+1620,Hugo Ayala,Trujillo Alto,2024-06-05
+1621,Diego Castro,Salinas,2023-11-21
+1622,Andres Matos,Aguadilla,2022-12-10
+1623,Beatriz Burgos,Lajas,2024-08-15
+1624,Irene Santiago,Cabo Rojo,2025-02-10
+1625,Laura Soto,San Juan,2022-09-08
+1626,Lucia Perez,Humacao,2023-12-19
+1627,Jorge Delgado,Fajardo,2025-11-20
+1628,Emilio Lugo,Carolina,2022-07-18
+1629,Julia Burgos,Carolina,2025-03-27
+1630,Hugo Rios,Toa Baja,2023-03-26
+1631,Carla Acosta,Fajardo,2025-09-22
+1632,Alondra Delgado,Salinas,2024-07-21
+1633,Carla Perez,Guaynabo,2024-01-05
+1634,Felix Perez,Carolina,2025-01-16
+1635,Karla Rosado,Caguas,2024-09-13
+1636,Sergio Soto,Coamo,2022-06-13
+1637,Ramon Gonzalez,Arecibo,2025-09-06
+1638,Fernando Matos,Naguabo,2022-10-18
+1639,Gloria Irizarry,Carolina,2024-03-26
+1640,Wanda Ramos,Guaynabo,2023-09-17
+1641,Ricardo Soto,Barceloneta,2024-11-15
+1642,Pedro Ayala,Aguadilla,2024-12-26
+1643,Paola Burgos,Guaynabo,2023-01-10
+1644,Marcos Vega,Santa Isabel,2025-01-23
+1645,Marta Montalvo,Barceloneta,2025-02-24
+1646,Julia Matos,Aguadilla,2025-10-01
+1647,Ramon Feliciano,San Juan,2022-10-21
+1648,Nadia Carrasquillo,Caguas,2022-07-06
+1649,Natalia Laboy,Lajas,2022-06-27
+1650,Ana Cruz,Vega Baja,2024-09-03
+1651,Victor Colberg,Cidra,2024-01-11
+1652,Ramon Soto,Trujillo Alto,2024-08-20
+1653,Miguel Otero,Hatillo,2022-08-28
+1654,Valeria Matos,Salinas,2022-12-26
+1655,Elena Otero,Trujillo Alto,2023-04-01
+1656,Julia Castro,Aibonito,2025-01-19
+1657,Daniel Perez,Barceloneta,2024-04-17
+1658,Gloria Otero,Toa Baja,2024-08-16
+1659,Bianca Ayala,Vega Baja,2024-02-21
+1660,Sofia Burgos,Aguadilla,2025-01-10
+1661,Ana Santiago,Aibonito,2025-10-24
+1662,Valeria Soto,Trujillo Alto,2023-03-19
+1663,Irene Irizarry,Carolina,2024-11-29
+1664,Alondra Morales,Moca,2023-02-26
+1665,Carlos Delgado,Barranquitas,2023-03-17
+1666,Victor Acosta,Trujillo Alto,2024-11-11
+1667,Natalia Ortiz,Hatillo,2023-07-28
+1668,Diego Feliciano,Dorado,2025-09-22
+1669,Javier Vargas,Barranquitas,2025-04-05
+1670,Camila Marrero,Las Piedras,2022-08-29
+1671,Miguel Diaz,Coamo,2025-03-20
+1672,Isabel Bonilla,Dorado,2025-04-07
+1673,Carla Rosario,Arecibo,2025-04-17
+1674,Omar Mercado,Caguas,2024-11-21
+1675,Lorena Irizarry,Las Piedras,2023-11-30
+1676,Laura Irizarry,Trujillo Alto,2024-09-08
+1677,Jorge Vega,Aguadilla,2025-07-03
+1678,Sergio Torres,Toa Baja,2024-06-04
+1679,Angel Medina,Coamo,2024-03-29
+1680,Camila Acosta,Caguas,2024-04-15
+1681,Irene Aponte,San Juan,2023-02-17
+1682,Ricardo Flores,Caguas,2024-08-28
+1683,Gloria Velez,Las Piedras,2025-01-24
+1684,Pablo Bonilla,Ponce,2025-06-25
+1685,Alondra Bonilla,Aibonito,2025-10-22
+1686,Teresa Morales,Guaynabo,2024-03-24
+1687,Julia Pagan,Caguas,2024-06-14
+1688,Teresa Padilla,Toa Baja,2025-08-12
+1689,Marcos Maldonado,Fajardo,2022-12-28
+1690,Sofia Figueroa,Toa Baja,2022-11-28
+1691,Marcos Serrano,Toa Baja,2025-08-01
+1692,Marcos Irizarry,Caguas,2022-10-04
+1693,Beatriz Nieves,Trujillo Alto,2024-02-16
+1694,Marcos Laboy,Vega Baja,2023-03-22
+1695,Karla Perez,Fajardo,2023-11-17
+1696,Fernando Nieves,Las Piedras,2024-01-23
+1697,Gabriel Serrano,Dorado,2023-07-18
+1698,Irene Gonzalez,San Juan,2024-01-23
+1699,Alondra Pagan,Cayey,2024-09-25
+1700,Rafael Figueroa,Toa Baja,2023-10-07
+1701,Daniel Gonzalez,Naguabo,2024-01-26
+1702,Lucia Serrano,Las Piedras,2023-01-12
+1703,Wanda Cabrera,San Juan,2024-04-25
+1704,Wanda Nieves,Cayey,2025-08-23
+1705,Marcos Diaz,Carolina,2025-08-08
+1706,Victor Aponte,Santa Isabel,2025-02-26
+1707,Rafael Perez,Trujillo Alto,2023-01-22
+1708,Camila Matos,Caguas,2022-11-06
+1709,Ramon Reyes,Fajardo,2023-03-20
+1710,Pedro Burgos,Naguabo,2022-12-06
+1711,Lorena Figueroa,San Juan,2025-06-03
+1712,Karla Feliciano,Caguas,2024-07-10
+1713,Carlos Carrasquillo,San Juan,2024-06-14
+1714,Fernando Rivera,Moca,2023-05-26
+1715,Laura Maldonado,Toa Baja,2024-05-19
+1716,Jorge Perez,Carolina,2024-10-05
+1717,Rosa Vega,Guaynabo,2025-06-21
+1718,Sofia Montalvo,Lajas,2025-08-01
+1719,Natalia Morales,Toa Baja,2025-01-07
+1720,Carla Padilla,Trujillo Alto,2023-05-30
+1721,Carla Lugo,Barceloneta,2023-07-29
+1722,Carlos Pagan,Trujillo Alto,2025-03-15
+1723,Angel Serrano,Santa Isabel,2025-10-13
+1724,Lucia Vargas,Guaynabo,2024-11-04
+1725,Julia Aponte,Santa Isabel,2023-08-26
+1726,Daniel Colberg,Vega Baja,2025-06-15
+1727,Fernando Flores,Barranquitas,2025-11-09
+1728,Adriana Flores,Arecibo,2023-07-17
+1729,Manuel Mercado,San Juan,2024-08-25
+1730,Hugo Velez,Toa Baja,2025-04-16
+1731,Jorge Pagan,Toa Baja,2023-04-03
+1732,Sergio Burgos,Vega Baja,2025-04-23
+1733,Emilio Gonzalez,Fajardo,2023-12-23
+1734,Hugo Navarro,Cayey,2023-05-29
+1735,Miguel Figueroa,Guaynabo,2022-09-22
+1736,Jorge Quiles,Aguadilla,2023-10-28
+1737,Javier Morales,Coamo,2024-10-18
+1738,Gabriel Pagan,Dorado,2024-12-19
+1739,Raul Maldonado,Lajas,2022-11-06
+1740,Valeria Ortiz,San Juan,2024-04-01
+1741,Miguel Colon,Barranquitas,2024-12-29
+1742,Daniel Figueroa,Las Piedras,2024-06-28
+1743,Monica Figueroa,Guaynabo,2023-10-15
+1744,Sergio Carrasquillo,Arecibo,2024-03-08
+1745,Pedro Lugo,Aibonito,2022-12-17
+1746,Isabel Sierra,Ponce,2022-12-24
+1747,Eduardo Matos,Hatillo,2022-10-08
+1748,Natalia Flores,Las Piedras,2025-04-19
+1749,Fernando Figueroa,Naguabo,2025-05-10
+1750,Gabriel Diaz,Barranquitas,2024-12-07
+1751,Pablo Diaz,Dorado,2025-06-06
+1752,Pablo Morales,Cidra,2023-07-09
+1753,Karla Serrano,Vega Baja,2025-04-06
+1754,Manuel Rios,Trujillo Alto,2025-03-28
+1755,Gabriel Torres,Naguabo,2024-12-16
+1756,Jorge Cruz,Yabucoa,2023-07-18
+1757,Fernando Torres,Yabucoa,2024-09-21
+1758,Gloria Mercado,Arecibo,2024-03-03
+1759,Julia Laboy,San Juan,2022-06-10
+1760,Beatriz Medina,Barranquitas,2024-05-23
+1761,Eduardo Mercado,Isabela,2024-05-24
+1762,Teresa Perez,Guayama,2024-09-09
+1763,Diego Gonzalez,Cidra,2023-03-20
+1764,Omar Serrano,Naguabo,2023-12-25
+1765,Laura Mercado,Barranquitas,2023-12-01
+1766,Lucia Reyes,Arecibo,2024-12-12
+1767,Luis Montalvo,Las Piedras,2024-01-29
+1768,Miguel Torres,Arecibo,2025-01-03
+1769,Angel Castro,Toa Baja,2025-10-22
+1770,Pedro Pagan,Cayey,2024-07-03
+1771,Ines Rosado,Cayey,2022-08-08
+1772,Irene Bonilla,Barranquitas,2024-06-30
+1773,Bianca Serrano,Naguabo,2023-01-29
+1774,Alondra Perez,Toa Baja,2023-01-05
+1775,Elena Colberg,Vega Baja,2024-03-05
+1776,Omar Rios,Naguabo,2024-02-06
+1777,Angel Ortiz,Salinas,2024-07-02
+1778,Manuel Colon,Guaynabo,2023-01-23
+1779,Hugo Otero,Humacao,2025-07-06
+1780,Sergio Cabrera,Cayey,2024-06-08
+1781,Jorge Lugo,Trujillo Alto,2023-01-11
+1782,Eduardo Flores,Carolina,2025-05-23
+1783,Sofia Vega,Las Piedras,2024-08-30
+1784,Jorge Rios,Guaynabo,2024-10-05
+1785,Gloria Aponte,Guayama,2024-10-10
+1786,Diego Serrano,Aibonito,2025-02-18
+1787,Ramon Quiles,Naguabo,2025-11-23
+1788,Angel Sierra,San Juan,2025-10-08
+1789,Ines Ramos,Fajardo,2022-06-04
+1790,Laura Castro,Dorado,2025-07-02
+1791,Beatriz Figueroa,Yabucoa,2025-08-14
+1792,Carlos Serrano,Santa Isabel,2023-08-05
+1793,Teresa Irizarry,Isabela,2025-05-28
+1794,Raul Ortiz,Fajardo,2023-01-21
+1795,Marcos Pagan,San Juan,2023-05-01
+1796,Karla Vargas,Coamo,2025-06-16
+1797,Elena Gonzalez,Arecibo,2024-09-14
+1798,Ana Cabrera,Dorado,2023-08-07
+1799,Fernando Soto,Toa Baja,2024-09-09
+1800,Laura Colon,Cidra,2022-08-14
+1801,Felix Rivera,Naguabo,2025-04-12
+1802,Paola Torres,Yabucoa,2022-10-09
+1803,Sofia Santiago,Barceloneta,2024-06-21
+1804,Norma Figueroa,Lajas,2022-07-04
+1805,Gloria Acosta,Carolina,2022-10-20
+1806,Monica Pacheco,Isabela,2023-08-21
+1807,Marta Torres,Hatillo,2025-10-10
+1808,Andres Aponte,Yabucoa,2024-03-29
+1809,Gabriel Vargas,Guaynabo,2023-03-18
+1810,Sergio Figueroa,Coamo,2023-09-12
+1811,Marta Feliciano,Hatillo,2024-04-05
+1812,Ramon Vargas,Las Piedras,2024-05-13
+1813,Nadia Matos,Toa Baja,2025-10-05
+1814,Beatriz Diaz,Dorado,2024-12-17
+1815,Javier Bonilla,San Juan,2024-06-04
+1816,Daniel Matos,Guaynabo,2024-06-27
+1817,Andres Ramos,Toa Baja,2022-11-04
+1818,Rosa Cabrera,Dorado,2024-12-14
+1819,Angel Flores,Ponce,2025-08-30
+1820,Ramon Perez,Trujillo Alto,2024-01-17
+1821,Nadia Bonilla,San Juan,2024-05-18
+1822,Lorena Mercado,Guaynabo,2024-01-07
+1823,Javier Montalvo,Caguas,2024-09-23
+1824,Julia Lugo,Barranquitas,2023-01-19
+1825,Gabriel Colberg,Coamo,2025-01-25
+1826,Natalia Cabrera,Dorado,2025-05-07
+1827,Irene Velez,San Juan,2022-10-02
+1828,Monica Pagan,Toa Baja,2023-11-03
+1829,Ramon Colon,Dorado,2025-05-01
+1830,Ramon Padilla,Las Piedras,2022-11-14
+1831,Eduardo Rivera,Lajas,2025-05-10
+1832,Irene Figueroa,Hatillo,2025-07-14
+1833,Jorge Irizarry,Dorado,2023-09-19
+1834,Laura Otero,Cidra,2024-09-12
+1835,Sergio Colberg,Cabo Rojo,2022-12-19
+1836,Omar Marrero,Salinas,2023-06-16
+1837,Beatriz Colon,Barranquitas,2023-08-06
+1838,Julia Rosado,Toa Baja,2025-02-19
+1839,Angel Carrasquillo,Cidra,2025-09-05
+1840,Isabel Navarro,Cabo Rojo,2024-02-08
+1841,Camila Burgos,Vega Baja,2024-04-28
+1842,Camila Santiago,Aibonito,2025-07-05
+1843,Ines Aponte,Coamo,2025-10-29
+1844,Karla Gonzalez,Santa Isabel,2025-06-16
+1845,Monica Padilla,Dorado,2024-05-21
+1846,Diego Matos,Cabo Rojo,2025-04-16
+1847,Paola Nieves,Lajas,2023-04-27
+1848,Eduardo Ramos,Naguabo,2025-11-20
+1849,Eduardo Navarro,Aguadilla,2022-06-30
+1850,Eduardo Acosta,Toa Baja,2025-11-14
+1851,Angel Padilla,Hatillo,2023-05-30
+1852,Beatriz Ortiz,Yabucoa,2022-08-01
+1853,Adriana Rios,Cidra,2023-03-21
+1854,Monica Delgado,Naguabo,2023-02-04
+1855,Isabel Colberg,Naguabo,2023-05-27
+1856,Angel Lugo,Yabucoa,2023-06-21
+1857,Wanda Cruz,Barranquitas,2024-04-25
+1858,Camila Cruz,Caguas,2023-03-02
+1859,Miguel Rios,Dorado,2024-04-17
+1860,Victor Gonzalez,Las Piedras,2025-05-19
+1861,Hugo Santiago,Las Piedras,2023-12-10
+1862,Rafael Aponte,Arecibo,2025-01-21
+1863,Monica Otero,Las Piedras,2024-05-01
+1864,Miguel Padilla,Lajas,2025-07-24
+1865,Norma Cabrera,Naguabo,2023-08-30
+1866,Irene Rosario,Dorado,2022-12-21
+1867,Marcos Sierra,Aguadilla,2023-03-13
+1868,Carlos Lugo,Barranquitas,2022-09-01
+1869,Pedro Flores,Arecibo,2025-01-03
+1870,Ricardo Cabrera,Cidra,2022-12-11
+1871,Pablo Soto,Cayey,2022-10-04
+1872,Beatriz Ayala,Humacao,2024-08-13
+1873,Paola Marrero,Salinas,2023-11-30
+1874,Andres Serrano,Lajas,2023-03-18
+1875,Alondra Nieves,Fajardo,2023-06-06
+1876,Omar Laboy,Fajardo,2025-05-30
+1877,Diego Ayala,Las Piedras,2023-03-18
+1878,Rafael Colon,Caguas,2023-08-28
+1879,Paola Montalvo,Lajas,2022-07-16
+1880,Daniel Quiles,Arecibo,2022-08-12
+1881,Valeria Morales,Guaynabo,2024-01-09
+1882,Norma Quiles,Yabucoa,2025-08-17
+1883,Victor Navarro,Isabela,2022-12-02
+1884,Elena Sierra,Toa Baja,2025-03-31
+1885,Fernando Ramos,Caguas,2024-10-21
+1886,Daniel Pacheco,Humacao,2023-09-15
+1887,Jorge Marrero,Guaynabo,2023-10-05
+1888,Daniel Ayala,Naguabo,2024-05-21
+1889,Jorge Burgos,Trujillo Alto,2024-09-21
+1890,Gabriel Bonilla,Trujillo Alto,2025-02-21
+1891,Ricardo Sierra,Lajas,2022-06-09
+1892,Monica Irizarry,Hatillo,2025-06-02
+1893,Isabel Rosario,Santa Isabel,2023-11-15
+1894,Javier Colon,Isabela,2024-11-08
+1895,Sergio Flores,Lajas,2024-04-13
+1896,Elena Colon,Dorado,2025-01-31
+1897,Omar Colberg,Cidra,2022-08-19
+1898,Marta Lugo,Las Piedras,2023-12-28
+1899,Sergio Padilla,San Juan,2025-10-20
+1900,Julia Delgado,Ponce,2023-01-28
+1901,Andres Cabrera,Cayey,2024-12-20
+1902,Adriana Sierra,Trujillo Alto,2022-12-12
+1903,Beatriz Santiago,Ponce,2023-02-02
+1904,Pedro Reyes,Yabucoa,2024-04-24
+1905,Valeria Otero,Trujillo Alto,2025-11-16
+1906,Alondra Vargas,Moca,2025-07-04
+1907,Pablo Feliciano,Toa Baja,2025-09-30
+1908,Ana Medina,Las Piedras,2023-02-25
+1909,Carla Irizarry,San Juan,2022-10-04
+1910,Jorge Ayala,Barceloneta,2024-02-20
+1911,Valeria Ramos,Arecibo,2023-09-13
+1912,Sofia Mercado,Yabucoa,2022-10-18
+1913,Ana Sierra,Dorado,2022-11-23
+1914,Miguel Navarro,San Juan,2025-08-30
+1915,Fernando Pacheco,Lajas,2025-05-18
+1916,Pablo Matos,Santa Isabel,2023-04-03
+1917,Manuel Colberg,Carolina,2022-12-28
+1918,Diego Reyes,Trujillo Alto,2025-06-09
+1919,Beatriz Delgado,Toa Baja,2022-10-05
+1920,Sofia Irizarry,Cayey,2023-01-18
+1921,Javier Figueroa,Ponce,2022-12-15
+1922,Bianca Nieves,Carolina,2024-05-20
+1923,Ramon Rivera,Trujillo Alto,2023-11-12
+1924,Ana Laboy,Trujillo Alto,2025-04-24
+1925,Victor Lugo,Coamo,2024-11-04
+1926,Nadia Cruz,Hatillo,2024-03-23
+1927,Paola Matos,Trujillo Alto,2025-06-27
+1928,Ricardo Otero,Ponce,2025-08-03
+1929,Andres Ortiz,Carolina,2025-09-07
+1930,Valeria Nieves,Naguabo,2025-11-18
+1931,Manuel Navarro,Guaynabo,2023-01-11
+1932,Manuel Rivera,Trujillo Alto,2024-03-04
+1933,Valeria Rivera,Las Piedras,2025-11-26
+1934,Sergio Marrero,Fajardo,2024-09-01
+1935,Gloria Castro,Trujillo Alto,2025-10-29
+1936,Javier Rosario,Guayama,2023-01-04
+1937,Adriana Pacheco,Barranquitas,2022-12-03
+1938,Elena Figueroa,Caguas,2023-02-08
+1939,Norma Otero,Barranquitas,2023-10-07
+1940,Sofia Carrasquillo,Coamo,2025-03-04
+1941,Teresa Montalvo,Humacao,2025-06-12
+1942,Jorge Carrasquillo,Caguas,2023-09-29
+1943,Eduardo Torres,Salinas,2024-07-28
+1944,Paola Acosta,Hatillo,2022-06-30
+1945,Gloria Sierra,Trujillo Alto,2023-01-30
+1946,Sergio Mercado,Arecibo,2024-12-02
+1947,Marta Nieves,Barranquitas,2025-07-07
+1948,Ines Morales,Hatillo,2023-08-09
+1949,Raul Acosta,Isabela,2022-11-06
+1950,Victor Carrasquillo,Trujillo Alto,2025-03-07
+1951,Valeria Cabrera,Cidra,2022-09-02
+1952,Ramon Figueroa,Trujillo Alto,2024-04-15
+1953,Elena Flores,Hatillo,2023-11-10
+1954,Lorena Torres,Caguas,2023-06-29
+1955,Natalia Feliciano,Toa Baja,2022-10-05
+1956,Camila Rosado,Las Piedras,2023-06-18
+1957,Karla Reyes,Cidra,2022-06-08
+1958,Paola Serrano,Caguas,2022-12-01
+1959,Andres Rios,Aibonito,2024-11-15
+1960,Karla Mercado,Carolina,2022-07-06
+1961,Lorena Pagan,San Juan,2025-04-21
+1962,Pablo Sierra,Cidra,2023-03-15
+1963,Elena Rios,Carolina,2022-07-11
+1964,Sofia Ramos,Vega Baja,2025-05-19
+1965,Irene Burgos,Guayama,2023-05-13
+1966,Marta Velez,Caguas,2022-08-08
+1967,Hugo Acosta,Ponce,2022-10-11
+1968,Ana Diaz,Cayey,2023-05-19
+1969,Miguel Quiles,Barranquitas,2025-05-10
+1970,Lucia Castro,Arecibo,2022-07-10
+1971,Natalia Torres,Carolina,2025-09-23
+1972,Gabriel Cruz,Hatillo,2024-01-27
+1973,Nadia Cabrera,Naguabo,2025-02-23
+1974,Pedro Nieves,Cayey,2025-07-04
+1975,Eduardo Medina,Vega Baja,2024-12-02
+1976,Ana Maldonado,Guaynabo,2023-07-06
+1977,Ana Soto,Arecibo,2023-09-03
+1978,Beatriz Morales,Guayama,2024-12-27
+1979,Wanda Morales,Aibonito,2022-08-25
+1980,Marta Laboy,Trujillo Alto,2024-02-29
+1981,Norma Gonzalez,Salinas,2024-03-05
+1982,Paola Aponte,San Juan,2024-04-21
+1983,Isabel Rosado,Ponce,2023-03-14
+1984,Norma Pacheco,Barranquitas,2024-09-24
+1985,Lorena Marrero,Cidra,2025-08-15
+1986,Hugo Medina,San Juan,2022-10-21
+1987,Karla Soto,Toa Baja,2024-02-18
+1988,Ines Ayala,Guaynabo,2025-02-03
+1989,Marcos Colon,Guaynabo,2025-08-15
+1990,Teresa Aponte,Coamo,2022-12-24
+1991,Miguel Castro,San Juan,2025-11-24
+1992,Victor Colon,Guaynabo,2025-06-13
+1993,Valeria Vega,Guayama,2024-01-18
+1994,Raul Matos,Guaynabo,2023-05-07
+1995,Sergio Cruz,Las Piedras,2025-09-10
+1996,Felix Colberg,Toa Baja,2023-01-09
+1997,Marcos Aponte,Aguadilla,2025-03-16
+1998,Ana Vega,Toa Baja,2023-07-25
+1999,Ricardo Carrasquillo,Dorado,2024-06-21
+2000,Angel Morales,Yabucoa,2025-05-20
+2001,Valeria Montalvo,Cayey,2024-01-29
+2002,Daniel Colon,Guaynabo,2025-08-29
+2003,Victor Medina,Dorado,2023-08-29
+2004,Emilio Soto,Toa Baja,2022-06-19
+2005,Ricardo Perez,Guaynabo,2022-09-26
+2006,Gloria Figueroa,San Juan,2025-06-03
+2007,Paola Vega,Guayama,2025-07-04
+2008,Emilio Velez,Guaynabo,2025-08-29
+2009,Daniel Cabrera,Guaynabo,2022-10-07
+2010,Ines Torres,Cayey,2023-04-03
+2011,Ricardo Rosario,Guaynabo,2024-06-03
+2012,Sofia Lugo,Ponce,2022-12-08
+2013,Gabriel Soto,Carolina,2024-10-16
+2014,Alondra Reyes,Carolina,2023-10-15
+2015,Beatriz Rosario,Carolina,2023-05-15
+2016,Hugo Soto,Guayama,2023-01-05
+2017,Elena Cruz,Cidra,2025-06-01
+2018,Bianca Torres,Guaynabo,2022-06-10
+2019,Carla Otero,Cabo Rojo,2025-03-29
+2020,Rafael Vega,Barranquitas,2025-11-06
+2021,Ramon Castro,Barranquitas,2023-11-02
+2022,Daniel Montalvo,Carolina,2025-01-10
+2023,Jorge Figueroa,Yabucoa,2025-09-01
+2024,Miguel Burgos,Guaynabo,2023-12-31
+2025,Bianca Cruz,Aibonito,2025-01-13
+2026,Luis Rios,Ponce,2025-09-09
+2027,Gabriel Colon,Trujillo Alto,2025-08-08
+2028,Paola Velez,Humacao,2024-04-25
+2029,Lorena Montalvo,Caguas,2023-02-19
+2030,Jorge Sierra,Trujillo Alto,2025-10-13
+2031,Alondra Feliciano,Yabucoa,2023-07-08
+2032,Luis Otero,Salinas,2023-07-07
+2033,Isabel Mercado,Aibonito,2022-09-13
+2034,Omar Figueroa,Cabo Rojo,2022-11-12
+2035,Manuel Rosado,Las Piedras,2024-07-06
+2036,Rosa Figueroa,San Juan,2025-04-02
+2037,Javier Carrasquillo,Vega Baja,2025-08-03
+2038,Diego Acosta,Barceloneta,2022-11-04
+2039,Marcos Acosta,Guayama,2023-09-06
+2040,Julia Perez,Guaynabo,2024-05-13
+2041,Paola Flores,Naguabo,2023-04-12
+2042,Teresa Carrasquillo,Lajas,2025-03-08
+2043,Carla Ayala,Carolina,2025-07-27
+2044,Andres Rivera,Barranquitas,2024-04-14
+2045,Diego Flores,Coamo,2024-09-23
+2046,Irene Laboy,Carolina,2024-02-23
+2047,Andres Santiago,Toa Baja,2025-02-07
+2048,Irene Ortiz,Santa Isabel,2023-08-27
+2049,Lorena Cabrera,Yabucoa,2025-06-29
+2050,Victor Cabrera,Trujillo Alto,2025-02-22
+2051,Monica Navarro,Cabo Rojo,2025-04-05
+2052,Nadia Castro,Fajardo,2023-08-26
+2053,Rosa Colon,Lajas,2023-05-09
+2054,Luis Ortiz,Toa Baja,2023-01-19
+2055,Wanda Ortiz,Toa Baja,2025-08-09
+2056,Marta Vargas,Dorado,2023-09-19
+2057,Ricardo Acosta,Salinas,2022-12-26
+2058,Sergio Vega,Guaynabo,2025-03-09
+2059,Laura Navarro,Toa Baja,2022-11-14
+2060,Manuel Cruz,Guaynabo,2023-10-20
+2061,Felix Navarro,Moca,2023-05-25
+2062,Lorena Colon,Dorado,2024-10-30
+2063,Pablo Perez,Las Piedras,2025-11-05
+2064,Diego Morales,Cabo Rojo,2022-10-29
+2065,Victor Rivera,San Juan,2024-12-15
+2066,Lorena Vargas,Barceloneta,2025-11-27
+2067,Emilio Figueroa,Toa Baja,2023-03-05
+2068,Fernando Irizarry,Coamo,2024-01-14
+2069,Felix Maldonado,Isabela,2022-06-24
+2070,Valeria Navarro,Hatillo,2024-09-27
+2071,Ramon Navarro,Aguadilla,2022-10-09
+2072,Marta Burgos,Barceloneta,2023-02-11
+2073,Miguel Gonzalez,Dorado,2024-08-08
+2074,Marta Padilla,Las Piedras,2022-08-16
+2075,Carla Santiago,Guaynabo,2023-12-03
+2076,Eduardo Carrasquillo,Caguas,2024-11-14
+2077,Ines Gonzalez,Cabo Rojo,2023-10-24
+2078,Isabel Pacheco,Santa Isabel,2022-08-15
+2079,Natalia Sierra,San Juan,2024-02-19
+2080,Andres Reyes,Carolina,2025-02-15
+2081,Irene Carrasquillo,San Juan,2025-01-06
+2082,Natalia Acosta,Trujillo Alto,2022-07-17
+2083,Laura Cruz,Barceloneta,2025-10-08
+2084,Wanda Velez,Guaynabo,2023-08-17
+2085,Teresa Pacheco,Aibonito,2024-02-20
+2086,Angel Mercado,Guayama,2023-07-08
+2087,Marta Colberg,Naguabo,2022-10-10
+2088,Elena Laboy,Toa Baja,2025-04-29
+2089,Adriana Morales,Barranquitas,2023-01-27
+2090,Ramon Rios,Isabela,2025-05-27
+2091,Karla Colberg,Guaynabo,2023-12-09
+2092,Paola Colberg,Guaynabo,2023-11-11
+2093,Teresa Maldonado,Isabela,2024-09-04
+2094,Ana Delgado,Guaynabo,2023-11-17
+2095,Gloria Morales,Cidra,2024-09-29
+2096,Felix Velez,Fajardo,2024-12-12
+2097,Gloria Soto,Barceloneta,2023-09-25
+2098,Nadia Morales,Fajardo,2025-11-29
+2099,Natalia Quiles,Arecibo,2023-05-04
+2100,Marta Pagan,Cidra,2023-05-28
+2101,Carlos Montalvo,Dorado,2025-10-31
+2102,Miguel Pacheco,Yabucoa,2022-06-25
+2103,Alondra Medina,Vega Baja,2024-11-22
+2104,Adriana Pagan,Santa Isabel,2024-08-02
+2105,Ricardo Rosado,Yabucoa,2024-12-01
+2106,Laura Rosado,Guaynabo,2025-06-18
+2107,Ramon Pagan,Aibonito,2025-04-18
+2108,Nadia Marrero,Vega Baja,2024-01-13
+2109,Sofia Morales,Santa Isabel,2025-04-29
+2110,Paola Bonilla,Fajardo,2022-08-11
+2111,Javier Pacheco,Humacao,2022-10-20
+2112,Ricardo Morales,Moca,2023-07-07
+2113,Andres Nieves,Guaynabo,2022-07-21
+2114,Sofia Otero,Carolina,2024-07-23
+2115,Daniel Diaz,Guaynabo,2025-08-07
+2116,Ines Vargas,Barranquitas,2024-01-19
+2117,Ana Castro,Aibonito,2023-07-01
+2118,Sergio Morales,Guaynabo,2025-07-15
+2119,Karla Cabrera,Guaynabo,2022-08-27
+2120,Teresa Soto,Fajardo,2022-06-23
+2121,Sergio Bonilla,Naguabo,2023-02-11
+2122,Rafael Santiago,Cabo Rojo,2024-03-11
+2123,Angel Laboy,Ponce,2023-02-21
+2124,Beatriz Carrasquillo,Las Piedras,2023-05-08
+2125,Camila Medina,Cayey,2025-05-15
+2126,Rafael Medina,Aibonito,2022-10-05
+2127,Rafael Cruz,Las Piedras,2024-08-08
+2128,Marcos Perez,Barceloneta,2024-12-19
+2129,Julia Marrero,Santa Isabel,2025-03-09
+2130,Eduardo Vega,Trujillo Alto,2025-03-06
+2131,Hugo Maldonado,Arecibo,2024-03-12
+2132,Sofia Acosta,Salinas,2025-05-07
+2133,Adriana Vega,Trujillo Alto,2025-05-01
+2134,Wanda Montalvo,Cabo Rojo,2022-09-03
+2135,Alondra Figueroa,San Juan,2024-03-10
+2136,Teresa Diaz,Hatillo,2023-11-22
+2137,Karla Nieves,Toa Baja,2024-05-14
+2138,Jorge Ortiz,Hatillo,2025-05-09
+2139,Carla Montalvo,Carolina,2023-01-28
+2140,Raul Otero,Trujillo Alto,2025-08-23
+2141,Camila Vega,Lajas,2022-11-27
+2142,Monica Feliciano,Cidra,2025-08-28
+2143,Bianca Montalvo,Carolina,2024-01-03
+2144,Hugo Perez,Barceloneta,2022-07-15
+2145,Lucia Pacheco,Naguabo,2024-08-16
+2146,Eduardo Delgado,Guayama,2025-02-06
+2147,Omar Cabrera,Carolina,2023-10-12
+2148,Julia Cruz,Trujillo Alto,2024-02-19
+2149,Emilio Mercado,Humacao,2023-05-13
+2150,Carlos Gonzalez,Fajardo,2023-04-23
+2151,Ricardo Colberg,Carolina,2022-07-25
+2152,Andres Figueroa,Trujillo Alto,2025-03-26
+2153,Gloria Medina,Lajas,2024-12-14
+2154,Alondra Burgos,Carolina,2024-07-27
+2155,Pablo Ramos,Guaynabo,2025-01-27
+2156,Felix Rios,Las Piedras,2025-06-04
+2157,Javier Ortiz,Cayey,2023-01-14
+2158,Ana Burgos,Toa Baja,2022-12-16
+2159,Carla Vargas,Carolina,2024-03-06
+2160,Adriana Montalvo,Caguas,2024-12-14
+2161,Ines Burgos,Hatillo,2022-08-26
+2162,Rafael Mercado,Arecibo,2025-03-03
+2163,Jorge Laboy,Toa Baja,2024-07-10
+2164,Karla Velez,Vega Baja,2022-11-17
+2165,Rosa Sierra,Barranquitas,2025-09-13
+2166,Ana Marrero,San Juan,2025-02-26
+2167,Valeria Colon,Caguas,2023-06-02
+2168,Emilio Colon,Carolina,2023-02-20
+2169,Ricardo Figueroa,Yabucoa,2024-09-08
+2170,Hugo Irizarry,Fajardo,2025-10-30
+2171,Ines Lugo,San Juan,2023-01-15
+2172,Irene Vega,San Juan,2024-07-17
+2173,Nadia Otero,San Juan,2023-07-11
+2174,Julia Medina,Coamo,2023-05-30
+2175,Emilio Cruz,Toa Baja,2022-11-27
+2176,Fernando Vega,Trujillo Alto,2023-04-08
+2177,Alondra Santiago,Toa Baja,2025-03-17
+2178,Ricardo Irizarry,Santa Isabel,2024-03-08
+2179,Pedro Delgado,Salinas,2023-09-03
+2180,Beatriz Laboy,Lajas,2023-11-06
+2181,Wanda Rosario,Trujillo Alto,2022-11-04
+2182,Emilio Cabrera,Fajardo,2025-06-05
+2183,Fernando Medina,Cidra,2024-10-04
+2184,Emilio Colberg,Carolina,2024-03-05
+2185,Sofia Feliciano,Humacao,2024-11-04
+2186,Carlos Ortiz,San Juan,2023-04-06
+2187,Karla Quiles,Toa Baja,2025-07-07
+2188,Ricardo Ortiz,Trujillo Alto,2025-06-18
+2189,Nadia Navarro,Arecibo,2025-01-18
+2190,Carlos Reyes,Santa Isabel,2025-10-22
+2191,Eduardo Figueroa,Dorado,2022-08-22
+2192,Jorge Velez,Guaynabo,2025-08-19
+2193,Fernando Gonzalez,Dorado,2025-05-31
+2194,Luis Castro,Barranquitas,2025-09-26
+2195,Paola Ortiz,Guaynabo,2024-09-25
+2196,Hugo Rosado,Guayama,2024-07-11
+2197,Paola Ramos,Cayey,2025-09-03
+2198,Adriana Mercado,Cidra,2022-10-27
+2199,Monica Cruz,Carolina,2023-06-16
+2200,Ramon Sierra,Yabucoa,2022-08-23
+2201,Paola Rivera,Caguas,2024-12-31
+2202,Valeria Maldonado,Carolina,2025-11-06
+2203,Miguel Lugo,Caguas,2023-02-07
+2204,Pedro Morales,Aibonito,2024-07-09
+2205,Rosa Aponte,Yabucoa,2025-01-16
+2206,Fernando Rios,Carolina,2024-02-23
+2207,Marta Rosario,Dorado,2025-05-16
+2208,Jorge Aponte,Cabo Rojo,2023-11-26
+2209,Elena Nieves,Guaynabo,2022-06-14
+2210,Gabriel Maldonado,San Juan,2024-12-21
+2211,Andres Feliciano,Trujillo Alto,2022-10-06
+2212,Luis Vargas,Barceloneta,2024-11-21
+2213,Julia Bonilla,Carolina,2024-06-29
+2214,Elena Irizarry,Carolina,2023-03-22
+2215,Alondra Navarro,Salinas,2023-09-14
+2216,Rosa Burgos,Cabo Rojo,2023-05-16
+2217,Pablo Rios,Guaynabo,2023-06-14
+2218,Wanda Acosta,Lajas,2025-10-17
+2219,Fernando Otero,Toa Baja,2022-10-28
+2220,Hugo Colon,Cidra,2025-02-11
+2221,Pablo Lugo,Trujillo Alto,2022-09-27
+2222,Bianca Ortiz,Fajardo,2024-04-27
+2223,Felix Reyes,Humacao,2025-04-06
+2224,Adriana Santiago,Moca,2024-02-12
+2225,Laura Matos,Cayey,2025-03-03
+2226,Valeria Diaz,Guaynabo,2024-07-20
+2227,Wanda Diaz,Carolina,2024-12-13
+2228,Raul Nieves,Fajardo,2023-10-19
+2229,Carlos Diaz,Santa Isabel,2024-02-06
+2230,Teresa Figueroa,Lajas,2024-03-23
+2231,Carlos Matos,Toa Baja,2025-05-13
+2232,Norma Mercado,Cidra,2022-06-06
+2233,Manuel Matos,Arecibo,2023-11-28
+2234,Natalia Lugo,Humacao,2025-10-24
+2235,Adriana Irizarry,Coamo,2024-12-21
+2236,Sofia Rios,Guaynabo,2023-08-27
+2237,Wanda Sierra,Dorado,2025-06-07
+2238,Natalia Colberg,Yabucoa,2025-08-01
+2239,Hugo Cabrera,San Juan,2025-01-12
+2240,Sergio Gonzalez,Cidra,2022-08-03
+2241,Jorge Torres,Toa Baja,2025-10-07
+2242,Raul Cabrera,Las Piedras,2022-12-29
+2243,Rosa Colberg,Aibonito,2023-03-24
+2244,Diego Santiago,San Juan,2023-04-21
+2245,Carlos Torres,San Juan,2023-08-06
+2246,Isabel Nieves,Lajas,2025-08-08
+2247,Ines Quiles,Toa Baja,2023-03-10
+2248,Valeria Reyes,Vega Baja,2025-11-22
+2249,Ana Montalvo,Guaynabo,2023-02-26
+2250,Pablo Maldonado,Fajardo,2023-05-03
+2251,Valeria Figueroa,Trujillo Alto,2024-09-20
+2252,Rosa Laboy,Guayama,2023-08-20
+2253,Adriana Rosario,Yabucoa,2024-04-07
+2254,Pablo Delgado,Carolina,2024-05-26
+2255,Monica Morales,Guayama,2023-04-26
+2256,Beatriz Rivera,Guaynabo,2023-03-11
+2257,Bianca Castro,Naguabo,2022-10-28
+2258,Monica Quiles,Aguadilla,2023-10-26
+2259,Hugo Vargas,Carolina,2024-11-23
+2260,Miguel Rosario,Guaynabo,2024-06-25
+2261,Luis Delgado,Trujillo Alto,2023-07-08
+2262,Rosa Nieves,Hatillo,2025-07-15
+2263,Pedro Ortiz,Trujillo Alto,2025-05-07
+2264,Adriana Soto,Las Piedras,2024-02-09
+2265,Miguel Nieves,Carolina,2024-08-23
+2266,Raul Pacheco,Caguas,2023-05-10
+2267,Angel Velez,Arecibo,2024-01-13
+2268,Wanda Castro,Cidra,2023-04-13
+2269,Lucia Montalvo,Hatillo,2025-01-09
+2270,Luis Pagan,Vega Baja,2023-10-20
+2271,Marta Irizarry,Las Piedras,2023-01-23
+2272,Lucia Maldonado,Carolina,2024-03-08
+2273,Camila Carrasquillo,Vega Baja,2024-11-07
+2274,Isabel Rivera,Yabucoa,2025-01-05
+2275,Ana Vargas,Santa Isabel,2025-04-22
+2276,Ricardo Montalvo,Aibonito,2022-06-28
+2277,Javier Laboy,Ponce,2023-12-02
+2278,Paola Sierra,Guaynabo,2024-01-22
+2279,Fernando Castro,Cidra,2023-11-24
+2280,Rafael Carrasquillo,Barranquitas,2022-06-01
+2281,Lucia Medina,Cidra,2024-01-06
+2282,Lorena Soto,Yabucoa,2024-05-06
+2283,Teresa Otero,Fajardo,2024-09-16
+2284,Victor Pacheco,Guayama,2022-11-08
+2285,Gloria Padilla,Moca,2023-05-03
+2286,Fernando Mercado,San Juan,2023-12-31
+2287,Camila Morales,Isabela,2024-10-31
+2288,Ricardo Cruz,Humacao,2025-01-25
+2289,Gabriel Rosario,San Juan,2024-09-09
+2290,Raul Mercado,Vega Baja,2024-06-10
+2291,Carla Reyes,Cayey,2025-05-21
+2292,Valeria Aponte,Cidra,2024-06-15
+2293,Victor Morales,Trujillo Alto,2024-11-03
+2294,Valeria Rosado,Carolina,2023-06-14
+2295,Jorge Reyes,Toa Baja,2025-05-20
+2296,Ana Figueroa,Toa Baja,2025-11-12
+2297,Felix Morales,Vega Baja,2022-12-06
+2298,Paola Morales,Dorado,2025-01-15
+2299,Monica Flores,Barranquitas,2024-05-26
+2300,Fernando Bonilla,Fajardo,2023-03-21
+2301,Diego Colon,Dorado,2022-12-30
+2302,Nadia Rosado,Carolina,2023-10-17
+2303,Sergio Matos,Barranquitas,2023-05-09
+2304,Elena Perez,San Juan,2025-03-07
+2305,Adriana Nieves,San Juan,2025-07-26
+2306,Isabel Cabrera,Arecibo,2024-11-15
+2307,Elena Maldonado,San Juan,2023-08-20
+2308,Rosa Soto,Trujillo Alto,2023-08-28
+2309,Camila Padilla,Coamo,2025-09-29
+2310,Miguel Santiago,Guayama,2025-01-25
+2311,Alondra Marrero,Yabucoa,2024-12-30
+2312,Adriana Velez,Cayey,2023-11-15
+2313,Laura Bonilla,Fajardo,2022-07-22
+2314,Lucia Santiago,Fajardo,2023-11-25
+2315,Karla Ortiz,Toa Baja,2022-08-14
+2316,Jorge Otero,San Juan,2025-09-15
+2317,Isabel Castro,Caguas,2022-10-11
+2318,Wanda Matos,Naguabo,2024-12-28
+2319,Miguel Pagan,Fajardo,2023-10-15
+2320,Andres Morales,Guaynabo,2023-10-14
+2321,Carlos Navarro,Guaynabo,2024-04-14
+2322,Miguel Medina,Toa Baja,2024-08-29
+2323,Julia Pacheco,Ponce,2025-04-24
+2324,Isabel Reyes,Guaynabo,2023-09-18
+2325,Angel Gonzalez,Ponce,2025-10-21
+2326,Paola Lugo,Trujillo Alto,2024-01-02
+2327,Adriana Perez,Toa Baja,2025-05-05
+2328,Bianca Velez,Guaynabo,2024-03-05
+2329,Nadia Vargas,Dorado,2025-10-08
+2330,Hugo Aponte,Aibonito,2023-05-18
+2331,Angel Navarro,Ponce,2024-11-30
+2332,Raul Padilla,Cabo Rojo,2025-07-31
+2333,Eduardo Bonilla,Santa Isabel,2025-01-04
+2334,Norma Padilla,Guaynabo,2023-02-26
+2335,Lorena Santiago,Salinas,2025-01-20
+2336,Carlos Bonilla,Fajardo,2023-04-04
+2337,Lorena Vega,Humacao,2024-01-18
+2338,Bianca Pacheco,San Juan,2023-04-13
+2339,Irene Ayala,Carolina,2024-04-01
+2340,Sergio Sierra,Ponce,2022-09-26
+2341,Adriana Castro,Naguabo,2023-12-24
+2342,Julia Figueroa,Barceloneta,2024-10-04
+2343,Carlos Cabrera,Hatillo,2024-10-02
+2344,Ana Nieves,Trujillo Alto,2024-06-27
+2345,Rafael Gonzalez,Las Piedras,2024-02-11
+2346,Omar Maldonado,Carolina,2025-08-31
+2347,Gabriel Flores,Lajas,2023-09-12
+2348,Lucia Torres,San Juan,2023-01-08
+2349,Gabriel Santiago,Dorado,2023-11-15
+2350,Felix Aponte,Aibonito,2022-08-23
+2351,Andres Sierra,Ponce,2025-09-27
+2352,Felix Feliciano,Ponce,2022-10-14
+2353,Jorge Ramos,Yabucoa,2022-10-11
+2354,Beatriz Padilla,Barceloneta,2023-12-25
+2355,Gloria Perez,Hatillo,2024-06-29
+2356,Norma Colon,Guaynabo,2025-05-30
+2357,Teresa Bonilla,Moca,2023-05-11
+2358,Teresa Matos,Santa Isabel,2024-09-27
+2359,Valeria Rosario,Yabucoa,2024-03-30
+2360,Sergio Laboy,Toa Baja,2025-07-10
+2361,Wanda Vega,Dorado,2025-02-16
+2362,Carla Gonzalez,Carolina,2025-06-27
+2363,Rafael Castro,San Juan,2022-08-04
+2364,Felix Pacheco,Guaynabo,2025-09-21
+2365,Miguel Ortiz,Trujillo Alto,2024-12-29
+2366,Julia Montalvo,Cidra,2023-09-08
+2367,Omar Morales,Salinas,2024-08-31
+2368,Ricardo Quiles,Toa Baja,2024-04-26
+2369,Javier Santiago,Guaynabo,2023-01-12
+2370,Hugo Castro,Moca,2023-02-13
+2371,Lorena Delgado,Barranquitas,2023-05-03
+2372,Javier Vega,Guaynabo,2024-02-11
+2373,Omar Burgos,Guayama,2024-05-25
+2374,Diego Nieves,San Juan,2023-03-07
+2375,Carlos Maldonado,Trujillo Alto,2024-07-18
+2376,Felix Pagan,Fajardo,2023-01-12
+2377,Teresa Marrero,Fajardo,2024-12-22
+2378,Marcos Padilla,Hatillo,2023-01-02
+2379,Adriana Ramos,Trujillo Alto,2025-02-07
+2380,Lucia Flores,Ponce,2024-10-19
+2381,Miguel Mercado,Trujillo Alto,2025-02-01
+2382,Marcos Gonzalez,Trujillo Alto,2025-07-16
+2383,Gabriel Padilla,Naguabo,2025-04-28
+2384,Bianca Marrero,Caguas,2025-10-17
+2385,Wanda Flores,Trujillo Alto,2025-05-12
+2386,Fernando Diaz,Fajardo,2025-06-11
+2387,Daniel Vega,Toa Baja,2022-09-03
+2388,Teresa Ayala,San Juan,2024-12-22
+2389,Rosa Irizarry,Aibonito,2023-05-15
+2390,Pablo Burgos,Barranquitas,2022-11-06
+2391,Javier Lugo,Carolina,2025-04-01
+2392,Adriana Delgado,Fajardo,2024-09-10
+2393,Manuel Ortiz,Carolina,2022-10-05
+2394,Irene Delgado,Toa Baja,2023-10-05
+2395,Ana Otero,San Juan,2024-03-14
+2396,Isabel Maldonado,San Juan,2024-05-23
+2397,Irene Diaz,Santa Isabel,2024-12-10
+2398,Angel Vega,Humacao,2023-08-19
+2399,Lucia Irizarry,Lajas,2023-02-12
+2400,Valeria Vargas,Fajardo,2023-06-02
+2401,Carlos Burgos,Cidra,2023-06-02
+2402,Carla Cabrera,Humacao,2024-09-01
+2403,Nadia Santiago,Toa Baja,2024-03-28
+2404,Gloria Torres,Fajardo,2022-08-13
+2405,Bianca Flores,Vega Baja,2022-08-07
+2406,Angel Colberg,Guaynabo,2023-03-08
+2407,Monica Vargas,Toa Baja,2025-01-22
+2408,Julia Quiles,Naguabo,2023-04-10
+2409,Irene Reyes,Coamo,2022-07-31
+2410,Rafael Pagan,Aibonito,2023-01-11
+2411,Paola Vargas,Fajardo,2024-04-18
+2412,Monica Gonzalez,San Juan,2024-01-05
+2413,Karla Cruz,Santa Isabel,2023-02-13
+2414,Diego Irizarry,Carolina,2023-08-13
+2415,Valeria Sierra,Guayama,2024-09-01
+2416,Pedro Gonzalez,Moca,2022-11-29
+2417,Lucia Lugo,Cabo Rojo,2024-04-12
+2418,Marta Acosta,Guayama,2023-07-14
+2419,Victor Maldonado,Barceloneta,2023-09-26
+2420,Monica Aponte,Fajardo,2023-12-29
+2421,Monica Mercado,Naguabo,2023-03-26
+2422,Gabriel Lugo,Cabo Rojo,2022-11-24
+2423,Rosa Maldonado,San Juan,2023-10-03
+2424,Camila Ayala,Toa Baja,2025-08-07
+2425,Wanda Ayala,Trujillo Alto,2024-06-30
+2426,Ricardo Santiago,Caguas,2024-01-25
+2427,Irene Acosta,Carolina,2025-11-02
+2428,Raul Diaz,Las Piedras,2024-03-31
+2429,Carlos Morales,Lajas,2023-08-19
+2430,Wanda Torres,Guaynabo,2024-02-17
+2431,Marta Gonzalez,Yabucoa,2023-04-30
+2432,Lorena Diaz,Carolina,2023-02-12
+2433,Pablo Mercado,Guaynabo,2024-04-22
+2434,Camila Irizarry,Barranquitas,2024-04-22
+2435,Daniel Sierra,Coamo,2023-08-29
+2436,Emilio Aponte,Barranquitas,2022-09-03
+2437,Hugo Vega,Cidra,2023-09-29
+2438,Ricardo Bonilla,Aguadilla,2024-02-20
+2439,Manuel Flores,Toa Baja,2025-06-20
+2440,Monica Rios,Naguabo,2024-09-11
+2441,Lorena Sierra,Las Piedras,2023-05-03
+2442,Isabel Pagan,Trujillo Alto,2025-04-19
+2443,Marta Medina,San Juan,2025-10-10
+2444,Isabel Figueroa,Guayama,2024-06-18
+2445,Pablo Carrasquillo,Aibonito,2024-07-23
+2446,Sergio Serrano,Arecibo,2025-08-01
+2447,Lucia Velez,Dorado,2025-04-11
+2448,Isabel Serrano,Guaynabo,2023-05-13
+2449,Victor Diaz,Trujillo Alto,2024-04-29
+2450,Monica Colon,Yabucoa,2025-02-24
+2451,Marcos Burgos,Fajardo,2023-04-06
+2452,Ines Matos,Carolina,2022-11-03
+2453,Rafael Matos,Ponce,2024-09-15
+2454,Pedro Laboy,Las Piedras,2025-01-30
+2455,Lorena Ramos,Dorado,2024-10-12
+2456,Norma Burgos,Salinas,2024-01-03
+2457,Felix Gonzalez,Cabo Rojo,2025-07-31
+2458,Fernando Aponte,Aibonito,2023-03-13
+2459,Marcos Morales,Lajas,2024-11-01
+2460,Wanda Navarro,Trujillo Alto,2025-10-09
+2461,Rosa Padilla,Fajardo,2024-06-20
+2462,Adriana Diaz,Vega Baja,2025-08-04
+2463,Karla Matos,San Juan,2025-06-06
+2464,Carlos Aponte,Cidra,2023-09-20
+2465,Natalia Aponte,San Juan,2022-08-05
+2466,Elena Matos,Coamo,2025-02-06
+2467,Rosa Gonzalez,Trujillo Alto,2023-08-30
+2468,Andres Pagan,Trujillo Alto,2024-12-19
+2469,Eduardo Quiles,Toa Baja,2024-08-19
+2470,Lucia Burgos,Barranquitas,2024-02-27
+2471,Irene Perez,Cabo Rojo,2022-08-21
+2472,Wanda Padilla,Santa Isabel,2023-09-01
+2473,Luis Velez,Humacao,2023-08-14
+2474,Bianca Ramos,Lajas,2024-12-06
+2475,Sofia Flores,Caguas,2024-12-20
+2476,Camila Navarro,Aibonito,2025-10-07
+2477,Camila Colon,Carolina,2023-01-21
+2478,Paola Cabrera,Lajas,2025-10-28
+2479,Camila Velez,Salinas,2025-08-11
+2480,Luis Cabrera,Carolina,2023-08-30
+2481,Miguel Sierra,Carolina,2024-08-15
+2482,Valeria Pacheco,Trujillo Alto,2023-04-13
+2483,Miguel Ramos,Lajas,2022-12-26
+2484,Irene Flores,Humacao,2022-10-09
+2485,Diego Perez,Yabucoa,2024-06-03
+2486,Rosa Rivera,Humacao,2022-11-08
+2487,Pedro Acosta,San Juan,2024-02-03
+2488,Camila Perez,San Juan,2025-02-20
+2489,Adriana Marrero,Toa Baja,2024-06-10
+2490,Norma Vega,Fajardo,2025-06-25
+2491,Lucia Rivera,Naguabo,2024-09-19
+2492,Jorge Rosario,Dorado,2022-11-20
+2493,Fernando Colberg,Toa Baja,2023-07-19
+2494,Natalia Medina,Santa Isabel,2023-12-03
+2495,Pedro Quiles,Guaynabo,2024-03-19
+2496,Luis Pacheco,Guaynabo,2023-10-12
+2497,Natalia Perez,Hatillo,2023-02-04
+2498,Pedro Matos,Naguabo,2023-05-29
+2499,Isabel Irizarry,San Juan,2024-04-10
+2500,Karla Torres,Humacao,2023-11-12
+2501,Andres Carrasquillo,Carolina,2024-08-11
+2502,Adriana Perez,Caguas,2022-10-05
+2503,Emilio Ortiz,Cidra,2024-06-26
+2504,Sofia Mercado,Cidra,2024-01-25
+2505,Laura Serrano,Barranquitas,2023-11-09
+2506,Raul Serrano,Trujillo Alto,2023-08-24
+2507,Julia Cruz,Coamo,2023-12-24
+2508,Javier Pagan,Toa Baja,2023-02-11
+2509,Ramon Gonzalez,Salinas,2023-03-01
+2510,Isabel Montalvo,Ponce,2025-05-02
+2511,Valeria Ayala,Trujillo Alto,2025-09-06
+2512,Julia Diaz,Guaynabo,2023-05-29
+2513,Wanda Castro,Vega Baja,2025-10-21
+2514,Emilio Marrero,Cidra,2025-05-27
+2515,Andres Morales,Yabucoa,2024-12-18
+2516,Ramon Pagan,Salinas,2024-10-01
+2517,Norma Castro,Cayey,2024-02-12
+2518,Adriana Laboy,Arecibo,2024-07-03
+2519,Gloria Mercado,Toa Baja,2023-08-09
+2520,Isabel Bonilla,Salinas,2023-06-18
+2521,Norma Matos,Ponce,2024-10-04
+2522,Luis Carrasquillo,Barranquitas,2025-03-13
+2523,Marcos Sierra,Caguas,2025-04-10
+2524,Norma Laboy,Barceloneta,2024-03-20
+2525,Felix Montalvo,Aibonito,2025-05-02
+2526,Gabriel Marrero,Hatillo,2024-11-11
+2527,Fernando Diaz,Guaynabo,2022-06-17
+2528,Adriana Pagan,Santa Isabel,2024-04-01
+2529,Lorena Nieves,Hatillo,2025-01-21
+2530,Alondra Torres,Trujillo Alto,2023-12-26
+2531,Beatriz Maldonado,Hatillo,2022-07-19
+2532,Marcos Ayala,Carolina,2022-09-12
+2533,Lorena Vega,Toa Baja,2023-01-17
+2534,Sofia Ramos,Dorado,2025-05-20
+2535,Camila Reyes,Carolina,2022-07-17
+2536,Javier Rosado,Moca,2024-11-01
+2537,Karla Ortiz,Guaynabo,2025-09-03
+2538,Luis Medina,Vega Baja,2023-02-09
+2539,Miguel Sierra,Barranquitas,2022-09-06
+2540,Camila Marrero,Toa Baja,2025-06-29
+2541,Ramon Soto,Ponce,2024-01-29
+2542,Ines Cabrera,Naguabo,2024-01-10
+2543,Daniel Feliciano,Fajardo,2024-12-11
+2544,Manuel Rivera,Ponce,2022-06-08
+2545,Javier Vargas,Humacao,2025-06-15
+2546,Adriana Feliciano,Toa Baja,2023-11-30
+2547,Fernando Lugo,Guayama,2025-01-03
+2548,Laura Reyes,Carolina,2022-09-06
+2549,Wanda Otero,Las Piedras,2025-01-07
+2550,Wanda Serrano,Carolina,2022-12-08
+2551,Eduardo Colberg,Las Piedras,2024-06-07
+2552,Rosa Morales,Guayama,2024-03-01
+2553,Beatriz Rios,Salinas,2025-08-31
+2554,Camila Cabrera,Barranquitas,2022-07-07
+2555,Lucia Flores,San Juan,2024-04-18
+2556,Karla Nieves,Cidra,2022-07-11
+2557,Wanda Rios,Barranquitas,2025-11-11
+2558,Rosa Diaz,Moca,2024-06-24
+2559,Andres Irizarry,San Juan,2025-07-26
+2560,Wanda Matos,Carolina,2022-07-03
+2561,Jorge Medina,Toa Baja,2023-12-07
+2562,Ramon Delgado,Toa Baja,2023-02-06
+2563,Elena Colon,Aibonito,2025-01-03
+2564,Diego Rivera,Humacao,2025-04-21
+2565,Sergio Quiles,Dorado,2023-03-14
+2566,Wanda Feliciano,Guayama,2023-04-12
+2567,Laura Maldonado,San Juan,2025-01-19
+2568,Andres Navarro,Isabela,2024-05-24
+2569,Sofia Delgado,Guayama,2025-08-13
+2570,Luis Marrero,Santa Isabel,2022-08-23
+2571,Manuel Colon,Fajardo,2023-06-05
+2572,Isabel Pagan,Aibonito,2024-06-29
+2573,Natalia Quiles,San Juan,2025-04-10
+2574,Monica Pagan,Barranquitas,2023-04-07
+2575,Bianca Aponte,Barranquitas,2023-04-16
+2576,Luis Ramos,Lajas,2022-06-28
+2577,Norma Torres,Guayama,2022-10-06
+2578,Monica Cabrera,Guaynabo,2024-05-21
+2579,Beatriz Perez,Caguas,2024-02-03
+2580,Irene Maldonado,Dorado,2023-01-07
+2581,Marcos Santiago,Barceloneta,2025-07-13
+2582,Paola Torres,Vega Baja,2022-10-22
+2583,Karla Pacheco,Coamo,2024-04-13
+2584,Gloria Pagan,Toa Baja,2023-03-25
+2585,Marcos Reyes,Coamo,2025-01-04
+2586,Irene Reyes,Cabo Rojo,2023-08-31
+2587,Pedro Irizarry,Ponce,2025-03-15
+2588,Laura Serrano,Guayama,2023-11-19
+2589,Rafael Soto,Ponce,2025-10-17
+2590,Bianca Gonzalez,Isabela,2024-09-21
+2591,Monica Maldonado,Guaynabo,2022-06-12
+2592,Alondra Rosario,Las Piedras,2024-01-13
+2593,Norma Perez,Guaynabo,2024-02-28
+2594,Eduardo Maldonado,Guayama,2022-11-16
+2595,Carlos Quiles,Aguadilla,2024-09-26
+2596,Andres Rosado,Toa Baja,2025-07-24
+2597,Carla Burgos,Yabucoa,2024-10-21
+2598,Lucia Nieves,Hatillo,2022-10-05
+2599,Fernando Montalvo,Vega Baja,2023-05-21
+2600,Hugo Matos,Fajardo,2025-09-07
+2601,Alondra Delgado,Toa Baja,2024-01-14
+2602,Pedro Sierra,Dorado,2023-10-02
+2603,Ana Rosado,Carolina,2023-06-22
+2604,Carla Matos,Yabucoa,2023-02-16
+2605,Daniel Montalvo,Isabela,2024-05-27
+2606,Natalia Colberg,Fajardo,2022-11-30
+2607,Adriana Mercado,Vega Baja,2023-07-02
+2608,Daniel Reyes,Trujillo Alto,2022-11-03
+2609,Karla Maldonado,Vega Baja,2025-03-08
+2610,Gabriel Morales,Guaynabo,2024-10-31
+2611,Wanda Diaz,Isabela,2022-06-27
+2612,Ana Carrasquillo,Trujillo Alto,2022-07-19
+2613,Norma Quiles,Salinas,2024-02-11
+2614,Natalia Cabrera,Salinas,2023-12-23
+2615,Javier Rios,Arecibo,2025-07-30
+2616,Ramon Mercado,Toa Baja,2024-06-18
+2617,Nadia Pacheco,Aguadilla,2024-10-06
+2618,Norma Burgos,Trujillo Alto,2025-10-20
+2619,Hugo Medina,Fajardo,2025-09-19
+2620,Diego Burgos,Carolina,2024-05-15
+2621,Karla Vega,Aguadilla,2024-11-19
+2622,Ana Mercado,Fajardo,2023-07-04
+2623,Eduardo Rosado,Trujillo Alto,2023-04-08
+2624,Fernando Lugo,Trujillo Alto,2022-06-28
+2625,Ramon Matos,Trujillo Alto,2023-04-16
+2626,Sergio Maldonado,Toa Baja,2022-07-02
+2627,Hugo Medina,Vega Baja,2025-02-01
+2628,Pedro Nieves,Humacao,2025-11-26
+2629,Victor Colberg,San Juan,2025-11-30
+2630,Nadia Medina,Guaynabo,2025-08-08
+2631,Rosa Colberg,Moca,2023-09-13
+2632,Emilio Figueroa,San Juan,2022-06-10
+2633,Andres Rios,Hatillo,2022-11-11
+2634,Bianca Bonilla,Santa Isabel,2024-05-17
+2635,Marta Navarro,Toa Baja,2023-11-13
+2636,Daniel Rosario,Salinas,2023-02-21
+2637,Ines Torres,Yabucoa,2025-10-21
+2638,Isabel Santiago,Humacao,2022-08-15
+2639,Isabel Colberg,Yabucoa,2025-06-15
+2640,Elena Quiles,Guayama,2025-08-04
+2641,Karla Diaz,Lajas,2023-08-22
+2642,Alondra Medina,Guaynabo,2022-10-26
+2643,Pedro Colberg,Barranquitas,2022-09-19
+2644,Norma Colon,Salinas,2024-11-26
+2645,Bianca Gonzalez,Fajardo,2025-01-26
+2646,Nadia Aponte,Guaynabo,2023-04-28
+2647,Luis Figueroa,Fajardo,2023-06-22
+2648,Julia Colon,Carolina,2023-11-27
+2649,Hugo Colon,Hatillo,2023-12-03
+2650,Manuel Torres,Barranquitas,2023-02-22
+2651,Victor Ortiz,Cabo Rojo,2025-06-27
+2652,Ricardo Gonzalez,Barceloneta,2025-05-19
+2653,Diego Carrasquillo,Moca,2024-12-01
+2654,Andres Quiles,Fajardo,2024-04-16
+2655,Nadia Pacheco,Guayama,2023-08-25
+2656,Camila Cabrera,Las Piedras,2022-11-02
+2657,Miguel Montalvo,Trujillo Alto,2023-10-09
+2658,Sofia Feliciano,Humacao,2024-09-01
+2659,Luis Cruz,Fajardo,2023-09-29
+2660,Rafael Burgos,Vega Baja,2022-07-26
+2661,Victor Vargas,Carolina,2024-09-17
+2662,Hugo Rios,Humacao,2024-03-25
+2663,Rosa Mercado,Humacao,2022-11-10
+2664,Felix Sierra,Cidra,2023-01-20
+2665,Ana Otero,Salinas,2024-12-29
+2666,Karla Colberg,Toa Baja,2022-08-03
+2667,Elena Santiago,Ponce,2022-12-18
+2668,Lucia Burgos,Guayama,2024-02-25
+2669,Eduardo Reyes,Lajas,2025-10-17
+2670,Alondra Rios,Dorado,2025-09-14
+2671,Monica Acosta,Las Piedras,2024-10-11
+2672,Paola Cabrera,Lajas,2024-12-29
+2673,Omar Matos,Vega Baja,2024-10-30
+2674,Rafael Montalvo,Cabo Rojo,2025-07-31
+2675,Fernando Carrasquillo,Aibonito,2024-05-15
+2676,Marta Otero,Trujillo Alto,2023-08-31
+2677,Raul Vega,Guaynabo,2023-10-03
+2678,Ricardo Sierra,Cidra,2023-06-18
+2679,Rafael Maldonado,Naguabo,2022-07-05
+2680,Carlos Castro,Yabucoa,2024-05-08
+2681,Diego Marrero,Trujillo Alto,2025-08-17
+2682,Andres Santiago,San Juan,2025-09-18
+2683,Nadia Medina,Salinas,2022-06-19
+2684,Julia Flores,San Juan,2024-02-22
+2685,Norma Gonzalez,Yabucoa,2023-09-21
+2686,Manuel Pacheco,San Juan,2025-11-10
+2687,Ramon Pagan,Dorado,2024-02-20
+2688,Paola Rosario,Naguabo,2023-05-05
+2689,Daniel Pagan,Ponce,2025-08-06
+2690,Lorena Ortiz,Coamo,2025-07-17
+2691,Lucia Rios,San Juan,2022-11-09
+2692,Rafael Ayala,Santa Isabel,2025-10-21
+2693,Andres Flores,Yabucoa,2024-10-28
+2694,Lucia Ortiz,Toa Baja,2023-09-05
+2695,Emilio Navarro,Humacao,2025-02-03
+2696,Pedro Pagan,Carolina,2022-12-03
+2697,Emilio Reyes,Caguas,2022-11-12
+2698,Norma Reyes,Trujillo Alto,2023-09-17
+2699,Valeria Soto,Barranquitas,2024-05-04
+2700,Felix Pacheco,Santa Isabel,2023-02-19
+2701,Daniel Cruz,Humacao,2023-11-11
+2702,Sofia Matos,Guaynabo,2023-11-08
+2703,Camila Ramos,San Juan,2022-09-03
+2704,Manuel Ortiz,Carolina,2024-01-28
+2705,Isabel Rios,Dorado,2024-02-04
+2706,Valeria Rosario,Aibonito,2025-04-17
+2707,Victor Padilla,Ponce,2022-09-24
+2708,Lorena Matos,Humacao,2022-10-14
+2709,Omar Mercado,Fajardo,2022-12-28
+2710,Raul Sierra,Aibonito,2025-09-08
+2711,Valeria Maldonado,Salinas,2022-10-18
+2712,Diego Carrasquillo,Barceloneta,2024-07-20
+2713,Javier Castro,Aguadilla,2025-01-30
+2714,Elena Gonzalez,Guaynabo,2023-10-08
+2715,Elena Colberg,Naguabo,2022-12-31
+2716,Valeria Acosta,Ponce,2025-06-19
+2717,Karla Colon,Fajardo,2022-09-07
+2718,Luis Padilla,Guaynabo,2025-08-03
+2719,Victor Pacheco,Salinas,2022-08-07
+2720,Valeria Burgos,Salinas,2023-03-15
+2721,Carla Ayala,Guaynabo,2025-07-31
+2722,Bianca Cabrera,San Juan,2025-07-27
+2723,Pablo Vargas,San Juan,2024-04-14
+2724,Victor Sierra,Santa Isabel,2023-03-25
+2725,Pedro Colberg,Yabucoa,2025-10-25
+2726,Ricardo Maldonado,Isabela,2024-06-26
+2727,Felix Figueroa,Guaynabo,2023-03-25
+2728,Natalia Quiles,Moca,2024-10-23
+2729,Alondra Carrasquillo,Coamo,2023-03-21
+2730,Pablo Cabrera,Naguabo,2022-12-03
+2731,Bianca Santiago,Dorado,2024-08-15
+2732,Monica Otero,Barranquitas,2025-02-09
+2733,Valeria Padilla,Coamo,2025-01-26
+2734,Jorge Ramos,Caguas,2025-02-20
+2735,Marcos Aponte,Isabela,2023-04-27
+2736,Andres Flores,Barranquitas,2025-03-30
+2737,Lorena Gonzalez,Carolina,2023-10-05
+2738,Angel Medina,Trujillo Alto,2023-09-14
+2739,Laura Burgos,Carolina,2022-12-13
+2740,Rosa Padilla,Arecibo,2023-03-21
+2741,Ricardo Mercado,Toa Baja,2023-08-07
+2742,Pablo Rosado,San Juan,2025-01-31
+2743,Lucia Laboy,Toa Baja,2024-07-04
+2744,Manuel Nieves,Las Piedras,2025-08-27
+2745,Ramon Serrano,Trujillo Alto,2024-03-01
+2746,Daniel Aponte,San Juan,2025-07-11
+2747,Julia Navarro,Cidra,2023-12-06
+2748,Hugo Colberg,Las Piedras,2025-10-15
+2749,Lucia Colon,Carolina,2022-10-13
+2750,Alondra Pagan,Yabucoa,2024-03-18
+2751,Sergio Torres,Dorado,2023-12-30
+2752,Ricardo Matos,Naguabo,2024-04-10
+2753,Eduardo Rosario,Guayama,2023-12-02
+2754,Omar Bonilla,Trujillo Alto,2023-02-05
+2755,Raul Rivera,Cabo Rojo,2024-01-16
+2756,Rosa Matos,Fajardo,2024-03-01
+2757,Irene Ramos,Barceloneta,2022-08-31
+2758,Andres Colberg,Humacao,2023-10-07
+2759,Gabriel Soto,Trujillo Alto,2024-05-26
+2760,Carla Colberg,Moca,2024-10-30
+2761,Diego Reyes,Aibonito,2025-08-03
+2762,Emilio Feliciano,Guayama,2024-11-23
+2763,Luis Quiles,Guaynabo,2025-01-10
+2764,Norma Colon,Cidra,2022-10-28
+2765,Sergio Reyes,Las Piedras,2025-06-27
+2766,Monica Medina,Ponce,2024-09-03
+2767,Wanda Matos,Moca,2024-05-07
+2768,Natalia Medina,Barceloneta,2022-09-09
+2769,Andres Serrano,Humacao,2025-03-01
+2770,Daniel Rios,San Juan,2024-04-26
+2771,Felix Pagan,Trujillo Alto,2025-03-22
+2772,Marta Sierra,Ponce,2023-08-27
+2773,Norma Colberg,Guaynabo,2023-01-17
+2774,Victor Aponte,Trujillo Alto,2025-10-31
+2775,Adriana Serrano,Aguadilla,2023-02-08
+2776,Wanda Pacheco,Guaynabo,2022-10-04
+2777,Monica Santiago,Trujillo Alto,2024-01-02
+2778,Victor Lugo,Naguabo,2025-01-27
+2779,Lucia Laboy,Toa Baja,2024-05-25
+2780,Bianca Bonilla,Santa Isabel,2025-04-03
+2781,Marcos Pacheco,Lajas,2023-03-20
+2782,Teresa Laboy,Trujillo Alto,2023-09-13
+2783,Gloria Montalvo,Lajas,2025-05-16
+2784,Luis Flores,Coamo,2024-07-19
+2785,Alondra Vargas,San Juan,2023-02-20
+2786,Irene Pagan,Santa Isabel,2022-09-09
+2787,Norma Marrero,Guayama,2022-06-05
+2788,Rosa Otero,Ponce,2025-01-27
+2789,Gloria Padilla,Barranquitas,2022-09-10
+2790,Gloria Padilla,Caguas,2024-02-09
+2791,Diego Lugo,Barceloneta,2023-11-30
+2792,Natalia Rosado,Las Piedras,2024-04-08
+2793,Carlos Pagan,Toa Baja,2025-01-25
+2794,Eduardo Laboy,Humacao,2025-10-10
+2795,Sofia Rios,Coamo,2024-09-30
+2796,Omar Carrasquillo,Trujillo Alto,2022-12-03
+2797,Paola Carrasquillo,Fajardo,2023-02-26
+2798,Rafael Ayala,Ponce,2025-06-20
+2799,Andres Aponte,Humacao,2024-04-09
+2800,Paola Flores,Yabucoa,2024-02-10
+2801,Hugo Feliciano,San Juan,2023-10-07
+2802,Manuel Aponte,Ponce,2024-07-22
+2803,Omar Padilla,Salinas,2024-09-27
+2804,Irene Soto,Carolina,2024-05-10
+2805,Rosa Gonzalez,Carolina,2022-12-17
+2806,Elena Gonzalez,Humacao,2025-06-01
+2807,Manuel Morales,Isabela,2024-08-24
+2808,Angel Diaz,Humacao,2025-03-28
+2809,Emilio Reyes,Cayey,2024-06-18
+2810,Omar Quiles,Dorado,2024-05-11
+2811,Lucia Quiles,San Juan,2025-08-13
+2812,Norma Perez,Las Piedras,2023-07-18
+2813,Diego Marrero,Barceloneta,2023-11-03
+2814,Pablo Santiago,Toa Baja,2024-11-28
+2815,Eduardo Medina,Trujillo Alto,2024-04-13
+2816,Sergio Carrasquillo,Fajardo,2023-05-09
+2817,Diego Cabrera,Salinas,2022-11-29
+2818,Karla Cruz,Carolina,2022-10-31
+2819,Wanda Lugo,Barceloneta,2025-03-31
+2820,Paola Pagan,Toa Baja,2024-09-06
+2821,Hugo Maldonado,Cidra,2023-12-31
+2822,Rosa Pacheco,Isabela,2022-11-15
+2823,Marta Flores,Vega Baja,2024-11-23
+2824,Monica Mercado,Guaynabo,2023-11-16
+2825,Omar Flores,Aibonito,2025-11-09
+2826,Rosa Quiles,Aibonito,2022-11-23
+2827,Nadia Soto,Cayey,2024-12-17
+2828,Ricardo Santiago,San Juan,2022-07-24
+2829,Rosa Flores,Salinas,2023-10-15
+2830,Natalia Gonzalez,Toa Baja,2024-04-10
+2831,Elena Matos,Cayey,2024-03-20
+2832,Marta Diaz,Barceloneta,2022-12-01
+2833,Paola Burgos,Barranquitas,2025-04-04
+2834,Gabriel Rosario,Guaynabo,2023-08-16
+2835,Adriana Castro,Naguabo,2023-03-30
+2836,Adriana Castro,Naguabo,2022-08-08
+2837,Ramon Irizarry,Dorado,2025-03-25
+2838,Isabel Castro,Santa Isabel,2024-02-15
+2839,Paola Pacheco,Yabucoa,2025-10-11
+2840,Ricardo Soto,Naguabo,2025-04-26
+2841,Julia Lugo,Ponce,2025-05-12
+2842,Teresa Sierra,Carolina,2023-08-29
+2843,Norma Montalvo,San Juan,2024-06-20
+2844,Andres Nieves,Arecibo,2023-09-07
+2845,Jorge Padilla,Vega Baja,2025-09-21
+2846,Irene Burgos,Isabela,2022-07-31
+2847,Sergio Morales,Ponce,2022-08-02
+2848,Monica Rios,Cabo Rojo,2023-07-24
+2849,Rosa Reyes,Ponce,2025-08-05
+2850,Lorena Figueroa,Fajardo,2023-05-01
+2851,Felix Bonilla,Arecibo,2025-06-21
+2852,Adriana Gonzalez,Barceloneta,2024-06-08
+2853,Gabriel Marrero,Santa Isabel,2023-08-14
+2854,Lucia Flores,Guaynabo,2024-10-15
+2855,Norma Ortiz,Salinas,2023-10-10
+2856,Daniel Rosario,Guaynabo,2023-03-15
+2857,Karla Matos,Guaynabo,2025-02-07
+2858,Nadia Reyes,Barranquitas,2024-01-06
+2859,Nadia Rosado,Santa Isabel,2023-08-06
+2860,Rosa Lugo,Guayama,2022-06-05
+2861,Pablo Diaz,Cabo Rojo,2024-02-17
+2862,Marta Delgado,Trujillo Alto,2023-01-18
+2863,Paola Ayala,Santa Isabel,2023-09-07
+2864,Karla Rosario,Las Piedras,2023-05-25
+2865,Norma Mercado,Coamo,2022-11-07
+2866,Irene Soto,Santa Isabel,2023-05-30
+2867,Hugo Carrasquillo,Lajas,2025-04-16
+2868,Ines Rosado,Santa Isabel,2022-12-04
+2869,Pedro Montalvo,Naguabo,2022-12-03
+2870,Pedro Maldonado,Vega Baja,2023-02-14
+2871,Raul Medina,Santa Isabel,2024-10-04
+2872,Sofia Carrasquillo,Yabucoa,2024-07-09
+2873,Raul Medina,Naguabo,2025-10-29
+2874,Ana Padilla,Las Piedras,2022-07-20
+2875,Natalia Feliciano,Guayama,2025-07-13
+2876,Ines Figueroa,Fajardo,2024-02-24
+2877,Adriana Matos,Vega Baja,2024-05-09
+2878,Camila Pagan,Naguabo,2023-11-05
+2879,Fernando Feliciano,Yabucoa,2025-06-16
+2880,Eduardo Sierra,Hatillo,2022-09-08
+2881,Irene Montalvo,Trujillo Alto,2025-01-24
+2882,Norma Maldonado,Arecibo,2024-02-13
+2883,Monica Navarro,Ponce,2024-10-28
+2884,Manuel Acosta,Dorado,2024-05-24
+2885,Ines Reyes,Trujillo Alto,2023-10-05
+2886,Adriana Lugo,Guayama,2022-08-22
+2887,Carla Reyes,Coamo,2025-01-22
+2888,Hugo Ramos,Cayey,2022-10-14
+2889,Natalia Carrasquillo,Guaynabo,2025-11-13
+2890,Sofia Laboy,Yabucoa,2024-03-17
+2891,Wanda Montalvo,Guaynabo,2022-12-14
+2892,Adriana Figueroa,San Juan,2023-03-02
+2893,Rafael Torres,San Juan,2023-07-18
+2894,Daniel Ortiz,Barranquitas,2022-08-10
+2895,Norma Colberg,Hatillo,2025-01-10
+2896,Emilio Vega,Yabucoa,2024-03-01
+2897,Adriana Feliciano,Isabela,2023-04-04
+2898,Marta Colberg,Isabela,2023-05-24
+2899,Irene Diaz,San Juan,2025-04-02
+2900,Pedro Padilla,Arecibo,2022-07-14
+2901,Nadia Santiago,San Juan,2024-03-14
+2902,Paola Velez,Hatillo,2025-02-28
+2903,Pablo Otero,Arecibo,2022-10-03
+2904,Elena Santiago,Hatillo,2023-11-19
+2905,Marta Otero,Toa Baja,2023-08-24
+2906,Julia Perez,Cidra,2024-11-22
+2907,Victor Otero,Humacao,2024-03-10
+2908,Norma Rosario,Guaynabo,2023-06-14
+2909,Luis Bonilla,Toa Baja,2024-08-13
+2910,Natalia Gonzalez,Hatillo,2023-03-06
+2911,Karla Figueroa,Hatillo,2022-11-03
+2912,Angel Rivera,San Juan,2025-06-01
+2913,Elena Soto,Caguas,2025-11-22
+2914,Marcos Carrasquillo,Salinas,2022-08-21
+2915,Sergio Rosario,Fajardo,2022-12-25
+2916,Daniel Colon,Carolina,2024-12-17
+2917,Karla Rosario,Barranquitas,2024-10-08
+2918,Irene Soto,Yabucoa,2024-10-20
+2919,Sofia Rosado,Lajas,2024-08-19
+2920,Irene Montalvo,Caguas,2024-01-22
+2921,Javier Padilla,Guaynabo,2025-03-07
+2922,Victor Castro,Cabo Rojo,2025-01-17
+2923,Fernando Torres,Carolina,2024-12-20
+2924,Marta Colberg,San Juan,2023-04-30
+2925,Monica Santiago,Toa Baja,2024-04-27
+2926,Beatriz Delgado,Cidra,2023-07-19
+2927,Nadia Lugo,San Juan,2024-05-15
+2928,Isabel Flores,Fajardo,2024-12-16
+2929,Victor Colberg,Hatillo,2023-08-30
+2930,Rafael Irizarry,Caguas,2024-05-31
+2931,Manuel Soto,Ponce,2025-02-06
+2932,Natalia Serrano,Vega Baja,2025-04-21
+2933,Lucia Sierra,Cidra,2024-05-22
+2934,Teresa Matos,Coamo,2024-08-01
+2935,Carlos Laboy,Trujillo Alto,2025-09-16
+2936,Javier Figueroa,Trujillo Alto,2024-01-13
+2937,Camila Matos,Hatillo,2023-05-09
+2938,Irene Flores,Fajardo,2024-10-03
+2939,Beatriz Otero,Aguadilla,2024-03-14
+2940,Lorena Colberg,Barranquitas,2024-11-06
+2941,Nadia Otero,Ponce,2023-12-23
+2942,Ricardo Rivera,Toa Baja,2024-12-15
+2943,Norma Laboy,Las Piedras,2025-07-27
+2944,Angel Flores,Caguas,2025-02-18
+2945,Camila Vega,Fajardo,2023-09-06
+2946,Angel Delgado,Cidra,2023-04-20
+2947,Alondra Navarro,Barranquitas,2023-04-24
+2948,Wanda Burgos,Barranquitas,2025-07-20
+2949,Natalia Perez,Yabucoa,2023-12-27
+2950,Rafael Navarro,Trujillo Alto,2024-05-23
+2951,Marcos Rosario,Arecibo,2024-01-09
+2952,Pablo Santiago,Dorado,2024-05-13
+2953,Miguel Bonilla,Humacao,2024-06-06
+2954,Sofia Padilla,Vega Baja,2025-02-05
+2955,Marcos Acosta,Toa Baja,2024-11-29
+2956,Omar Perez,Moca,2025-07-03
+2957,Emilio Delgado,Cidra,2025-05-14
+2958,Marta Irizarry,Arecibo,2024-09-05
+2959,Elena Colon,Naguabo,2023-12-14
+2960,Norma Velez,Cidra,2022-07-20
+2961,Victor Lugo,Guaynabo,2024-09-08
+2962,Ana Feliciano,Caguas,2023-10-11
+2963,Alondra Quiles,Toa Baja,2024-08-21
+2964,Ricardo Ortiz,Vega Baja,2025-02-09
+2965,Julia Padilla,Toa Baja,2024-09-27
+2966,Ines Torres,Naguabo,2025-05-25
+2967,Adriana Soto,Guaynabo,2023-03-26
+2968,Daniel Rivera,Fajardo,2022-06-10
+2969,Wanda Soto,Cayey,2025-06-06
+2970,Valeria Ramos,Isabela,2022-10-02
+2971,Wanda Feliciano,Humacao,2022-10-21
+2972,Paola Medina,Carolina,2022-07-25
+2973,Manuel Matos,Barranquitas,2025-06-03
+2974,Raul Delgado,Ponce,2023-07-03
+2975,Sofia Serrano,Naguabo,2023-10-15
+2976,Gabriel Sierra,Vega Baja,2023-09-17
+2977,Natalia Cruz,Salinas,2024-04-01
+2978,Diego Ayala,Trujillo Alto,2025-01-13
+2979,Ines Gonzalez,Salinas,2023-02-06
+2980,Victor Velez,Trujillo Alto,2023-03-27
+2981,Laura Santiago,Guaynabo,2023-12-29
+2982,Elena Soto,Aibonito,2023-02-12
+2983,Sofia Mercado,Trujillo Alto,2025-11-24
+2984,Emilio Perez,Cidra,2024-02-07
+2985,Gloria Matos,Cabo Rojo,2022-10-25
+2986,Monica Acosta,Coamo,2025-03-13
+2987,Rafael Rosario,Trujillo Alto,2025-11-03
+2988,Marcos Pagan,Toa Baja,2023-07-10
+2989,Carlos Maldonado,Aibonito,2024-07-23
+2990,Adriana Delgado,Guaynabo,2025-08-29
+2991,Marta Colberg,Lajas,2024-02-20
+2992,Fernando Aponte,Guayama,2023-08-28
+2993,Wanda Figueroa,Cayey,2025-02-09
+2994,Andres Lugo,Trujillo Alto,2024-12-25
+2995,Pablo Reyes,Carolina,2025-04-01
+2996,Omar Navarro,Carolina,2023-11-26
+2997,Victor Lugo,Toa Baja,2024-02-25
+2998,Teresa Santiago,Lajas,2025-03-07
+2999,Karla Pagan,San Juan,2024-02-26
+3000,Luis Colberg,Salinas,2025-10-06

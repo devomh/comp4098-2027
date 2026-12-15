@@ -1,0 +1,30 @@
+shop/ - the course's online shop: eight tables, one CSV file each (the course's one copy)
+
+Source:   invented for COMP 4098 by COMP4098/_data/build_shop.py (random seed 409806). No person is real; the towns
+          are municipalities of Puerto Rico, grouped in six regions for the shop's deliveries.
+License:  CC-BY-4.0, as the rest of the course.
+Schema:   adapted from the course's 2026 edition (github.com/devomh/comp4098-2026 at 76966b1,
+          week_06/w06_l11_lab_multi_table_queries.md, "ShopStream"), with the shop's names of Lessons 2-5; new: the
+          lookup tables regions, towns, departments and categories, so that the tables are in third normal form.
+Files:
+  regions.csv             6 rows  SHA-256 082b2bdc08c67a3d418d04931c495015dfaa74698e78f007b80b7801b4deffb1
+  towns.csv              30 rows  SHA-256 0fd447be43112bcc1eb7946c2d284d1e8f1b83be8f0be2683370a8a05bdeb424
+  departments.csv         4 rows  SHA-256 c426b9142ea98b6eeac542d8294a7d962de033d7807fcb99cb9a8395d6228575
+  categories.csv         12 rows  SHA-256 be56aa21ef7cc8ea2511fa1a7ab06a91bec97d653fbcfb1c56a1c34f6e9caa29
+  customers.csv       3,000 rows  SHA-256 81349de83e9e8f357b2567c3e7a4b4aae4a365d1ba21d60d23339a90f564d599
+  products.csv          120 rows  SHA-256 39278502e864c7ee3bdbadaefcdcd1197de41968c2254d01c0beb2d0c351162f
+  orders.csv         25,500 rows  SHA-256 2be3fbd777971da94592b53b6b0d6d1e0f5bed31378828403300da35a191fd79
+  order_items.csv    55,846 rows  SHA-256 2ca45e5fa8a4402e95b209145510771bb46fbf1434efb6b6e923ac934cfbb925
+Keys:     regions(region), towns(town; region FK), departments(department), categories(category; department FK),
+          customers(customer_id; town FK), products(product_id; category FK), orders(order_id; customer_id FK),
+          order_items({order_id, line}; order_id FK, product_id FK).
+Missing:  an empty customer_id: a guest's order (1,574 orders).
+Prices:   dollars and cents. products.price is today's; order_items.price_paid is the price on the order's day.
+          40 products cost more from 2025-01-01, so 40 products have lines paid at
+          another price than today's.
+Dates:    orders from 2023-01-01 to 2025-12-31: 2023: 7,000, 2024: 8,500, 2025: 10,000 orders; August
+          is the busiest month every year (back to school).
+True of the rows: every key and reference holds; a product appears at most once in an order; every order has a line;
+          no customer orders before joining, no product is sold before it is added; 558 customers never
+          ordered, and 4 products (added in December 2025) were never sold.
+Used by:  L06 (first use). Later lessons load these same files from the course's public repository.

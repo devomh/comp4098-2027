@@ -1,0 +1,121 @@
+product_id,name,category,price,added_on
+1,Gel pen,Pens and pencils,2.50,2022-08-03
+2,"Gel pen, premium",Pens and pencils,5.59,2022-10-06
+3,Ballpoint pen,Pens and pencils,4.99,2022-03-12
+4,"Ballpoint pen, premium",Pens and pencils,7.99,2021-10-18
+5,Pencil,Pens and pencils,3.99,2021-09-06
+6,"Pencil, premium",Pens and pencils,4.99,2022-04-06
+7,Highlighter,Pens and pencils,4.39,2021-07-31
+8,"Highlighter, premium",Pens and pencils,5.99,2021-10-19
+9,Marker,Pens and pencils,5.74,2020-11-03
+10,"Marker, premium",Pens and pencils,7.99,2021-08-30
+11,Spiral notebook,Notebooks,6.99,2022-09-16
+12,"Spiral notebook, premium",Notebooks,9.99,2022-09-17
+13,Composition book,Notebooks,6.99,2021-04-30
+14,"Composition book, premium",Notebooks,12.31,2022-11-08
+15,Graph notebook,Notebooks,7.99,2021-09-29
+16,"Graph notebook, premium",Notebooks,13.19,2021-08-25
+17,Index cards,Notebooks,7.34,2021-02-11
+18,"Index cards, premium",Notebooks,10.99,2021-11-03
+19,Binder,Notebooks,8.39,2022-08-16
+20,"Binder, premium",Notebooks,11.99,2021-02-06
+21,Backpack,Backpacks,42.89,2021-05-28
+22,"Backpack, premium",Backpacks,64.04,2022-10-15
+23,Lunch box,Backpacks,33.99,2022-05-04
+24,"Lunch box, premium",Backpacks,54.99,2021-10-17
+25,Pencil case,Backpacks,35.99,2021-05-29
+26,"Pencil case, premium",Backpacks,56.99,2022-01-15
+27,Laptop sleeve,Backpacks,14.94,2022-12-02
+28,"Laptop sleeve, premium",Backpacks,19.99,2020-08-14
+29,Water bottle,Backpacks,15.99,2021-12-09
+30,"Water bottle, premium",Backpacks,24.99,2021-11-01
+31,Copy paper,Paper,21.99,2022-10-18
+32,"Copy paper, premium",Paper,37.79,2022-10-10
+33,Sticky notes,Paper,20.99,2022-06-08
+34,"Sticky notes, premium",Paper,39.09,2021-10-01
+35,Legal pad,Paper,5.99,2022-10-05
+36,"Legal pad, premium",Paper,9.99,2022-10-14
+37,Envelopes,Paper,18.99,2022-06-13
+38,"Envelopes, premium",Paper,29.99,2020-12-08
+39,Labels,Paper,2.75,2020-10-04
+40,"Labels, premium",Paper,4.99,2021-12-01
+41,File folder,Folders,7.99,2022-05-08
+42,"File folder, premium",Folders,12.99,2021-07-24
+43,Expanding file,Folders,5.99,2022-01-01
+44,"Expanding file, premium",Folders,9.99,2025-12-12
+45,Sheet protectors,Folders,4.99,2021-04-16
+46,"Sheet protectors, premium",Folders,7.69,2021-09-30
+47,Clipboard,Folders,1.75,2020-09-09
+48,"Clipboard, premium",Folders,3.00,2021-05-25
+49,Report cover,Folders,7.34,2022-07-05
+50,"Report cover, premium",Folders,10.99,2020-09-05
+51,Stapler,Desk,8.79,2022-07-24
+52,"Stapler, premium",Desk,12.99,2022-09-15
+53,Tape dispenser,Desk,10.99,2020-10-01
+54,"Tape dispenser, premium",Desk,18.69,2021-08-10
+55,Desk organizer,Desk,10.34,2021-12-05
+56,"Desk organizer, premium",Desk,13.99,2020-08-16
+57,Scissors,Desk,12.59,2021-01-01
+58,"Scissors, premium",Desk,18.99,2021-10-03
+59,Paper clips,Desk,4.99,2020-11-16
+60,"Paper clips, premium",Desk,7.99,2021-08-11
+61,Watercolor set,Paint,19.99,2025-12-03
+62,"Watercolor set, premium",Paint,35.19,2021-12-07
+63,Acrylic paint,Paint,21.99,2022-07-04
+64,"Acrylic paint, premium",Paint,37.79,2021-12-15
+65,Tempera paint,Paint,20.69,2020-11-17
+66,"Tempera paint, premium",Paint,28.99,2022-01-24
+67,Paint palette,Paint,7.99,2021-09-24
+68,"Paint palette, premium",Paint,14.03,2021-08-03
+69,Canvas panel,Paint,17.84,2021-11-06
+70,"Canvas panel, premium",Paint,26.99,2021-09-01
+71,Round brush,Brushes,3.99,2022-04-07
+72,"Round brush, premium",Brushes,5.99,2020-11-25
+73,Flat brush,Brushes,16.79,2022-08-27
+74,"Flat brush, premium",Brushes,23.99,2021-12-12
+75,Brush set,Brushes,6.99,2021-03-22
+76,"Brush set, premium",Brushes,10.99,2022-03-24
+77,Sponge brush,Brushes,7.99,2021-12-05
+78,"Sponge brush, premium",Brushes,12.99,2022-12-01
+79,Palette knife,Brushes,2.75,2022-07-07
+80,"Palette knife, premium",Brushes,5.74,2021-11-23
+81,Sketchbook,Sketchbooks,9.99,2021-05-05
+82,"Sketchbook, premium",Sketchbooks,17.27,2022-09-27
+83,Drawing pad,Sketchbooks,5.99,2022-06-04
+84,"Drawing pad, premium",Sketchbooks,9.99,2021-07-22
+85,Charcoal set,Sketchbooks,4.99,2021-04-02
+86,"Charcoal set, premium",Sketchbooks,8.63,2021-10-16
+87,Colored pencils,Sketchbooks,9.99,2020-10-11
+88,"Colored pencils, premium",Sketchbooks,16.79,2022-03-03
+89,Pastels,Sketchbooks,6.99,2020-11-27
+90,"Pastels, premium",Sketchbooks,9.99,2022-10-11
+91,Scientific calculator,Calculators,40.24,2021-01-17
+92,"Scientific calculator, premium",Calculators,55.99,2020-12-19
+93,Graphing calculator,Calculators,32.39,2020-09-26
+94,"Graphing calculator, premium",Calculators,47.99,2022-11-13
+95,Basic calculator,Calculators,80.63,2022-04-21
+96,"Basic calculator, premium",Calculators,114.99,2022-01-04
+97,Calculator cover,Calculators,87.35,2021-04-11
+98,"Calculator cover, premium",Calculators,124.99,2020-10-11
+99,Solar calculator,Calculators,88.19,2022-11-08
+100,"Solar calculator, premium",Calculators,133.99,2021-11-06
+101,USB-C cable,Cables,13.99,2025-12-14
+102,"USB-C cable, premium",Cables,23.75,2020-12-24
+103,HDMI cable,Cables,11.99,2021-12-18
+104,"HDMI cable, premium",Cables,17.99,2025-12-18
+105,Phone charger,Cables,9.19,2022-11-16
+106,"Phone charger, premium",Cables,12.99,2021-01-04
+107,Extension cord,Cables,12.99,2022-11-02
+108,"Extension cord, premium",Cables,20.99,2022-10-10
+109,USB hub,Cables,21.84,2022-09-30
+110,"USB hub, premium",Cables,34.09,2021-03-10
+111,Earbuds,Headphones,13.99,2020-09-16
+112,"Earbuds, premium",Headphones,24.19,2022-05-17
+113,Headphones,Headphones,47.99,2022-09-27
+114,"Headphones, premium",Headphones,76.99,2020-12-31
+115,Wireless earbuds,Headphones,20.99,2020-11-07
+116,"Wireless earbuds, premium",Headphones,35.69,2022-10-29
+117,Headset,Headphones,18.39,2022-11-26
+118,"Headset, premium",Headphones,24.99,2022-04-07
+119,Speaker,Headphones,23.99,2021-06-15
+120,"Speaker, premium",Headphones,37.99,2021-06-11
