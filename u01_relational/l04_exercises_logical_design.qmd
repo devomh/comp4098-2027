@@ -1,0 +1,926 @@
+---
+title: "Logical Design: exercises"
+unit: "I"
+lesson: 4
+type: exercises
+tags: [logical design, schema, primary key, foreign key, junction table, weak entity, surrogate key, natural key, SQL]
+difficulty: introductory
+---
+
+# Logical Design: exercises
+
+> **Concept page:** [Logical Design: From an ER Diagram to Tables and Keys](l04_concept_logical_design.qmd). Read it first.
+
+Try each exercise before you open its solution. A table is written as a schema line, as on the concept page: its name, then its columns
+in parentheses, with `PK` on every column of the primary key and `FK ->` before the table a foreign key points to, as in
+`professors(emp_id PK, name, dept_id FK -> departments)`. A foreign key of two columns goes in parentheses: `(building, room) FK -> rooms`
+([section 1 of the concept page](l04_concept_logical_design.qmd#c1-weak)). A relationship is a line in Mermaid's syntax, as in Lesson 3: `CUSTOMER |o..o{ ORDER : places`.
+
+## From the model to tables
+
+#### Exercise 1 (Basic)
+
+The shop of Lesson 3. Its lines:
+
+~~~text
+CUSTOMER |o..o{ ORDER : places
+ORDER ||--|{ ORDER_LINE : contains
+ORDER_LINE }o..|| PRODUCT : lists
+~~~
+
+Its boxes, with each key marked:
+
+- CUSTOMER: `customer_id` (key), `name`, `address (street, town, zip)`, `{phone (number, type)}`
+- ORDER: `order_id` (key), `ordered_on`, `/total`
+- ORDER_LINE, a weak entity type: `line` (partial key), `quantity`, `price_paid`
+- PRODUCT: `product_id` (key), `name`, `price`
+
+The shop sorts its deliveries by town and prints the zip on its labels. Write its tables as schema lines, with every primary and foreign
+key. Which attribute gives no column, and which gives three?
+
+::: {.solucion}
+**Answer:** five tables. `/total` gives no column, and `address` gives three: `street`, `town` and `zip`.
+
+~~~text
+customers(customer_id PK, name, street, town, zip)
+customer_phones(customer_id PK FK -> customers, phone_number PK, phone_type)
+orders(order_id PK, ordered_on, customer_id FK -> customers)
+order_items(order_id PK FK -> orders, line PK,
+            product_id FK -> products, quantity, price_paid)
+products(product_id PK, name, price)
+~~~
+
+1. **The strong entity types.** CUSTOMER, ORDER and PRODUCT each become a table, named in the plural, with the box's key as its primary
+   key: `customers`, `orders`, `products` ([section 1 of the concept page](l04_concept_logical_design.qmd#c1-strong)).
+2. **The attributes of the boxes.** `address` is composite, and the shop uses its parts apart (the town to sort, the zip to print), so it
+   becomes three columns. `/total` is derived: it is computed when it is needed, so it gets no column. The other attributes are a column
+   each.
+3. **The multivalued attribute.** `{phone (number, type)}` becomes a table of its own, `customer_phones`, keyed by the owner's key with
+   the number ([section 1 of the concept page](l04_concept_logical_design.qmd#c1-multivalued)). The number joins the key, the type does
+   not: a customer has several numbers, and each number one type.
+4. **The weak entity type.** ORDER_LINE has no key of its own: `line` tells apart the lines of one order. Its table is named
+   `order_items`, as in Exercise 4; another plural name, such as `order_lines`, is right too. The table is keyed by its owner's key, `order_id`, with `line`; `order_id` is also its foreign key to `orders`. That foreign key is the line
+   `contains` ([section 1 of the concept page](l04_concept_logical_design.qmd#c1-weak)).
+5. **The 1:N lines.** `places` is 1:N, with ORDER the many side: `orders` gets `customer_id`, a foreign key to `customers`. A guest's
+   order has `NULL` there, as the zero beside CUSTOMER allows. `lists` is 1:N, with ORDER_LINE the many side: `order_items` gets
+   `product_id`, a foreign key to `products` ([section 2 of the concept page](l04_concept_logical_design.qmd#c2-one-to-many)).
+:::
+
+::: {.error-comun}
+~~~text
+order_items(order_id PK FK -> orders, line, product_id FK -> products,
+            quantity, price_paid)
+~~~
+
+Incorrect: with `order_id` alone as the key, an order can have only one line, and the second line of any order is refused.
+
+The key of a weak entity type is its owner's key with its partial key: `order_id` and `line`, both marked `PK`. And `price_paid` stays
+in `order_items`: in the boxes it is ORDER_LINE's attribute, what a line paid, while `products` keeps `price`.
+:::
+
+#### Exercise 2 (Intermediate)
+
+A film service keeps these tables:
+
+~~~text
+plans(plan_id PK, price)
+users(user_id PK, name, plan_id FK -> plans, referred_by FK -> users)
+profiles(user_id PK FK -> users, profile_name PK, language)
+films(film_id PK, title)
+ratings(user_id PK FK -> users, film_id PK FK -> films, stars)
+~~~
+
+**(a)** For each foreign key, give the two entity types it links, the ratio (1:1, 1:N or M:N) and the many side. For
+`referred_by`, say also what role its name gives.
+
+**(b)** Which table is a junction table, and which is a weak entity's?
+
+**(c)** From these tables alone, must every user have a plan?
+
+::: {.solucion}
+**Answer:** (a), (b) plans 1:N users (`plan_id`), users 1:N users (`referred_by`), users 1:N profiles (`user_id`, identifying:
+`profiles` is a weak entity), users M:N films (`ratings`, a junction table). (c) You cannot tell.
+
+**(a)** Read each foreign key from the table that holds it:
+
+- `users.plan_id` points to `plans`. A user row holds one `plan_id`, and the tables let many users hold the same one, so PLAN and
+  USER are read as 1:N, and the many side is USER, the table that holds the foreign key. The tables do not prove the ratio: a 1:1
+  would need a rule they do not show, a rule of Lesson 7.
+- `users.referred_by` points to `users` itself: a line of USER with itself, as `prereq_code` is for COURSE
+  ([section 2 of the concept page](l04_concept_logical_design.qmd#c2-one-to-many)). Its name gives the role: the user who brought
+  this one in. A user row holds one `referred_by`, and many users may name the same user, so the line is read as 1:N: a user is
+  brought in by at most one user, and may bring in many. The many side is the user brought in, whose row holds the column.
+- `profiles.user_id` points to `users`, and it is part of the primary key of `profiles`. USER and PROFILE are 1:N, with PROFILE the many
+  side; a profile is known only by its user and its name, so PROFILE is a weak entity type and this line is its identifying one.
+- `ratings.user_id` and `ratings.film_id` are two foreign keys that together form the primary key. They are one line, USER and FILM,
+  M:N: a user rates many films, and a film is rated by many users. `stars` is the line's attribute.
+
+**(b)** `ratings` is the junction table, and `profiles` is the weak entity's table.
+
+**(c)** You cannot tell. `plan_id` is outside the primary key, so the table accepts a user whose `plan_id` is `NULL`. Whether the
+service requires a plan is its own rule, and the tables do not say: a rule of Lesson 7 could hold it.
+
+Three slips to avoid. `ratings` is not an entity of its own: it has no key of its own, only the pair. The many side is not the table
+at the head of the arrow: `FK -> plans` points to the "one" side. And `referred_by` is not read as 1:1: the column is not a key, so the
+tables let a user bring in many.
+:::
+
+## Tables in SQL
+
+Exercises 3, 4, 5 and 7 have a box, **Your SQL**. Write your `CREATE TABLE` there. **Check** tries rows on your table and lists what it
+accepts and what it refuses. The database runs inside this page: there is nothing to install, and nothing is saved or sent. The other
+exercises are done by hand.
+
+#### Exercise 3 (Intermediate)
+
+The shop's four tables, now with keys, are already in the database of the boxes of Exercises 3 to 7:
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name VARCHAR, town VARCHAR);
+INSERT INTO customers VALUES
+(1, 'Carla Ortiz', 'Humacao'),
+(2, 'Diego Soto', 'Caguas'),
+(3, 'Elena Vega', 'Ponce'),
+(4, 'Hugo Matos', 'Humacao'),
+(5, 'Irene Cruz', 'Caguas'),
+(6, 'Julia Rosa', 'Ponce'),
+(7, 'Marcos Lugo', 'Humacao'),
+(8, 'Nora Rivera', 'Ponce'),
+(9, 'Pablo Reyes', 'Caguas');
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, ordered_on DATE, customer_id INTEGER,
+FOREIGN KEY (customer_id) REFERENCES customers (customer_id));
+INSERT INTO orders VALUES
+(201, '2026-05-02', 2),
+(202, '2026-05-02', NULL),
+(203, '2026-05-03', 4),
+(204, '2026-05-03', 2),
+(205, '2026-05-04', NULL),
+(206, '2026-05-04', 1),
+(207, '2026-05-05', 4),
+(208, '2026-05-05', NULL),
+(209, '2026-05-06', 3),
+(210, '2026-05-06', 5);
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name VARCHAR, price INTEGER);
+INSERT INTO products VALUES
+(11, 'Notebook', 4),
+(12, 'Pen', 2),
+(13, 'Chess set', 30),
+(14, 'Novel', 18),
+(15, 'Globe', 25);
+CREATE TABLE suppliers (supplier_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO suppliers VALUES
+(1, 'Papeleria Sol'),
+(2, 'Libros Isla'),
+(3, 'Juegos del Caribe');
+```
+:::
+
+```sql
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name VARCHAR,
+  town VARCHAR
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  ordered_on DATE,
+  customer_id INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+);
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR,
+  price INTEGER
+);
+CREATE TABLE suppliers (
+  supplier_id INTEGER PRIMARY KEY,
+  name VARCHAR
+);
+```
+
+Their rows. A missing value is shown as `NULL`: in `orders`, it is a guest's order.
+
+`customers`, 9 rows:
+
+~~~text
+customer_id  name         town
+1            Carla Ortiz  Humacao
+2            Diego Soto   Caguas
+3            Elena Vega   Ponce
+4            Hugo Matos   Humacao
+5            Irene Cruz   Caguas
+6            Julia Rosa   Ponce
+7            Marcos Lugo  Humacao
+8            Nora Rivera  Ponce
+9            Pablo Reyes  Caguas
+~~~
+
+`orders`, 10 rows:
+
+~~~text
+order_id  ordered_on  customer_id
+201       2026-05-02  2
+202       2026-05-02  NULL
+203       2026-05-03  4
+204       2026-05-03  2
+205       2026-05-04  NULL
+206       2026-05-04  1
+207       2026-05-05  4
+208       2026-05-05  NULL
+209       2026-05-06  3
+210       2026-05-06  5
+~~~
+
+`products`, 5 rows:
+
+~~~text
+product_id  name       price
+11          Notebook   4
+12          Pen        2
+13          Chess set  30
+14          Novel      18
+15          Globe      25
+~~~
+
+`suppliers`, 3 rows:
+
+~~~text
+supplier_id  name
+1            Papeleria Sol
+2            Libros Isla
+3            Juegos del Caribe
+~~~
+
+The customers' telephones of Exercise 1 go in a table `customer_phones`, with the columns `customer_id`, `phone_number` and
+`phone_type`, of types `INTEGER`, `VARCHAR` and `VARCHAR`. Write it in the box, with its keys.
+
+**Check** will try these six rows on your table, in this order, one after the other. Before you check, say which of them your table
+should refuse, and why.
+
+```sql
+-- row 1
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0101', 'mobile');
+-- row 2
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0102', 'home');
+-- row 3
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (4, '787-555-0102', 'home');
+-- row 4
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0101', 'home');
+-- row 5
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (12, '787-555-0199', 'mobile');
+-- row 6
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (NULL, '787-555-0198', 'mobile');
+```
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+CREATE TABLE customer_phones (
+  customer_id INTEGER,
+  phone_number VARCHAR,
+  phone_type VARCHAR
+)
+```
+
+```{.sql .accepts says="a telephone of customer 1"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0101', 'mobile')
+```
+
+```{.sql .accepts says="a second telephone of customer 1"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0102', 'home')
+```
+
+```{.sql .accepts says="the telephone that customers 1 and 4 share"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (4, '787-555-0102', 'home')
+```
+
+```{.sql .refuses says="customer 1's first telephone again"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (1, '787-555-0101', 'home')
+```
+
+```{.sql .refuses says="a telephone of customer 12, who does not exist"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (12, '787-555-0199', 'mobile')
+```
+
+```{.sql .refuses says="a telephone of no customer"}
+INSERT INTO customer_phones (customer_id, phone_number, phone_type)
+VALUES (NULL, '787-555-0198', 'mobile')
+```
+
+```{.sql .wrong}
+CREATE TABLE customer_phones (
+  customer_id INTEGER PRIMARY KEY,
+  phone_number VARCHAR,
+  phone_type VARCHAR,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE customer_phones (
+  customer_id INTEGER,
+  phone_number VARCHAR PRIMARY KEY,
+  phone_type VARCHAR,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE customer_phones (
+  customer_id INTEGER,
+  phone_number VARCHAR,
+  phone_type VARCHAR,
+  PRIMARY KEY (customer_id, phone_number)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:** the table below. It accepts rows 1 to 3 and refuses rows 4, 5 and 6.
+
+```sql
+CREATE TABLE customer_phones (
+  customer_id INTEGER,
+  phone_number VARCHAR,
+  phone_type VARCHAR,
+  PRIMARY KEY (customer_id, phone_number),
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+1. **The primary key.** A multivalued attribute's table is keyed by the owner's key with the value: `customer_id` and `phone_number`.
+   The key has two columns, so it is written on a line of its own, `PRIMARY KEY (customer_id, phone_number)`. `phone_type` stays out of
+   it ([section 1 of the concept page](l04_concept_logical_design.qmd#c1-multivalued)).
+2. **The foreign key.** `customer_id` points to `customers`, with the type of the key it points to, `INTEGER`. `customers` is already in
+   the database, so this table can point to it.
+3. **The six rows.** Rows 1 to 3 pass: row 2 is a second telephone of customer 1, and row 3 is a number that customers 1 and 4 share;
+   in each, the pair is new. Row 4 repeats the pair `(1, '787-555-0101')`, and the primary key refuses it. Row 5 is refused by the
+   foreign key, since there is no customer 12. Row 6 is refused because a column of the primary key cannot be `NULL`.
+
+Each wrong key misses one of these rows. With the key on `customer_id` alone, the table refuses row 2, a second telephone. With the key
+on `phone_number` alone, it refuses row 3, the shared one, and accepts row 6, since a foreign key does not check a `NULL`. Without the
+foreign key, it accepts row 5, a telephone of a customer who does not exist. [Step 2 of the lab](l04_lab_logical_design.md) builds the
+students' telephones the same way.
+:::
+
+#### Exercise 4 (Intermediate)
+
+The order lines of Exercise 1 go in a table `order_items`, with the columns `order_id`, `line`, `product_id`, `quantity` and
+`price_paid`, all `INTEGER`. Write it in the box, with its keys: a line is weak, owned by its order, and names one product.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER
+)
+```
+
+```{.sql .accepts says="line 1 of order 204"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (204, 1, 11, 1, 4)
+```
+
+```{.sql .accepts says="line 2 of order 204, the same product as a gift"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (204, 2, 11, 1, 0)
+```
+
+```{.sql .accepts says="line 1 of order 205"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (205, 1, 14, 1, 18)
+```
+
+```{.sql .refuses says="a second line 1 in order 204"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (204, 1, 12, 1, 2)
+```
+
+```{.sql .refuses says="a line of order 299, which does not exist"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (299, 1, 11, 1, 4)
+```
+
+```{.sql .refuses says="a line of product 99, which does not exist"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (205, 2, 99, 1, 5)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER PRIMARY KEY,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER,
+  FOREIGN KEY (order_id) REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER,
+  PRIMARY KEY (order_id, product_id),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER,
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:**
+
+```sql
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER,
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+The key is the owner's key with the partial key, `(order_id, line)`, as in Exercise 1. There are two foreign keys: `order_id` to the
+owner, `orders`, and `product_id` to `products`, for the line `lists`.
+
+The other keys fail on Check's rows. With `{order_id, product_id}` as the key, the table refuses the gift line, line 2 of order 204,
+which names product 11 a second time at price 0. With `line` alone, it refuses line 1 of order 205, since order 204 already has a line 1.
+Without the foreign key to `products`, it accepts a line of product 99, which does not exist.
+:::
+
+#### Exercise 5 (Intermediate)
+
+Now the shop's suppliers. The line
+
+~~~text
+SUPPLIER }|..o{ PRODUCT : supplies
+~~~
+
+has an attribute, the cost a supplier charges for a product. In the box, write the table `supplies`, with the columns `supplier_id`,
+`product_id` and `cost`, all `INTEGER`, and its keys.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+CREATE TABLE supplies (
+  supplier_id INTEGER,
+  product_id INTEGER,
+  cost INTEGER
+)
+```
+
+```{.sql .accepts says="supplier 1 for product 11"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (1, 11, 3)
+```
+
+```{.sql .accepts says="supplier 1 for a second product"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (1, 12, 1)
+```
+
+```{.sql .accepts says="a second supplier of product 11"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (2, 11, 3)
+```
+
+```{.sql .refuses says="supplier 1 for product 11 again, at another cost"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (1, 11, 2)
+```
+
+```{.sql .refuses says="supplier 4, who does not exist"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (4, 13, 20)
+```
+
+```{.sql .refuses says="product 99, which does not exist"}
+INSERT INTO supplies (supplier_id, product_id, cost)
+VALUES (2, 99, 5)
+```
+
+```{.sql .wrong}
+CREATE TABLE supplies (
+  supplier_id INTEGER PRIMARY KEY,
+  product_id INTEGER,
+  cost INTEGER,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE supplies (
+  supplier_id INTEGER,
+  product_id INTEGER PRIMARY KEY,
+  cost INTEGER,
+  FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE supplies (
+  supplier_id INTEGER,
+  product_id INTEGER,
+  cost INTEGER,
+  PRIMARY KEY (supplier_id, product_id, cost),
+  FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE supplies (
+  supplier_id INTEGER,
+  product_id INTEGER,
+  cost INTEGER,
+  PRIMARY KEY (supplier_id, product_id),
+  FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:** a junction table, keyed by its two foreign keys; `cost` is the pair's.
+
+```sql
+CREATE TABLE supplies (
+  supplier_id INTEGER,
+  product_id INTEGER,
+  cost INTEGER,
+  PRIMARY KEY (supplier_id, product_id),
+  FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+The line is M:N, so neither table can hold it: a supplier has several products, and a product several suppliers. It becomes a table of
+its own whose key is the pair ([section 2 of the concept page](l04_concept_logical_design.qmd#c2-many-to-many)). `cost` belongs to the
+pair, so it is a column, outside the key: one supplier and one product have one cost, and the same pair a second time is refused, even
+at another cost.
+
+A key on one side alone refuses a second product of supplier 1, or a second supplier of product 11. With `cost` in the key, the table
+accepts the pair (1, 11) twice, at two costs.
+:::
+
+## What the keys hold, and which key
+
+#### Exercise 6 (Advanced)
+
+Take the tables of Exercises 3 to 5, as their solutions write them, beside the shop's four. True or false, and why?
+
+1. `order_items` refuses a line of an order that does not exist.
+2. Since `order_items` points to `orders`, the tables refuse an order with no line.
+3. The key of `order_items` keeps a product from appearing twice in one order.
+4. With `supplies`, the tables refuse a new product until it has a supplier.
+5. `customer_phones` refuses a telephone of no customer.
+
+::: {.solucion}
+**Answer:** (1) true; (2) false; (3) false; (4) false; (5) true.
+
+1. **True.** `order_id` is a foreign key to `orders`, so a line of order 299 is refused.
+2. **False.** The foreign key is in `order_items`: it says that each line has its order, not that each order has a line. `orders` holds
+   no foreign key to the lines, and the ten orders above are in the database with no line at all.
+3. **False.** The key is `{order_id, line}`. Two lines of one order may name the same product, as the gift line of order 204 does.
+4. **False.** `products` holds no foreign key to `supplies`, so a product with no supplier is accepted.
+5. **True.** `customer_id` is in the primary key, so it cannot be `NULL`, and it is a foreign key, so it must be a customer that exists.
+
+Claims (2) and (4) are the "at least one" of these two lines:
+
+~~~text
+ORDER ||--|{ ORDER_LINE : contains
+SUPPLIER }|..o{ PRODUCT : supplies
+~~~
+
+Each is a rule about every row of a table that is pointed to: every order has a line, every product has a supplier. That table holds
+no foreign key to the other side, and no key holds the rule ([section 3 of the concept page](l04_concept_logical_design.qmd#c3-marks)).
+
+A foreign key does not say that every row on the other side has a partner. It says only that each value in its own column, when it is
+not `NULL`, is in the key it points to.
+:::
+
+#### Exercise 7 (Advanced)
+
+Each customer may hold one loyalty card:
+
+~~~text
+CUSTOMER ||..o| LOYALTY_CARD : holds
+~~~
+
+**(a)** Where does the foreign key go, and why?
+
+**(b)** In the box, write `loyalty_cards`, with the columns `card_no VARCHAR`, `customer_id INTEGER` and `points INTEGER`, the card
+keyed by its own number.
+
+**(c)** Which rules of the line do your keys leave out?
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR,
+  customer_id INTEGER,
+  points INTEGER
+)
+```
+
+```{.sql .accepts says="a card for customer 1"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0001', 1, 0)
+```
+
+```{.sql .accepts says="a card for customer 3"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0002', 3, 0)
+```
+
+```{.sql .refuses says="a second card numbered LC-0001"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0001', 5, 0)
+```
+
+```{.sql .refuses says="a card of customer 12, who does not exist"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0005', 12, 0)
+```
+
+```{.sql .wrong}
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR,
+  customer_id INTEGER PRIMARY KEY,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR PRIMARY KEY,
+  customer_id INTEGER,
+  points INTEGER
+)
+```
+:::
+
+::: {.solucion}
+**Answer:** (a) in `loyalty_cards`; (b) the table below; (c) "at most one card for each customer" and the "exactly one" customer of a
+card, both rules of Lesson 7.
+
+```sql
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR PRIMARY KEY,
+  customer_id INTEGER,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+**(a)** The line is 1:1, so the foreign key may go on either side
+([section 2 of the concept page](l04_concept_logical_design.qmd#c2-one-to-one)). It goes in `loyalty_cards`: every card has a customer,
+so by the line's rule that column is never `NULL`, while a column `card_no` in `customers` would be `NULL` for every customer with no
+card. That "never `NULL`" is the rule's, not the keys': see (c).
+
+**(b)** The primary key is `card_no`, and `customer_id` is a foreign key to `customers`. A second card numbered LC-0001 is refused by
+the primary key, and a card of customer 12 by the foreign key.
+
+**(c)** The keys hold that a card has at most one customer: there is one `customer_id` column. Two rules of the line are left out. With
+cards LC-0001 and LC-0002 in the table, both of these are accepted:
+
+```sql
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0003', 1, 0);
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0004', NULL, 0);
+```
+
+The first is a second card of customer 1: "at most one card for each customer" needs a second key, on `customer_id`. The second is a
+card of no customer: the "exactly one" beside CUSTOMER needs `customer_id` never to be `NULL`. Both are rules of Lesson 7.
+
+A common slip is to make `customer_id` the primary key. Then `card_no` is no key, and two cards can share a number: the table accepts a
+second card numbered LC-0001.
+:::
+
+#### Exercise 8 (Intermediate)
+
+For each candidate, say whether it is a surrogate key or a natural one, and whether you would make it the primary key.
+
+**(a)** A product's barcode, printed by its maker. The shop's own notebooks have none.
+
+**(b)** `product_id`, a number the database gives, shown to nobody.
+
+**(c)** A customer's e-mail. A guest gives none, and two customers of one home share one.
+
+**(d)** `{name, town}` for customers.
+
+**(e)** A country's two-letter code (PR, US) in a table of shipping rates.
+
+::: {.solucion}
+**Answer:** (a) natural; no. (b) surrogate; yes. (c) natural; no. (d) natural; no. (e) natural; yes.
+
+**(a)** Natural: the barcode means something outside the database. Not the primary key: it is not always known, and the shop's own
+notebooks would have none.
+
+**(b)** Surrogate: it means nothing outside the database. It makes a good primary key: the database gives it, so it is always known, and
+nothing outside makes it change.
+
+**(c)** Natural. Not the primary key: it is missing for a guest, and shared by two customers of one home.
+
+**(d)** Natural. Not the primary key: two people of one town can have the same name. The nine customers above pass it today, and that
+proves nothing about the next one.
+
+**(e)** Natural, and yes, though no key is perfect. The code is always known and short. A country's code is changed very rarely, and
+only this table holds it, so a change would touch one table and no foreign key
+([section 3 of the concept page](l04_concept_logical_design.qmd#c3-keys)).
+
+A natural key is not wrong as such: (e) is one. The questions are the same for every candidate: is its value always known, does it
+change, and what points to it?
+:::
+
+## In another place
+
+#### Exercise 9 (Advanced)
+
+The bike service of Lesson 3. Its lines:
+
+~~~text
+STATION ||--|{ DOCK : has
+TRIP }o..|| DOCK : leaves
+TRIP }o..o| DOCK : reaches
+DOCK |o..o| BIKE : holds
+MEMBER ||..o{ TRIP : takes
+TRIP }o..|| BIKE : uses
+~~~
+
+A dock is known by its number within its station, and has a status. A trip has a number, a start time and an end time. A station has a
+code (A, B) and a name, a member a number and a name, and a bike a number and a model. Three trips, with the station and dock where each
+starts and ends:
+
+~~~text
+trip  member  bike  from station  from dock  to station  to dock
+1     7       31    A             3          B           1
+2     7       31    A             3          B           1
+3     9       12    B             2          NULL        NULL
+~~~
+
+**(a)** Write the tables as schema lines. What is the primary key of `trips`, given trips 1 and 2?
+
+**(b)** How many columns do a trip's two docks take?
+
+**(c)** What do trip 3's end columns hold, and do your tables accept it? And a trip that ends at station 'Z', which does not exist, with
+`NULL` as its dock?
+
+**(d)** The line `holds` could be a foreign key in `bikes` or in `docks`. Which maximum does each choice hold?
+
+::: {.solucion}
+**Answer:** (a) the tables below, with `trip_id` as the key of `trips`; (b) four; (c) `NULL` in both, accepted; the trip to 'Z' is
+accepted too; (d) in `bikes`, "a bike is in at most one dock"; in `docks`, "a dock holds at most one bike".
+
+~~~text
+stations(station_code PK, name)
+docks(station_code PK FK -> stations, dock_number PK, status)
+members(member_id PK, name)
+bikes(bike_id PK, model, (station_code, dock_number) FK -> docks)
+trips(trip_id PK, member_id FK -> members, bike_id FK -> bikes,
+      (from_station, from_dock) FK -> docks,
+      (to_station, to_dock) FK -> docks, start_time, end_time)
+~~~
+
+**(a)** DOCK is weak, owned by its station through `has`, so `docks` is keyed by `station_code` with `dock_number`. Every other line
+is 1:N or 1:1 and goes into a table as a foreign key. Trips 1 and 2 agree in every printed column but the trip's number, so no set of
+those columns tells them apart: the key is `trip_id`.
+
+**(b)** Four. A dock is known by two columns, so each foreign key to `docks` has two, and a trip has two of them, named by their role:
+`(from_station, from_dock)` and `(to_station, to_dock)`. One dock column for each end is not enough: a dock's number is known only
+within its station.
+
+**(c)** `NULL` in both: trip 3 reaches no dock yet, as the zero beside DOCK on `reaches` allows. The tables accept it. The trip to 'Z',
+with its dock `NULL`, is accepted too: a foreign key of two columns with one `NULL` is not checked at all
+("Three details" in [To read later](l04_concept_logical_design.qmd#to-read-later) on the concept page).
+
+**(d)** In `bikes`, as above, each bike has one pair of columns, so a bike is in at most one dock; but nothing stops a second bike from
+naming dock B1, and the table accepts it. In `docks`, with a column `bike_id`, a dock is one row and holds at most one bike, so a second
+bike in B1 is refused; but bike 31 can be named by a second dock, and that is accepted. Each choice holds one maximum of `|o..o|`; the
+other is a rule of Lesson 7.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**Testing a design only with rows it should accept.**
+
+```sql
+CREATE TABLE customer_phones (
+  customer_id INTEGER,
+  phone_number VARCHAR,
+  phone_type VARCHAR
+)
+```
+
+Incorrect: this table, with no key, accepts rows 1 to 3 of [Exercise 3](#exercise-3-intermediate), and that proves
+nothing. It accepts rows 4 to 6 too: a table with no key accepts every row of the right types.
+
+Try the rows the table should refuse as well: a repeated key, a value with no match, a `NULL` in the key. **Check** does both.
+:::
+
+::: {.error-comun}
+**A foreign key to a column with no declared key.**
+
+```sql
+CREATE TABLE notes (
+  customer_name VARCHAR,
+  FOREIGN KEY (customer_name) REFERENCES customers (name)
+)
+```
+
+~~~text
+Binder Error: Failed to create foreign key: referenced table "customers" does not
+have a primary key or unique constraint on the columns name
+~~~
+
+Incorrect: `name` is not a key of `customers`, and DuckDB refuses the table.
+
+A foreign key points to the key of the other table: here `customer_id`.
+:::
+
+::: {.error-comun}
+**A foreign key of another type.**
+
+```sql
+CREATE TABLE notes (
+  customer_id BIGINT,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+~~~text
+Binder Error: Failed to create foreign key: incompatible types between column
+"customer_id" ("INTEGER") and column "customer_id" ("BIGINT")
+~~~
+
+Incorrect: `BIGINT` is a whole number too, but it is not the type of `customers.customer_id`, and DuckDB refuses the table.
+
+A foreign key has the type of the key it points to: `customer_id INTEGER`.
+:::
+
+::: {.error-comun}
+**A key chosen because today's rows pass it.**
+
+```sql
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid INTEGER,
+  PRIMARY KEY (order_id, product_id),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+Incorrect: if the lines seen so far never name a product twice in one order, `{order_id, product_id}` looks like a key. But a key is a
+rule about every state that may come. This table refuses the gift line, and accepts a second line 1 of order 204:
+
+```sql
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (204, 2, 11, 1, 0);
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (204, 1, 12, 1, 2);
+```
+
+The key comes from the model: a line is weak, so its key is `(order_id, line)`, as in
+[Exercise 4](#exercise-4-intermediate).
+:::

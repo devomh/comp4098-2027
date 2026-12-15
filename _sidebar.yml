@@ -4,7 +4,7 @@ website:
     contents:
     - text: Home
       href: index.qmd
-    - section: Unit I — Relational Foundations & Transactional SQL (L01–L03)
+    - section: Unit I — Relational Foundations & Transactional SQL (L01–L04)
       contents:
       - text: L01 · The data lifecycle
         href: u01_relational/l01_concept_data_lifecycle.qmd
@@ -24,3 +24,9 @@ website:
         href: u01_relational/l03_exercises_er_modeling.qmd
       - text: <span class="nav-lnum">L03 · </span>Lab
         href: u01_relational/l03_lab_er_modeling.md
+      - text: L04 · Logical design
+        href: u01_relational/l04_concept_logical_design.qmd
+      - text: <span class="nav-lnum">L04 · </span>Exercises
+        href: u01_relational/l04_exercises_logical_design.qmd
+      - text: <span class="nav-lnum">L04 · </span>Lab
+        href: u01_relational/l04_lab_logical_design.md
