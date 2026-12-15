@@ -1,0 +1,13 @@
+roster.csv - the registrar's roster of the course's university: one row per enrollment (the course's one copy)
+
+Source:   invented for COMP 4098 by COMP4098/_probes/l05_data.py, from the university of
+          COMP4098/_probes/l02_data.py (random seed 4098; data/university/). No person is real.
+License:  CC-BY-4.0, as the rest of the course.
+Columns:  student_id, student_name, section_id, term, course_code, title, emp_id, professor, grade
+Rows:     1,388, one for each row of university/enrollments.csv, sorted by term, section_id, student_id.
+          SHA-256 836c697e44206b9e98e7a4f8464ddf189e3c3736326ecef43e982d0f7065485b
+Missing:  an empty field: a section without a professor yet (emp_id and professor), a grade not given yet (2026-08).
+Planted:  one update that reached only some copies: student 1036's name, corrected in the student records from
+          "Danial Lugo" to "Daniel Lugo", is "Daniel Lugo" in the rows of 2026-08 and "Danial Lugo" in the others.
+          Every other value is the university's.
+Used by:  L05 (first use). Later lessons load this same file from the course's public repository.

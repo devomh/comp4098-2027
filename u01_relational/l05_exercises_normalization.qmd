@@ -1,0 +1,754 @@
+---
+title: "Normalization: exercises"
+unit: "I"
+lesson: 5
+type: exercises
+tags: [normalization, anomaly, functional dependency, 1NF, 2NF, 3NF, split, join, SELECT DISTINCT, SQL]
+difficulty: introductory
+---
+
+# Normalization: exercises
+
+> **Concept page:** [Normalization: Anomalies, Functional Dependencies and 1NF to 3NF](l05_concept_normalization.qmd). Read it first.
+
+Try each exercise before you open its solution. A table is written as a schema line, as in Lesson 4: its name, then its
+columns in parentheses, with `PK` on every column of the primary key and `FK ->` before the table a foreign key points to.
+A functional dependency is written `X -> Y`, with a set of several columns in braces; two dependencies with one
+determinant go on one line ([section 2 of the concept page](l05_concept_normalization.qmd#c2-dependencies)):
+
+```text
+{order_id, line} -> quantity
+order_id -> {ordered_on, customer_id}
+```
+
+Exercises 1 to 4 and 6 to 8 use the shop of Lessons 3 and 4, kept this time in one table, `sales`: one row per order line,
+with what the order, the customer and the product say copied into it. `price` is the product's price today; `price_paid`
+is the unit price paid on that line. A guest's order has no `customer_id` and no `town`. A missing value is shown as `NULL`.
+
+`sales`, 14 rows:
+
+```text
+sales(order_id PK, line PK, ordered_on, customer_id, town,
+      product_id, product_name, price, quantity, price_paid)
+```
+
+::: {style="font-size: 0.9em"}
+
+| order_id | line | ordered_on | customer_id | town | product_id | product_name | price | quantity | price_paid |
+|---|---|---|---|---|---|---|---|---|---|
+| 201 | 1 | 2026-05-02 | 2 | Caguas | 11 | Notebook | 4 | 2 | 4 |
+| 201 | 2 | 2026-05-02 | 2 | Caguas | 12 | Pen | 2 | 1 | 1 |
+| 202 | 1 | 2026-05-02 | NULL | NULL | 13 | Chess set | 30 | 1 | 30 |
+| 203 | 1 | 2026-05-03 | 4 | Humacao | 12 | Pen | 2 | 3 | 1 |
+| 203 | 2 | 2026-05-03 | 4 | Humacao | 14 | Novel | 18 | 1 | 18 |
+| 204 | 1 | 2026-05-03 | 2 | Caguas | 11 | Notebook | 4 | 1 | 4 |
+| 204 | 2 | 2026-05-03 | 2 | Cagaus | 11 | Notebook | 4 | 1 | 0 |
+| 205 | 1 | 2026-05-04 | NULL | NULL | 14 | Novel | 18 | 1 | 18 |
+| 206 | 1 | 2026-05-04 | 1 | Humacao | 12 | Pen | 2 | 2 | 2 |
+| 207 | 1 | 2026-05-05 | 4 | Humacao | 13 | Chess set | 30 | 1 | 30 |
+| 208 | 1 | 2026-05-05 | NULL | NULL | 11 | Notebook | 4 | 1 | 4 |
+| 209 | 1 | 2026-05-06 | 3 | Ponce | 12 | Pen | 2 | 1 | 2 |
+| 209 | 2 | 2026-05-06 | 3 | Ponce | 14 | Novel | 18 | 2 | 18 |
+| 210 | 1 | 2026-05-06 | 5 | Caguas | 13 | Chess set | 30 | 1 | 30 |
+
+: {.sm}
+
+:::
+
+Beside it, Lesson 4's `customers` and `orders`.
+
+`customers(customer_id PK, name, town)`, 9 rows:
+
+~~~text
+customer_id  name         town
+1            Carla Ortiz  Humacao
+2            Diego Soto   Caguas
+3            Elena Vega   Ponce
+4            Hugo Matos   Humacao
+5            Irene Cruz   Caguas
+6            Julia Rosa   Ponce
+7            Marcos Lugo  Humacao
+8            Nora Rivera  Ponce
+9            Pablo Reyes  Caguas
+~~~
+
+`orders(order_id PK, ordered_on, customer_id FK -> customers)`, 10 rows:
+
+~~~text
+order_id  ordered_on  customer_id
+201       2026-05-02  2
+202       2026-05-02  NULL
+203       2026-05-03  4
+204       2026-05-03  2
+205       2026-05-04  NULL
+206       2026-05-04  1
+207       2026-05-05  4
+208       2026-05-05  NULL
+209       2026-05-06  3
+210       2026-05-06  5
+~~~
+
+## Copies and anomalies
+
+#### Exercise 1 (Basic)
+
+Use the printed `sales`.
+
+**(a)** The Pen's price changes. How many rows of `sales` must change?
+
+**(b)** The shop adds a new product, the Globe: `product_id` 15, `product_name` Globe, `price` 25. Nobody has bought it
+yet. Can `sales` hold it?
+
+**(c)** Order 206 is cancelled and its row is deleted from `sales`. What else does `sales` lose?
+
+Name the anomaly in each part.
+
+::: {.solucion}
+**Answer:** (a) 4 rows: an update anomaly. (b) No: an insert anomaly. (c) Customer 1's town, (1, Humacao): a delete
+anomaly.
+
+**(a)** The Pen is product 12. Its name and price are copied in every row that sells it: order 201 line 2, order 203
+line 1, order 206 line 1 and order 209 line 1, 4 rows. A new price must go into all 4; an `UPDATE` that misses one
+leaves the Pen with two prices. That is the **update anomaly** ([section 1 of the concept page](l05_concept_normalization.qmd#c1-anomalies)).
+
+**(b)** A row of `sales` is an order line, and its key is `{order_id, line}`. The Globe has no order, so its row would
+need a `NULL` in the key, and the key refuses it:
+
+```sql
+INSERT INTO sales (product_id, product_name, price) VALUES (15, 'Globe', 25)
+```
+
+~~~text
+Constraint Error: NOT NULL constraint failed: sales.order_id
+~~~
+
+Filling the other columns with `NULL` does not help: the key's columns are the ones refused. A product nobody has bought
+has no place in `sales`. That is the **insert anomaly**.
+
+**(c)** Order 206 has one row: `(206, 1, 2026-05-04, 1, Humacao, 12, Pen, 2, 2, 2)`. Its date, 2026-05-04, is also in
+order 205's row, and the Pen is in three other rows. Customer 1 is in no other row of `sales`, so with the row goes the
+only copy of where customer 1 lives, `customer_id` 1 and `town` Humacao. That is the **delete anomaly**.
+:::
+
+The test of a dependency, used in the next exercises, is a query that counts how many versions of a fact each value
+holds ([section 2 of the concept page](l05_concept_normalization.qmd#c2-test)):
+
+```sql
+SELECT x, COUNT(DISTINCT y) AS n FROM t GROUP BY x ORDER BY n DESC, x LIMIT 3
+```
+
+The boxes below run a database inside this
+page, with the three tables above: there is nothing to install, save or send. **Run** shows your query's rows;
+**Check** compares them with the answer.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE sales (order_id INTEGER, line INTEGER, ordered_on DATE, customer_id INTEGER,
+town VARCHAR, product_id INTEGER, product_name VARCHAR, price INTEGER, quantity INTEGER,
+price_paid INTEGER, PRIMARY KEY (order_id, line));
+INSERT INTO sales VALUES
+(201, 1, '2026-05-02', 2, 'Caguas', 11, 'Notebook', 4, 2, 4),
+(201, 2, '2026-05-02', 2, 'Caguas', 12, 'Pen', 2, 1, 1),
+(202, 1, '2026-05-02', NULL, NULL, 13, 'Chess set', 30, 1, 30),
+(203, 1, '2026-05-03', 4, 'Humacao', 12, 'Pen', 2, 3, 1),
+(203, 2, '2026-05-03', 4, 'Humacao', 14, 'Novel', 18, 1, 18),
+(204, 1, '2026-05-03', 2, 'Caguas', 11, 'Notebook', 4, 1, 4),
+(204, 2, '2026-05-03', 2, 'Cagaus', 11, 'Notebook', 4, 1, 0),
+(205, 1, '2026-05-04', NULL, NULL, 14, 'Novel', 18, 1, 18),
+(206, 1, '2026-05-04', 1, 'Humacao', 12, 'Pen', 2, 2, 2),
+(207, 1, '2026-05-05', 4, 'Humacao', 13, 'Chess set', 30, 1, 30),
+(208, 1, '2026-05-05', NULL, NULL, 11, 'Notebook', 4, 1, 4),
+(209, 1, '2026-05-06', 3, 'Ponce', 12, 'Pen', 2, 1, 2),
+(209, 2, '2026-05-06', 3, 'Ponce', 14, 'Novel', 18, 2, 18),
+(210, 1, '2026-05-06', 5, 'Caguas', 13, 'Chess set', 30, 1, 30);
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name VARCHAR, town VARCHAR);
+INSERT INTO customers VALUES
+(1, 'Carla Ortiz', 'Humacao'),
+(2, 'Diego Soto', 'Caguas'),
+(3, 'Elena Vega', 'Ponce'),
+(4, 'Hugo Matos', 'Humacao'),
+(5, 'Irene Cruz', 'Caguas'),
+(6, 'Julia Rosa', 'Ponce'),
+(7, 'Marcos Lugo', 'Humacao'),
+(8, 'Nora Rivera', 'Ponce'),
+(9, 'Pablo Reyes', 'Caguas');
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, ordered_on DATE, customer_id INTEGER,
+FOREIGN KEY (customer_id) REFERENCES customers (customer_id));
+INSERT INTO orders VALUES
+(201, '2026-05-02', 2),
+(202, '2026-05-02', NULL),
+(203, '2026-05-03', 4),
+(204, '2026-05-03', 2),
+(205, '2026-05-04', NULL),
+(206, '2026-05-04', 1),
+(207, '2026-05-05', 4),
+(208, '2026-05-05', NULL),
+(209, '2026-05-06', 3),
+(210, '2026-05-06', 5);
+```
+:::
+
+#### Exercise 2 (Intermediate)
+
+A customer's town is copied into every row of that customer's orders.
+
+**(a)** In the box, find the customer whose town is copied in the most versions in `sales`, and how many versions. The
+box starts with the two columns you need.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT customer_id, town FROM sales
+```
+
+```{.sql .wrong}
+SELECT customer_id, COUNT(*) AS n
+FROM sales
+GROUP BY customer_id
+ORDER BY n DESC, customer_id
+LIMIT 1
+```
+
+```{.sql .wrong}
+SELECT town, COUNT(DISTINCT customer_id) AS n
+FROM sales
+GROUP BY town
+ORDER BY n DESC, town
+LIMIT 1
+```
+:::
+
+**(b)** From the printed rows: how many rows must change to fix the wrong version? How many must change if that
+customer moves to another town?
+
+::: {.solucion}
+**Answer:** (a) Customer 2, with 2 versions: (2, 2). (b) 1 row to fix; 4 rows if the customer moves.
+
+**(a)** The test of `customer_id -> town`, one row:
+
+```sql
+SELECT customer_id, COUNT(DISTINCT town) AS n
+FROM sales
+GROUP BY customer_id
+ORDER BY n DESC, customer_id
+LIMIT 1
+```
+
+~~~text
+customer_id  n
+2            2
+~~~
+
+`COUNT(DISTINCT town)` counts the versions of the town in each group. `COUNT(*)` would count customer 2's rows, 4, not
+its towns. Grouping by `town` tests a different rule, the dependency read the other way.
+The guests' rows make one group, with `customer_id` `NULL`, and there `n` is 0: `COUNT(DISTINCT town)` does not count a
+`NULL`.
+
+**(b)** Customer 2's towns in `sales`: Caguas in 3 rows, Cagaus in 1 row, (Cagaus, 1), (Caguas, 3). Fixing the
+misspelling changes 1 row, order 204 line 2. A move changes the town in all 4 of customer 2's rows: one more copy of
+the same fact for each order line.
+:::
+
+## Dependencies and normal forms
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, write the test of `product_id -> price_paid`: the first three rows, the most versions first, a tie
+broken by `product_id`.
+
+::: {.sql-box engine=duckdb data=shop ordered=yes}
+```sql
+SELECT product_id, price_paid FROM sales
+```
+
+```{.sql .wrong}
+SELECT product_id, COUNT(price_paid) AS n
+FROM sales
+GROUP BY product_id
+ORDER BY n DESC, product_id
+LIMIT 3
+```
+
+```{.sql .wrong}
+SELECT product_id, COUNT(DISTINCT price) AS n
+FROM sales
+GROUP BY product_id
+ORDER BY n DESC, product_id
+LIMIT 3
+```
+:::
+
+**(b)** Order 204's line 2 was a gift, and `price_paid` is the unit price paid on the line. Look at the rows of
+products 11 and 12 in the printed `sales`. Is the refutation a wrong row, or a rule that does not hold?
+
+**(c)** The test of `product_id -> price` passes. Which table of a split gets `price`, and which gets `price_paid`?
+
+::: {.solucion}
+**Answer:** (a) (11, 2), (12, 2), (13, 1). (b) A rule that does not hold: no row is wrong. (c) `price` goes with the
+product; `price_paid` stays with the order line.
+
+**(a)** One row per product, with its number of versions of `price_paid`:
+
+```sql
+SELECT product_id, COUNT(DISTINCT price_paid) AS n
+FROM sales
+GROUP BY product_id
+ORDER BY n DESC, product_id
+LIMIT 3
+```
+
+~~~text
+product_id  n
+11          2
+12          2
+13          1
+~~~
+
+The order counts here: `ORDER BY n DESC` puts the refutations first. Products 11 and 12 tie at 2, and so do 13 and 14
+at 1; `product_id` breaks each tie, so `LIMIT 3` keeps 13. `COUNT(price_paid)` would count each product's rows, and
+`COUNT(DISTINCT price)` tests another dependency.
+
+**(b)** The rows of products 11 and 12, by price paid (`product_id`, `price_paid`, `price`, rows):
+
+~~~text
+product_id  price_paid  price  rows
+11          0           4      1
+11          4           4      3
+12          1           2      2
+12          2           2      2
+~~~
+
+The Notebook's 0 is the gift, order 204 line 2. The Pen was paid 1 in orders 201 and 203 (May 2 and 3) and 2 in
+orders 206 and 209 (May 4 and 6): the Pen cost less before. Each row says what was paid on that line, and each is
+right. So the rule `product_id -> price_paid` does not hold at the shop. What holds is `{order_id, line} -> price_paid`:
+the price paid is a fact of the line.
+
+**(c)** In the test of `product_id -> price`, no product has more than 1 price. With the shop's rule
+`product_id -> {product_name, price}`, `price` goes to the products' table, keyed by `product_id`. `price_paid` stays
+in the order lines' table, with `quantity` (Exercise 6).
+:::
+
+#### Exercise 4 (Advanced)
+
+The shop keeps where each customer lives: one town per customer. True or false, and why?
+
+1. Customer 2 has two towns in `sales`, so `customer_id -> town` does not hold at the shop.
+2. Two customers live in Humacao, so `town -> customer_id` does not hold.
+3. The test of `product_id -> product_name` passes, so a product will never have two names in `sales`.
+4. `{order_id, line} -> price_paid` holds, since `{order_id, line}` is the key of `sales`.
+5. Of `customer_id -> town` and `order_id -> town`, the misspelled row refutes only the first.
+
+::: {.solucion}
+**Answer:** (1) False. (2) True. (3) False. (4) True. (5) False.
+
+1. **False.** The two towns are Caguas, in 3 rows, and Cagaus, in 1. No customer lives in "Cagaus": `customers` has
+   customer 2 in Caguas. The refutation shows a wrong row, and the rule still holds: the shop keeps one town per
+   customer. A refutation shows a broken rule only if the rows are right
+   ([section 2 of the concept page](l05_concept_normalization.qmd#c2-test)).
+2. **True.** Customers 1 and 4 both live in Humacao, and both rows are right. A town does not determine a customer.
+3. **False.** A test that passes speaks of today's 14 rows. The next row may give product 11 another name; only the
+   shop's rule, `product_id -> {product_name, price}`, says it may not.
+4. **True.** A key determines each column: two rows with the same `{order_id, line}` are one row, so they cannot
+   disagree on `price_paid`.
+5. **False.** The row is order 204's line 2. It refutes `customer_id -> town`, with customer 2's other rows, and also
+   `order_id -> town`: order 204's line 1 says Caguas, line 2 says Cagaus. Both dependencies hold at the shop; one row
+   is wrong.
+:::
+
+#### Exercise 5 (Intermediate)
+
+Five tables, not the shop's (two use its table names with other columns), each with its rules. Give each table's
+candidate keys, the highest of first normal form (1NF), second normal form (2NF) and third normal form (3NF) it is in,
+and the dependency that breaks the next.
+
+```text
+stock(product_id, warehouse, quantity, warehouse_town)
+    {product_id, warehouse} -> quantity
+    warehouse -> warehouse_town
+orders(order_id, ordered_on, customer_id, town)
+    order_id -> {ordered_on, customer_id}
+    customer_id -> town
+products(product_id, name, price, tags)
+    product_id -> {name, price, tags}
+countries(code, name, phone_prefix)
+    code -> {name, phone_prefix}
+    name -> code
+lines(line_id, order_id, line, product_id, product_name)
+    line_id -> {order_id, line, product_id}
+    {order_id, line} -> line_id
+    product_id -> product_name
+```
+
+Two cells of `tags` are 'paper, school' and 'gift'. `line_id` is a number the database gives.
+
+::: {.solucion}
+**Answer:**
+
+| Table | Candidate keys | Normal form | What breaks the next |
+|---|---|---|---|
+| `stock` | `{product_id, warehouse}` | 1NF | `warehouse -> warehouse_town`, partial |
+| `orders` | `order_id` | 2NF | `customer_id -> town`, transitive |
+| `products` | `product_id` | not even 1NF | a cell holds a list |
+| `countries` | `code`, `name` | 3NF | nothing |
+| `lines` | `line_id`, `{order_id, line}` | 2NF | `product_id -> product_name`, transitive |
+
+The key steps ([section 2 of the concept page](l05_concept_normalization.qmd#c2-second)):
+
+- `stock`: `{product_id, warehouse}` gives `quantity`, and through `warehouse` it gives `warehouse_town`; neither column
+  alone gives `quantity`. `warehouse_town` depends on `warehouse`, a part of the key: a partial dependency, which
+  breaks 2NF.
+- `orders`: `order_id` gives `customer_id`, and through it `town`, so `order_id` is the key. A key of one column has no
+  part. But `customer_id` is a non-key column that determines `town`: a transitive dependency, which breaks 3NF.
+- `products`: the cell 'paper, school' holds a list of two tags, so the table is not in 1NF. Its key is `product_id`.
+- `countries`: `code` gives every column, and `name` gives `code`, so `name` is a candidate key too. Each determinant is
+  a candidate key, so `name -> phone_prefix`, through `code`, breaks nothing: 3NF.
+- `lines`: `line_id` gives every column, and `{order_id, line}` gives `line_id`: two candidate keys. No column depends
+  on a part of `{order_id, line}`, so 2NF. But `product_id`, a non-key column, determines `product_name`: the surrogate
+  key leaves that transitive dependency in place, and the table is not in 3NF.
+:::
+
+## Splitting and joining
+
+#### Exercise 6 (Intermediate)
+
+The shop's rules for the columns of `sales` are
+
+```text
+{order_id, line} -> {product_id, quantity, price_paid}
+order_id -> {ordered_on, customer_id}
+customer_id -> town
+product_id -> {product_name, price}
+```
+
+**(a)** Split `sales` into 3NF tables, written as schema lines.
+
+**(b)** In the box, write the query that gives the rows of `products` from `sales`. The box starts with two of its columns.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT product_id, product_name FROM sales
+```
+
+```{.sql .wrong}
+SELECT DISTINCT product_id, product_name, price, price_paid FROM sales
+```
+
+```{.sql .wrong}
+SELECT product_id, product_name, price FROM sales
+```
+:::
+
+**(c)** Which of the shop's products is not among those rows ([Exercise 1](#exercise-1-basic))?
+
+**(d)** By hand: `SELECT DISTINCT customer_id, town FROM sales WHERE customer_id IS NOT NULL` gives these rows.
+
+~~~text
+customer_id  town
+1            Humacao
+2            Cagaus
+2            Caguas
+3            Ponce
+4            Humacao
+5            Caguas
+~~~
+
+What would a new, empty table `customers(customer_id PK, town)` do with them?
+
+::: {.solucion}
+**Answer:** (a) four tables:
+
+```text
+customers(customer_id PK, town)
+orders(order_id PK, ordered_on, customer_id FK -> customers)
+products(product_id PK, product_name, price)
+order_items(order_id PK FK -> orders, line PK,
+            product_id FK -> products, quantity, price_paid)
+```
+
+and (b) the rows (11, Notebook, 4), (12, Pen, 2), (13, Chess set, 30), (14, Novel, 18). (c) The Globe, (15, Globe,
+25). (d) It refuses them: customer 2 comes twice.
+
+**(a)** The key of `sales` is `{order_id, line}`. `order_id -> {ordered_on, customer_id}` depends on a part of the key:
+partial, so `orders(order_id, ordered_on, customer_id)` goes out, and `order_id` stays behind as a foreign key.
+`customer_id -> town` is transitive: `customers(customer_id, town)`, with `customer_id` left in `orders`.
+`product_id -> {product_name, price}` is transitive too: `products(product_id, product_name, price)`, with `product_id`
+left in the lines. What remains is `order_items`, whose columns all depend on the whole key `{order_id, line}`
+([section 3 of the concept page](l05_concept_normalization.qmd#c3-split)).
+
+**(b)** One row per product, with `DISTINCT`; the order of the rows does not count:
+
+```sql
+SELECT DISTINCT product_id, product_name, price FROM sales
+```
+
+~~~text
+product_id  product_name  price
+11          Notebook      4
+12          Pen           2
+13          Chess set     30
+14          Novel         18
+~~~
+
+`price_paid` belongs to the line, not to the product: with it, products 11 and 12 come back twice each, 6 rows.
+Without `DISTINCT`, each product comes back once per line, 14 rows.
+
+**(c)** The Globe, (15, Globe, 25): nobody has bought it, so no row of `sales` names it (Exercise 1, part (b)). The
+new `products` can hold it, with an `INSERT`.
+
+**(d)** The key refuses the second row of customer 2:
+
+~~~text
+Constraint Error: PRIMARY KEY or UNIQUE constraint violation: duplicate key "2"
+~~~
+
+The copy that disagrees, Cagaus, must be fixed in `sales` first; then customer 2 has one row.
+:::
+
+#### Exercise 7 (Advanced)
+
+**(a)** In the box, give each order's `order_id` with its customer's town, from `orders` and `customers`.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT order_id, customer_id FROM orders
+```
+
+```{.sql .wrong}
+SELECT orders.order_id, customers.town
+FROM orders
+JOIN customers ON orders.order_id = customers.customer_id
+```
+
+```{.sql .wrong}
+SELECT orders.order_id, customers.town
+FROM orders, customers
+```
+:::
+
+**(b)** How many rows does the join give, against the rows of `orders`? Which orders are missing, and why?
+
+**(c)** What is customer 2's town in the join, against `sales`?
+
+::: {.solucion}
+**Answer:** (a) 7 rows, below. (b) 7 rows against 10; orders 202, 205 and 208 are missing: guests' orders, whose
+`NULL` finds no partner. (c) Caguas, one version.
+
+**(a)** A column in both tables is written `table.column`; the order of the rows does not count:
+
+```sql
+SELECT orders.order_id, customers.town
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+```
+
+~~~text
+order_id  town
+201       Caguas
+203       Humacao
+204       Caguas
+206       Humacao
+207       Humacao
+209       Ponce
+210       Caguas
+~~~
+
+**(b)** `orders` has 10 rows; the join, 7. Orders 202, 205 and 208 are a guest's: their `customer_id` is `NULL`, and
+`NULL = customers.customer_id` is never true, so the join finds them no partner and leaves them out
+([section 3 of the concept page](l05_concept_normalization.qmd#c3-join)).
+
+**(c)** Orders 201 and 204 both show Caguas. `customers` holds customer 2's town once, so the join copies that one
+version; `sales` held two, Caguas and Cagaus.
+
+An `ON` that compares `orders.order_id` with `customers.customer_id` matches nothing: order numbers start at 201, and
+the customers' end at 9. With no condition at all, each order meets each customer: 10 times 9, 90 rows.
+:::
+
+#### Exercise 8 (Advanced)
+
+Three splits of `sales`. Each part is filled with `SELECT DISTINCT` from `sales`, and the two parts are joined on the
+column named.
+
+1. Joined on `product_id`:
+
+   ```text
+   (order_id, line, ordered_on, customer_id, town, product_id, quantity, price_paid)
+   (product_id, product_name, price)
+   ```
+
+2. Joined on `town`:
+
+   ```text
+   (order_id, line, ordered_on, town,
+    product_id, product_name, price, quantity, price_paid)
+   (town, customer_id)
+   ```
+
+3. Joined on `order_id`:
+
+   ```text
+   (order_id, ordered_on, customer_id, town)
+   (order_id, line, product_id, product_name, price, quantity, price_paid)
+   ```
+
+Which give back the 14 rows of `sales`, and which add or lose rows? Why? No SQL: answer from the rules and the printed
+rows.
+
+::: {.solucion}
+**Answer:** split 1 gives back the 14 rows. Split 2 gives 19 rows: 8 added, and 3 rows of `sales` lost. Split 3 gives
+16 rows: 2 added.
+
+**Split 1.** `product_id` is the key of the second part: by the rule `product_id -> {product_name, price}`, and in the
+rows each product has one name and one price. Each row of the first part meets exactly one row of the second, so the
+join gives back the 14 rows.
+
+**Split 2.** `town` is a key of neither part: Humacao has two customers in `sales` (1 and 4), and so has Caguas (2 and
+5). Each of the 4 Humacao rows meets both customers, and so does each of the 4 Caguas rows: 16 rows where `sales` has
+8, 8 added. The Cagaus row and the 2 Ponce rows meet one customer each. The 3 guests' rows have no town, and a `NULL`
+finds no partner: they are lost. In all, 8 + 8 + 1 + 2 = 19 rows.
+
+**Split 3.** `order_id` would key the first part, since `order_id -> {ordered_on, customer_id}` and
+`customer_id -> town`. But order 204 has two versions of its town, so the first part has 2 rows for order 204, and each
+of its 2 lines meets both: 4 rows where `sales` has 2. The other 12 lines meet one row each: 16 rows. Declared with
+`order_id PK`, the first part would have refused the second row of order 204.
+
+Sharing a column is not enough: split 2 shares `town` and adds rows
+([section 3 of the concept page](l05_concept_normalization.qmd#c3-lossless)).
+:::
+
+## In another place
+
+#### Exercise 9 (Advanced)
+
+A vet clinic keeps its visits in one table, with the key `{pet_id, visit_on}`:
+
+```text
+visits(pet_id, visit_on, pet_name, owner_phone, vet_id, vet_name, fee)
+```
+
+~~~text
+pet_id  visit_on    pet_name  owner_phone   vet_id  vet_name   fee
+1       2026-03-02  Luna      787-555-0140  7       Dr. Ayala  40
+1       2026-04-06  Luna      787-555-0140  8       Dr. Ortiz  35
+2       2026-03-02  Toby      787-555-0141  7       Dr. Ayala  40
+3       2026-03-09  Coco      787-555-0140  8       Dr. Ortiz  50
+2       2026-05-11  Toby      787-555-0141  NULL    NULL       20
+~~~
+
+The clinic's rules: a pet has one name and one owner's telephone; a vet has one name; a walk-in visit has no vet. Nobody
+has said what `fee` is. It could be read two ways: (i) the vet's price, the same at each of the vet's visits; or (ii) what
+this visit was charged.
+
+**(a)** Under each reading, give the dependencies, the normal form of `visits` and what breaks the next one.
+
+**(b)** Give the 3NF tables under each reading.
+
+**(c)** Which reading do the rows refute?
+
+**(d)** Under (ii), how many rows does `visits` joined to `vets` on `vet_id` give, against the rows of `visits`?
+
+::: {.solucion}
+**Answer:** (a) 1NF under both readings. Under (i): partial `pet_id -> {pet_name, owner_phone}`; transitive
+`vet_id -> vet_name` and `vet_id -> fee`. Under (ii): partial `pet_id -> {pet_name, owner_phone}`; transitive
+`vet_id -> vet_name`. (b) Below. (c) Reading (i), if the rows are right. (d) 4 rows against 5.
+
+**(a)** The dependencies:
+
+```text
+both readings   pet_id -> {pet_name, owner_phone}
+                vet_id -> vet_name
+                {pet_id, visit_on} -> vet_id
+reading (i)     vet_id -> fee
+reading (ii)    {pet_id, visit_on} -> fee
+```
+
+`pet_id` is a part of the key, so the dependency with `pet_id` on the left is partial, and `visits` is in 1NF
+only, under either reading. `vet_id` is a non-key column, so what it determines is transitive.
+
+**(b)** Under (i), `fee` goes with the vet:
+
+```text
+pets(pet_id PK, pet_name, owner_phone)
+vets(vet_id PK, vet_name, fee)
+visits(pet_id PK FK -> pets, visit_on PK, vet_id FK -> vets)
+```
+
+Under (ii), `fee` stays with the visit:
+
+```text
+pets(pet_id PK, pet_name, owner_phone)
+vets(vet_id PK, vet_name)
+visits(pet_id PK FK -> pets, visit_on PK, vet_id FK -> vets, fee)
+```
+
+**(c)** Each vet's fees in the rows: vet 7 charged 40 at both visits, (7, 40); vet 8 charged 35 and 50, (8, 35, 50).
+The test of `vet_id -> fee` refutes it, so reading (i) does not hold, if the rows are right. Under (i) the walk-in
+visit's fee of 20 has no vet to belong to as well. Ask the clinic before giving `fee` to the vet.
+
+**(d)** The walk-in visit's `vet_id` is `NULL`, and it finds no partner in `vets`: the join gives 4 rows, against the 5
+of `visits`. The walk-in visit is left out.
+
+`owner_phone` is not a pet's key: 787-555-0140 is the telephone of pets 1 and 3, (787-555-0140, 1, 3).
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**A test that does not see a missing copy.**
+
+Three rows of one customer have the towns Caguas, `NULL` and Caguas. The test of `customer_id -> town` gives
+`COUNT(DISTINCT town)` = 1 for that customer.
+
+Incorrect: reading the 1 as "each row has the town". `COUNT(DISTINCT town)` does not count a `NULL`, so the row with no
+town is not seen.
+
+Look for the missing copies too. This query lists the rows of a customer with no town:
+
+```sql
+SELECT order_id, line FROM sales WHERE customer_id IS NOT NULL AND town IS NULL
+```
+:::
+
+::: {.error-comun}
+**A surrogate key taken as a cure.**
+
+`lines` of [Exercise 5](#exercise-5-intermediate) has a key of one column, `line_id`.
+
+Incorrect: "a key of one column, so 3NF". A surrogate key cures nothing by itself: 2NF and 3NF are judged on every
+candidate key, and `{order_id, line}` is still one. No column of `lines` depends on a part of it, so `lines` is in 2NF.
+But `product_id` is a non-key column that determines `product_name`: a transitive dependency, and every line of a
+product still copies its name.
+
+Split on the dependency: `products(product_id PK, product_name)`, and `product_id` stays in `lines` as a foreign key.
+:::
+
+::: {.error-comun}
+**A split filled without `DISTINCT`.**
+
+```sql
+SELECT product_id, product_name, price FROM sales
+```
+
+Incorrect: this gives a product once per line, 14 rows, the Pen 4 times. Put into a new table `products`, keyed by
+`product_id`, the rows are refused:
+
+~~~text
+Constraint Error: PRIMARY KEY or UNIQUE constraint violation: duplicate key "12"
+~~~
+
+Write `SELECT DISTINCT product_id, product_name, price FROM sales`: one row per product, as in
+[Exercise 6](#exercise-6-intermediate).
+:::
+
+::: {.error-comun}
+**A join with no condition.**
+
+```sql
+SELECT orders.order_id, customers.town
+FROM orders, customers
+```
+
+Incorrect: with no condition, each order is paired with each customer, 90 rows, and an order gets towns that are not its
+customer's.
+
+Say which rows meet: `FROM orders JOIN customers ON orders.customer_id = customers.customer_id`, as in
+[Exercise 7](#exercise-7-advanced).
+:::

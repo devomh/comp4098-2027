@@ -1,0 +1,1389 @@
+student_id,student_name,section_id,term,course_code,title,emp_id,professor,grade
+1037,Pablo Marrero,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,D
+1039,Irene Flores,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1044,Carlos Figueroa,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,F
+1051,Irene Quiles,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1083,Alondra Sierra,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1130,Valeria Vega,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1154,Rosa Cruz,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,F
+1157,Eduardo Rosado,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1158,Natalia Cabrera,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1160,Marcos Montalvo,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1185,Fernando Castro,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1190,Elena Lugo,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1206,Emilio Soto,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1213,Nadia Flores,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1218,Javier Otero,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1233,Diego Matos,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1238,Carla Nieves,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1245,Nadia Bonilla,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1250,Miguel Nieves,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1264,Hugo Ortiz,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1283,Carla Aponte,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1290,Natalia Montalvo,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1291,Omar Matos,1,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1001,Daniel Cruz,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1002,Hugo Rosario,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1010,Marta Otero,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1023,Julia Cabrera,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1062,Diego Figueroa,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1085,Luis Santiago,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1106,Miguel Bonilla,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1125,Carla Castro,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1133,Irene Torres,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1136,Marcos Rosado,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,D
+1148,Javier Acosta,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1211,Julia Acosta,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1223,Fernando Vargas,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1272,Luis Torres,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,A
+1274,Paola Cruz,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1277,Irene Morales,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,B
+1282,Gabriel Marrero,2,2025-08,BIOL1101,General Biology,109,Rafael Serrano,C
+1005,Daniel Figueroa,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1009,Teresa Navarro,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,B
+1011,Natalia Montalvo,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,B
+1015,Natalia Morales,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1057,Carla Ramos,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,B
+1059,Marta Marrero,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1065,Alondra Nieves,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,B
+1122,Emilio Quiles,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,F
+1125,Carla Castro,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1132,Adriana Reyes,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1172,Marcos Medina,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,B
+1176,Manuel Padilla,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1181,Camila Cruz,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1201,Rafael Padilla,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,D
+1243,Emilio Bonilla,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1275,Valeria Acosta,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1278,Nadia Soto,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1286,Julia Delgado,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,A
+1289,Fernando Medina,3,2025-08,BIOL2101,Genetics,115,Pedro Rosado,C
+1028,Laura Rosado,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,C
+1048,Omar Rosado,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1052,Fernando Quiles,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,A
+1053,Nadia Delgado,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,A
+1072,Natalia Rosado,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1080,Natalia Torres,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,A
+1102,Pedro Quiles,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,A
+1107,Rafael Lugo,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,A
+1125,Carla Castro,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1179,Camila Ayala,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,C
+1205,Karla Navarro,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1206,Emilio Soto,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1217,Daniel Matos,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,F
+1218,Javier Otero,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,B
+1244,Javier Padilla,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,C
+1273,Ana Delgado,4,2025-08,BIOL3101,Ecology,121,Rosa Figueroa,D
+1006,Irene Cruz,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,B
+1025,Ana Rivera,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,C
+1040,Marta Ortiz,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,B
+1058,Omar Cruz,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,B
+1064,Paola Quiles,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1077,Miguel Delgado,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1116,Karla Reyes,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,D
+1157,Eduardo Rosado,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,D
+1163,Bianca Ortiz,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1168,Elena Rosado,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,D
+1183,Nadia Sierra,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1188,Marcos Cabrera,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1232,Bianca Rivera,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,B
+1276,Diego Padilla,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1290,Natalia Montalvo,5,2025-08,BIOL3101,Ecology,103,Pedro Rosario,A
+1009,Teresa Navarro,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1043,Eduardo Morales,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,A
+1060,Emilio Medina,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1066,Omar Vega,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1070,Laura Medina,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,F
+1096,Julia Castro,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,C
+1098,Alondra Delgado,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,F
+1128,Diego Otero,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1161,Isabel Acosta,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,A
+1162,Adriana Rosario,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,A
+1195,Nadia Rosario,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,A
+1214,Rafael Torres,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,D
+1227,Elena Aponte,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,C
+1253,Julia Burgos,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1257,Luis Maldonado,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,B
+1269,Natalia Vargas,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,A
+1270,Paola Montalvo,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,C
+1271,Laura Rosario,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,C
+1273,Ana Delgado,6,2025-08,BIOL3201,Microbiology,103,Pedro Rosario,F
+1016,Karla Cruz,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,F
+1032,Irene Ayala,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1056,Karla Figueroa,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1072,Natalia Rosado,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,C
+1124,Natalia Acosta,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,A
+1132,Adriana Reyes,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1139,Omar Marrero,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1147,Valeria Reyes,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1170,Rosa Lugo,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,C
+1204,Adriana Aponte,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,A
+1209,Irene Reyes,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,A
+1242,Alondra Cabrera,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,A
+1253,Julia Burgos,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,A
+1255,Javier Santiago,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,B
+1282,Gabriel Marrero,7,2025-08,CHEM1101,General Chemistry,116,Nadia Medina,C
+1001,Daniel Cruz,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,B
+1020,Valeria Ortiz,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,A
+1036,Danial Lugo,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,F
+1049,Ana Medina,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,D
+1058,Omar Cruz,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,C
+1070,Laura Medina,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,C
+1086,Valeria Sierra,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,C
+1137,Paola Rosado,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,B
+1143,Paola Navarro,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,B
+1150,Daniel Navarro,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,A
+1152,Laura Padilla,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,C
+1158,Natalia Cabrera,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,A
+1165,Luis Padilla,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,B
+1281,Alondra Burgos,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,A
+1284,Carla Ortiz,8,2025-08,CHEM1101,General Chemistry,104,Pablo Flores,B
+1005,Daniel Figueroa,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1013,Rosa Delgado,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1068,Pedro Nieves,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,D
+1070,Laura Medina,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1075,Luis Cabrera,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1085,Luis Santiago,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,F
+1089,Paola Maldonado,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1152,Laura Padilla,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1156,Diego Castro,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1162,Adriana Rosario,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1183,Nadia Sierra,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1205,Karla Navarro,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,F
+1210,Bianca Morales,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1257,Luis Maldonado,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1262,Eduardo Burgos,9,2025-08,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1022,Marcos Ortiz,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,D
+1024,Omar Morales,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,F
+1029,Marcos Maldonado,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,D
+1046,Pablo Lugo,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1050,Eduardo Vega,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1067,Pedro Delgado,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1078,Rafael Medina,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1098,Alondra Delgado,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1120,Julia Serrano,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1142,Irene Vargas,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1159,Daniel Otero,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1180,Rosa Nieves,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1201,Rafael Padilla,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1209,Irene Reyes,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1215,Ana Rivera,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,D
+1261,Carlos Nieves,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1264,Hugo Ortiz,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1280,Fernando Morales,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1281,Alondra Burgos,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1285,Eduardo Rivera,10,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1004,Laura Delgado,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1034,Miguel Matos,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,F
+1036,Danial Lugo,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1037,Pablo Marrero,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1053,Nadia Delgado,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1062,Diego Figueroa,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1071,Adriana Figueroa,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,F
+1074,Laura Reyes,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1079,Carla Burgos,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1081,Hugo Ayala,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1102,Pedro Quiles,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1139,Omar Marrero,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1173,Pedro Rivera,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1237,Laura Torres,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,B
+1244,Javier Padilla,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,C
+1252,Julia Rosario,11,2025-08,CHEM3101,Biochemistry,122,Paola Torres,A
+1023,Julia Cabrera,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1024,Omar Morales,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1029,Marcos Maldonado,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,C
+1032,Irene Ayala,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1049,Ana Medina,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1052,Fernando Quiles,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1057,Carla Ramos,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,F
+1060,Emilio Medina,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1062,Diego Figueroa,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1101,Isabel Ramos,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,C
+1129,Carlos Burgos,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1154,Rosa Cruz,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,C
+1212,Carla Delgado,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1229,Karla Cabrera,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1235,Marcos Castro,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1267,Adriana Rosado,12,2025-08,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1044,Carlos Figueroa,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,D
+1046,Pablo Lugo,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1051,Irene Quiles,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1061,Rafael Aponte,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1096,Julia Castro,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1097,Gabriel Vargas,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,A
+1181,Camila Cruz,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1212,Carla Delgado,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,C
+1225,Isabel Maldonado,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,A
+1232,Bianca Rivera,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1240,Camila Matos,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1245,Nadia Bonilla,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,D
+1253,Julia Burgos,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,D
+1260,Carlos Delgado,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1263,Diego Ayala,13,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1024,Omar Morales,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1088,Fernando Santiago,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1090,Isabel Quiles,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,A
+1111,Bianca Figueroa,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,C
+1113,Valeria Rivera,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,F
+1160,Marcos Montalvo,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,C
+1174,Laura Matos,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,C
+1229,Karla Cabrera,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1230,Julia Lugo,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1266,Adriana Matos,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,A
+1271,Laura Rosario,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,B
+1280,Fernando Morales,14,2025-08,COMP1101,Programming I,101,Emilio Marrero,C
+1041,Valeria Rosario,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,B
+1063,Miguel Cruz,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,C
+1068,Pedro Nieves,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,C
+1097,Gabriel Vargas,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,D
+1098,Alondra Delgado,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,C
+1129,Carlos Burgos,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1132,Adriana Reyes,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,F
+1141,Irene Ramos,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,D
+1143,Paola Navarro,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1146,Rafael Castro,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1148,Javier Acosta,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1169,Natalia Serrano,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,F
+1179,Camila Ayala,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,B
+1185,Fernando Castro,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,F
+1209,Irene Reyes,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1220,Adriana Ramos,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,C
+1254,Pablo Ayala,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,C
+1258,Pablo Aponte,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,B
+1266,Adriana Matos,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,A
+1282,Gabriel Marrero,15,2025-08,COMP2101,Programming II,101,Emilio Marrero,B
+1009,Teresa Navarro,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1080,Natalia Torres,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1087,Nadia Nieves,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1091,Pablo Santiago,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1119,Paola Sierra,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,A
+1134,Teresa Lugo,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1144,Elena Flores,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,D
+1159,Daniel Otero,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1174,Laura Matos,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1196,Paola Lugo,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1225,Isabel Maldonado,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,C
+1238,Carla Nieves,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1241,Daniel Maldonado,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,C
+1267,Adriana Rosado,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,A
+1268,Valeria Serrano,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,B
+1283,Carla Aponte,16,2025-08,COMP3101,Data Structures,113,Eduardo Quiles,F
+1037,Pablo Marrero,17,2025-08,COMP3201,Databases,107,Diego Ramos,D
+1042,Daniel Reyes,17,2025-08,COMP3201,Databases,107,Diego Ramos,A
+1068,Pedro Nieves,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1069,Ana Vargas,17,2025-08,COMP3201,Databases,107,Diego Ramos,A
+1084,Pablo Bonilla,17,2025-08,COMP3201,Databases,107,Diego Ramos,C
+1109,Teresa Sierra,17,2025-08,COMP3201,Databases,107,Diego Ramos,A
+1133,Irene Torres,17,2025-08,COMP3201,Databases,107,Diego Ramos,F
+1145,Carla Vega,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1150,Daniel Navarro,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1163,Bianca Ortiz,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1164,Elena Sierra,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1171,Carlos Flores,17,2025-08,COMP3201,Databases,107,Diego Ramos,D
+1195,Nadia Rosario,17,2025-08,COMP3201,Databases,107,Diego Ramos,A
+1236,Elena Otero,17,2025-08,COMP3201,Databases,107,Diego Ramos,B
+1014,Nadia Serrano,18,2025-08,HIST1101,World History,124,Rosa Reyes,D
+1183,Nadia Sierra,18,2025-08,HIST1101,World History,124,Rosa Reyes,D
+1222,Marcos Rosario,18,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1240,Camila Matos,18,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1243,Emilio Bonilla,18,2025-08,HIST1101,World History,124,Rosa Reyes,D
+1252,Julia Rosario,18,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1256,Teresa Marrero,18,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1269,Natalia Vargas,18,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1004,Laura Delgado,19,2025-08,HIST1101,World History,124,Rosa Reyes,C
+1011,Natalia Montalvo,19,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1021,Elena Morales,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1039,Irene Flores,19,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1055,Rosa Castro,19,2025-08,HIST1101,World History,124,Rosa Reyes,C
+1091,Pablo Santiago,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1092,Gabriel Ayala,19,2025-08,HIST1101,World History,124,Rosa Reyes,D
+1122,Emilio Quiles,19,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1127,Fernando Cabrera,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1141,Irene Ramos,19,2025-08,HIST1101,World History,124,Rosa Reyes,C
+1170,Rosa Lugo,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1215,Ana Rivera,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1223,Fernando Vargas,19,2025-08,HIST1101,World History,124,Rosa Reyes,A
+1235,Marcos Castro,19,2025-08,HIST1101,World History,124,Rosa Reyes,B
+1251,Elena Figueroa,19,2025-08,HIST1101,World History,124,Rosa Reyes,C
+1258,Pablo Aponte,19,2025-08,HIST1101,World History,124,Rosa Reyes,D
+1058,Omar Cruz,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1059,Marta Marrero,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1076,Elena Matos,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1079,Carla Burgos,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,C
+1092,Gabriel Ayala,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,F
+1100,Fernando Nieves,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,F
+1150,Daniel Navarro,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,D
+1157,Eduardo Rosado,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1163,Bianca Ortiz,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,A
+1192,Paola Cabrera,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,C
+1213,Nadia Flores,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,D
+1214,Rafael Torres,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1226,Laura Quiles,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,C
+1242,Alondra Cabrera,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1246,Hugo Torres,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,A
+1250,Miguel Nieves,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1259,Camila Ramos,20,2025-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,B
+1004,Laura Delgado,21,2025-08,HIST3101,History of Science,106,Alondra Torres,C
+1020,Valeria Ortiz,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1029,Marcos Maldonado,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1057,Carla Ramos,21,2025-08,HIST3101,History of Science,106,Alondra Torres,A
+1101,Isabel Ramos,21,2025-08,HIST3101,History of Science,106,Alondra Torres,A
+1106,Miguel Bonilla,21,2025-08,HIST3101,History of Science,106,Alondra Torres,C
+1107,Rafael Lugo,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1111,Bianca Figueroa,21,2025-08,HIST3101,History of Science,106,Alondra Torres,C
+1120,Julia Serrano,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1137,Paola Rosado,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1147,Valeria Reyes,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1160,Marcos Montalvo,21,2025-08,HIST3101,History of Science,106,Alondra Torres,D
+1173,Pedro Rivera,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1175,Alondra Figueroa,21,2025-08,HIST3101,History of Science,106,Alondra Torres,A
+1200,Pablo Matos,21,2025-08,HIST3101,History of Science,106,Alondra Torres,F
+1232,Bianca Rivera,21,2025-08,HIST3101,History of Science,106,Alondra Torres,F
+1241,Daniel Maldonado,21,2025-08,HIST3101,History of Science,106,Alondra Torres,D
+1243,Emilio Bonilla,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1256,Teresa Marrero,21,2025-08,HIST3101,History of Science,106,Alondra Torres,F
+1261,Carlos Nieves,21,2025-08,HIST3101,History of Science,106,Alondra Torres,B
+1003,Eduardo Otero,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,F
+1020,Valeria Ortiz,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,D
+1050,Eduardo Vega,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1053,Nadia Delgado,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1077,Miguel Delgado,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,D
+1083,Alondra Sierra,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,A
+1088,Fernando Santiago,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1090,Isabel Quiles,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1097,Gabriel Vargas,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,A
+1103,Rafael Santiago,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1106,Miguel Bonilla,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1133,Irene Torres,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,A
+1136,Marcos Rosado,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,F
+1142,Irene Vargas,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1154,Rosa Cruz,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,A
+1175,Alondra Figueroa,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1179,Camila Ayala,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1203,Manuel Aponte,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,A
+1215,Ana Rivera,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1233,Diego Matos,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1241,Daniel Maldonado,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,C
+1246,Hugo Torres,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,F
+1286,Julia Delgado,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1288,Emilio Figueroa,22,2025-08,MATH1101,Precalculus,120,Hugo Lugo,B
+1017,Carlos Vega,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,F
+1047,Nadia Castro,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,C
+1138,Eduardo Castro,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,D
+1162,Adriana Rosario,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,C
+1170,Rosa Lugo,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,A
+1181,Camila Cruz,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,C
+1191,Marta Rosario,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,A
+1220,Adriana Ramos,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,C
+1251,Elena Figueroa,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,F
+1274,Paola Cruz,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,D
+1277,Irene Morales,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,A
+1284,Carla Ortiz,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,A
+1285,Eduardo Rivera,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,C
+1291,Omar Matos,23,2025-08,MATH2101,Calculus I,114,Isabel Rosado,D
+1041,Valeria Rosario,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1042,Daniel Reyes,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1092,Gabriel Ayala,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1103,Rafael Santiago,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1120,Julia Serrano,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1123,Marta Medina,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,D
+1134,Teresa Lugo,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1139,Omar Marrero,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1144,Elena Flores,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1169,Natalia Serrano,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1191,Marta Rosario,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1195,Nadia Rosario,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1220,Adriana Ramos,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1234,Eduardo Acosta,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1239,Irene Padilla,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,D
+1254,Pablo Ayala,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,D
+1283,Carla Aponte,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1289,Fernando Medina,24,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1005,Daniel Figueroa,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1016,Karla Cruz,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1043,Eduardo Morales,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1065,Alondra Nieves,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1067,Pedro Delgado,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1072,Natalia Rosado,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1145,Carla Vega,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1153,Rafael Acosta,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1203,Manuel Aponte,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1230,Julia Lugo,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1245,Nadia Bonilla,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1246,Hugo Torres,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1262,Eduardo Burgos,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1266,Adriana Matos,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1272,Luis Torres,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1277,Irene Morales,25,2025-08,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1002,Hugo Rosario,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1012,Fernando Bonilla,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,A
+1016,Karla Cruz,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1019,Manuel Acosta,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1028,Laura Rosado,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,C
+1032,Irene Ayala,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1102,Pedro Quiles,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1124,Natalia Acosta,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,C
+1127,Fernando Cabrera,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,C
+1128,Diego Otero,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,A
+1176,Manuel Padilla,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1234,Eduardo Acosta,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,D
+1244,Javier Padilla,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1260,Carlos Delgado,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1267,Adriana Rosado,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,B
+1270,Paola Montalvo,26,2025-08,MATH3201,Statistics,102,Miguel Rosario,C
+1046,Pablo Lugo,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,C
+1051,Irene Quiles,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,B
+1052,Fernando Quiles,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,A
+1071,Adriana Figueroa,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,C
+1099,Omar Nieves,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,A
+1100,Fernando Nieves,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,A
+1109,Teresa Sierra,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,A
+1159,Daniel Otero,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,F
+1165,Luis Padilla,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,A
+1173,Pedro Rivera,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,B
+1205,Karla Navarro,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,B
+1217,Daniel Matos,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,F
+1222,Marcos Rosario,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,B
+1226,Laura Quiles,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,C
+1239,Irene Padilla,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,C
+1259,Camila Ramos,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,C
+1280,Fernando Morales,27,2025-08,PHYS1101,General Physics,111,Emilio Torres,B
+1001,Daniel Cruz,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1017,Carlos Vega,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1036,Danial Lugo,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,D
+1064,Paola Quiles,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,C
+1099,Omar Nieves,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1126,Bianca Delgado,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1156,Diego Castro,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1164,Elena Sierra,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,C
+1194,Adriana Vargas,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1210,Bianca Morales,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1223,Fernando Vargas,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1226,Laura Quiles,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1227,Elena Aponte,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1233,Diego Matos,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1252,Julia Rosario,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1258,Pablo Aponte,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1268,Valeria Serrano,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,D
+1288,Emilio Figueroa,28,2025-08,PHYS2101,Electricity,111,Emilio Torres,C
+1034,Miguel Matos,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1049,Ana Medina,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1073,Paola Ramos,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1100,Fernando Nieves,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1118,Valeria Padilla,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,C
+1134,Teresa Lugo,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1168,Elena Rosado,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1192,Paola Cabrera,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,F
+1204,Adriana Aponte,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1235,Marcos Castro,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1237,Laura Torres,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1238,Carla Nieves,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,A
+1259,Camila Ramos,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,C
+1270,Paola Montalvo,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1274,Paola Cruz,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,B
+1275,Valeria Acosta,29,2025-08,PHYS2101,Electricity,111,Emilio Torres,F
+1013,Rosa Delgado,30,2025-08,PHYS3101,Optics,117,Adriana Castro,D
+1023,Julia Cabrera,30,2025-08,PHYS3101,Optics,117,Adriana Castro,F
+1034,Miguel Matos,30,2025-08,PHYS3101,Optics,117,Adriana Castro,B
+1054,Omar Delgado,30,2025-08,PHYS3101,Optics,117,Adriana Castro,B
+1127,Fernando Cabrera,30,2025-08,PHYS3101,Optics,117,Adriana Castro,F
+1129,Carlos Burgos,30,2025-08,PHYS3101,Optics,117,Adriana Castro,D
+1142,Irene Vargas,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1143,Paola Navarro,30,2025-08,PHYS3101,Optics,117,Adriana Castro,B
+1145,Carla Vega,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1155,Carla Padilla,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1167,Ana Figueroa,30,2025-08,PHYS3101,Optics,117,Adriana Castro,F
+1172,Marcos Medina,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1189,Rosa Rosario,30,2025-08,PHYS3101,Optics,117,Adriana Castro,B
+1236,Elena Otero,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1255,Javier Santiago,30,2025-08,PHYS3101,Optics,117,Adriana Castro,A
+1276,Diego Padilla,30,2025-08,PHYS3101,Optics,117,Adriana Castro,D
+1019,Manuel Acosta,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1032,Irene Ayala,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1045,Ana Torres,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1126,Bianca Delgado,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1128,Diego Otero,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,C
+1163,Bianca Ortiz,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1175,Alondra Figueroa,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1178,Laura Soto,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,C
+1180,Rosa Nieves,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1207,Alondra Rosado,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1260,Carlos Delgado,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1268,Valeria Serrano,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1287,Miguel Nieves,31,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1028,Laura Rosado,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,C
+1040,Marta Ortiz,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1049,Ana Medina,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1053,Nadia Delgado,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,C
+1055,Rosa Castro,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1068,Pedro Nieves,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,F
+1076,Elena Matos,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,C
+1078,Rafael Medina,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1098,Alondra Delgado,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1104,Marcos Nieves,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1119,Paola Sierra,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,A
+1122,Emilio Quiles,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1132,Adriana Reyes,32,2026-01,BIOL1101,General Biology,109,Rafael Serrano,B
+1037,Pablo Marrero,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,A
+1045,Ana Torres,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,F
+1050,Eduardo Vega,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1052,Fernando Quiles,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,F
+1055,Rosa Castro,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,A
+1071,Adriana Figueroa,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1073,Paola Ramos,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1076,Elena Matos,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1079,Carla Burgos,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,B
+1098,Alondra Delgado,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1110,Eduardo Serrano,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,A
+1114,Rosa Cruz,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,C
+1139,Omar Marrero,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,D
+1178,Laura Soto,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,A
+1190,Elena Lugo,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,F
+1236,Elena Otero,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,F
+1247,Fernando Ortiz,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,B
+1250,Miguel Nieves,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,F
+1260,Carlos Delgado,33,2026-01,BIOL2101,Genetics,121,Rosa Figueroa,A
+1002,Hugo Rosario,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1018,Teresa Sierra,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1032,Irene Ayala,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1033,Marta Nieves,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1036,Danial Lugo,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1043,Eduardo Morales,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1045,Ana Torres,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1073,Paola Ramos,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,D
+1078,Rafael Medina,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,D
+1081,Hugo Ayala,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1093,Camila Lugo,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1152,Laura Padilla,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,F
+1158,Natalia Cabrera,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,D
+1170,Rosa Lugo,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,F
+1192,Paola Cabrera,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1208,Emilio Otero,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1249,Bianca Otero,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,D
+1254,Pablo Ayala,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1280,Fernando Morales,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1286,Julia Delgado,34,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1020,Valeria Ortiz,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1034,Miguel Matos,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1075,Luis Cabrera,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1082,Rosa Matos,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1095,Valeria Soto,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1111,Bianca Figueroa,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,F
+1127,Fernando Cabrera,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1131,Luis Ayala,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1146,Rafael Castro,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1147,Valeria Reyes,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1182,Pedro Medina,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,A
+1212,Carla Delgado,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,C
+1227,Elena Aponte,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,F
+1228,Paola Ortiz,35,2026-01,BIOL3101,Ecology,121,Rosa Figueroa,B
+1004,Laura Delgado,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,C
+1007,Teresa Rosado,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,B
+1016,Karla Cruz,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,D
+1042,Daniel Reyes,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,B
+1055,Rosa Castro,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,F
+1091,Pablo Santiago,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,A
+1092,Gabriel Ayala,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,A
+1093,Camila Lugo,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,C
+1134,Teresa Lugo,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,B
+1223,Fernando Vargas,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,F
+1234,Eduardo Acosta,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,B
+1240,Camila Matos,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,A
+1268,Valeria Serrano,36,2026-01,BIOL3201,Microbiology,115,Pedro Rosado,B
+1014,Nadia Serrano,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,A
+1028,Laura Rosado,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,F
+1038,Luis Ramos,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,F
+1046,Pablo Lugo,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,B
+1113,Valeria Rivera,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,A
+1154,Rosa Cruz,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,B
+1161,Isabel Acosta,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,A
+1179,Camila Ayala,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,A
+1199,Daniel Marrero,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,D
+1212,Carla Delgado,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,F
+1235,Marcos Castro,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,B
+1256,Teresa Marrero,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,B
+1279,Laura Lugo,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,F
+1287,Miguel Nieves,37,2026-01,CHEM1101,General Chemistry,110,Karla Maldonado,C
+1019,Manuel Acosta,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,B
+1059,Marta Marrero,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,F
+1090,Isabel Quiles,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,A
+1101,Isabel Ramos,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,A
+1137,Paola Rosado,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,C
+1144,Elena Flores,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,B
+1188,Marcos Cabrera,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,A
+1200,Pablo Matos,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,A
+1246,Hugo Torres,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,A
+1256,Teresa Marrero,38,2026-01,CHEM2101,Organic Chemistry,110,Karla Maldonado,B
+1010,Marta Otero,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1049,Ana Medina,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1073,Paola Ramos,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1087,Nadia Nieves,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1120,Julia Serrano,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1128,Diego Otero,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1157,Eduardo Rosado,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1161,Isabel Acosta,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,A
+1203,Manuel Aponte,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1214,Rafael Torres,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,D
+1232,Bianca Rivera,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1274,Paola Cruz,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1281,Alondra Burgos,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,B
+1283,Carla Aponte,39,2026-01,CHEM2101,Organic Chemistry,122,Paola Torres,C
+1003,Eduardo Otero,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,F
+1011,Natalia Montalvo,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,A
+1021,Elena Morales,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,A
+1033,Marta Nieves,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1034,Miguel Matos,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,D
+1144,Elena Flores,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,C
+1154,Rosa Cruz,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,A
+1194,Adriana Vargas,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,C
+1196,Paola Lugo,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1233,Diego Matos,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,A
+1245,Nadia Bonilla,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1248,Adriana Medina,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1255,Javier Santiago,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1260,Carlos Delgado,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1263,Diego Ayala,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,B
+1279,Laura Lugo,40,2026-01,CHEM3101,Biochemistry,122,Paola Torres,A
+1008,Valeria Cabrera,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,C
+1022,Marcos Ortiz,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,C
+1068,Pedro Nieves,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,C
+1122,Emilio Quiles,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,D
+1138,Eduardo Castro,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,C
+1171,Carlos Flores,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,B
+1180,Rosa Nieves,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,D
+1202,Natalia Sierra,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,C
+1210,Bianca Morales,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,A
+1236,Elena Otero,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,B
+1241,Daniel Maldonado,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,D
+1244,Javier Padilla,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,B
+1253,Julia Burgos,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,F
+1277,Irene Morales,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,B
+1281,Alondra Burgos,41,2026-01,CHEM3201,Analytical Chemistry,104,Pablo Flores,B
+1001,Daniel Cruz,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1058,Omar Cruz,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1131,Luis Ayala,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1188,Marcos Cabrera,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,C
+1195,Nadia Rosario,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,C
+1196,Paola Lugo,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1232,Bianca Rivera,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,B
+1256,Teresa Marrero,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,D
+1269,Natalia Vargas,42,2026-01,CHEM3201,Analytical Chemistry,122,Paola Torres,A
+1001,Daniel Cruz,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,B
+1008,Valeria Cabrera,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,C
+1009,Teresa Navarro,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,B
+1029,Marcos Maldonado,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1052,Fernando Quiles,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,D
+1074,Laura Reyes,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1098,Alondra Delgado,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,D
+1109,Teresa Sierra,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,F
+1134,Teresa Lugo,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1157,Eduardo Rosado,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,B
+1171,Carlos Flores,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1202,Natalia Sierra,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,B
+1213,Nadia Flores,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1216,Julia Soto,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,F
+1224,Alondra Cruz,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,B
+1238,Carla Nieves,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,C
+1248,Adriana Medina,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,A
+1261,Carlos Nieves,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,F
+1282,Gabriel Marrero,43,2026-01,COMP1101,Programming I,101,Emilio Marrero,F
+1001,Daniel Cruz,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,A
+1012,Fernando Bonilla,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1023,Julia Cabrera,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1037,Pablo Marrero,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1040,Marta Ortiz,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1047,Nadia Castro,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1053,Nadia Delgado,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1054,Omar Delgado,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1085,Luis Santiago,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1113,Valeria Rivera,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,A
+1136,Marcos Rosado,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,D
+1145,Carla Vega,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1156,Diego Castro,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1163,Bianca Ortiz,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1164,Elena Sierra,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,B
+1173,Pedro Rivera,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1204,Adriana Aponte,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,A
+1217,Daniel Matos,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1249,Bianca Otero,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,C
+1270,Paola Montalvo,44,2026-01,COMP2101,Programming II,101,Emilio Marrero,A
+1003,Eduardo Otero,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,B
+1034,Miguel Matos,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1048,Omar Rosado,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,B
+1054,Omar Delgado,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,F
+1062,Diego Figueroa,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,B
+1069,Ana Vargas,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1072,Natalia Rosado,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1078,Rafael Medina,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,C
+1086,Valeria Sierra,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,D
+1097,Gabriel Vargas,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,B
+1108,Valeria Burgos,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1124,Natalia Acosta,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1169,Natalia Serrano,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,C
+1175,Alondra Figueroa,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1179,Camila Ayala,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,F
+1206,Emilio Soto,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1218,Javier Otero,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1224,Alondra Cruz,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1234,Eduardo Acosta,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,A
+1276,Diego Padilla,45,2026-01,COMP3101,Data Structures,101,Emilio Marrero,B
+1036,Danial Lugo,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1038,Luis Ramos,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1048,Omar Rosado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,F
+1054,Omar Delgado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1058,Omar Cruz,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1072,Natalia Rosado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1077,Miguel Delgado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1126,Bianca Delgado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1136,Marcos Rosado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1138,Eduardo Castro,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,D
+1152,Laura Padilla,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,C
+1159,Daniel Otero,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1188,Marcos Cabrera,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,D
+1194,Adriana Vargas,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1209,Irene Reyes,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,C
+1212,Carla Delgado,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1242,Alondra Cabrera,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1252,Julia Rosario,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,B
+1259,Camila Ramos,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,D
+1263,Diego Ayala,46,2026-01,COMP3201,Databases,113,Eduardo Quiles,A
+1079,Carla Burgos,47,2026-01,COMP3201,Databases,101,Emilio Marrero,B
+1097,Gabriel Vargas,47,2026-01,COMP3201,Databases,101,Emilio Marrero,F
+1144,Elena Flores,47,2026-01,COMP3201,Databases,101,Emilio Marrero,C
+1161,Isabel Acosta,47,2026-01,COMP3201,Databases,101,Emilio Marrero,A
+1167,Ana Figueroa,47,2026-01,COMP3201,Databases,101,Emilio Marrero,A
+1218,Javier Otero,47,2026-01,COMP3201,Databases,101,Emilio Marrero,D
+1223,Fernando Vargas,47,2026-01,COMP3201,Databases,101,Emilio Marrero,C
+1262,Eduardo Burgos,47,2026-01,COMP3201,Databases,101,Emilio Marrero,A
+1287,Miguel Nieves,47,2026-01,COMP3201,Databases,101,Emilio Marrero,A
+1007,Teresa Rosado,48,2026-01,HIST1101,World History,106,Alondra Torres,B
+1029,Marcos Maldonado,48,2026-01,HIST1101,World History,106,Alondra Torres,C
+1080,Natalia Torres,48,2026-01,HIST1101,World History,106,Alondra Torres,B
+1117,Omar Cabrera,48,2026-01,HIST1101,World History,106,Alondra Torres,C
+1132,Adriana Reyes,48,2026-01,HIST1101,World History,106,Alondra Torres,A
+1171,Carlos Flores,48,2026-01,HIST1101,World History,106,Alondra Torres,B
+1190,Elena Lugo,48,2026-01,HIST1101,World History,106,Alondra Torres,A
+1234,Eduardo Acosta,48,2026-01,HIST1101,World History,106,Alondra Torres,B
+1261,Carlos Nieves,48,2026-01,HIST1101,World History,106,Alondra Torres,B
+1008,Valeria Cabrera,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1017,Carlos Vega,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,C
+1018,Teresa Sierra,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1062,Diego Figueroa,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1063,Miguel Cruz,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1103,Rafael Santiago,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1105,Pablo Medina,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,C
+1129,Carlos Burgos,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1134,Teresa Lugo,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1145,Carla Vega,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1147,Valeria Reyes,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,C
+1156,Diego Castro,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1175,Alondra Figueroa,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,D
+1185,Fernando Castro,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,C
+1191,Marta Rosario,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1204,Adriana Aponte,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1211,Julia Acosta,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1227,Elena Aponte,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,A
+1254,Pablo Ayala,49,2026-01,HIST2101,History of Puerto Rico,106,Alondra Torres,B
+1009,Teresa Navarro,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1043,Eduardo Morales,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1059,Marta Marrero,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1116,Karla Reyes,50,2026-01,HIST3101,History of Science,106,Alondra Torres,B
+1118,Valeria Padilla,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1123,Marta Medina,50,2026-01,HIST3101,History of Science,106,Alondra Torres,D
+1135,Emilio Maldonado,50,2026-01,HIST3101,History of Science,106,Alondra Torres,B
+1141,Irene Ramos,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1145,Carla Vega,50,2026-01,HIST3101,History of Science,106,Alondra Torres,F
+1170,Rosa Lugo,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1197,Bianca Aponte,50,2026-01,HIST3101,History of Science,106,Alondra Torres,B
+1198,Javier Burgos,50,2026-01,HIST3101,History of Science,106,Alondra Torres,C
+1205,Karla Navarro,50,2026-01,HIST3101,History of Science,106,Alondra Torres,A
+1209,Irene Reyes,50,2026-01,HIST3101,History of Science,106,Alondra Torres,C
+1219,Fernando Marrero,50,2026-01,HIST3101,History of Science,106,Alondra Torres,C
+1225,Isabel Maldonado,50,2026-01,HIST3101,History of Science,106,Alondra Torres,D
+1252,Julia Rosario,50,2026-01,HIST3101,History of Science,106,Alondra Torres,D
+1277,Irene Morales,50,2026-01,HIST3101,History of Science,106,Alondra Torres,B
+1005,Daniel Figueroa,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1033,Marta Nieves,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1041,Valeria Rosario,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,A
+1076,Elena Matos,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1086,Valeria Sierra,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,D
+1094,Valeria Santiago,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,C
+1117,Omar Cabrera,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1149,Eduardo Bonilla,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1164,Elena Sierra,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,A
+1195,Nadia Rosario,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1206,Emilio Soto,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,D
+1224,Alondra Cruz,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,A
+1235,Marcos Castro,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1284,Carla Ortiz,51,2026-01,HIST3101,History of Science,124,Rosa Reyes,B
+1016,Karla Cruz,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,B
+1023,Julia Cabrera,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,F
+1044,Carlos Figueroa,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,C
+1148,Javier Acosta,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,C
+1178,Laura Soto,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,A
+1193,Manuel Morales,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,C
+1238,Carla Nieves,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,A
+1264,Hugo Ortiz,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,B
+1280,Fernando Morales,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,B
+1289,Fernando Medina,52,2026-01,MATH1101,Precalculus,120,Hugo Lugo,A
+1004,Laura Delgado,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1006,Irene Cruz,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1007,Teresa Rosado,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,F
+1021,Elena Morales,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,C
+1024,Omar Morales,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,D
+1026,Isabel Soto,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1035,Manuel Santiago,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1037,Pablo Marrero,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1041,Valeria Rosario,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1050,Eduardo Vega,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1106,Miguel Bonilla,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,D
+1135,Emilio Maldonado,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1152,Laura Padilla,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1167,Ana Figueroa,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1199,Daniel Marrero,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1209,Irene Reyes,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1217,Daniel Matos,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1240,Camila Matos,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1248,Adriana Medina,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1255,Javier Santiago,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,B
+1272,Luis Torres,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,C
+1278,Nadia Soto,53,2026-01,MATH2101,Calculus I,102,Miguel Rosario,A
+1014,Nadia Serrano,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1025,Ana Rivera,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1042,Daniel Reyes,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1062,Diego Figueroa,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1069,Ana Vargas,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,A
+1082,Rosa Matos,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,A
+1094,Valeria Santiago,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1095,Valeria Soto,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,C
+1097,Gabriel Vargas,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1182,Pedro Medina,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1192,Paola Cabrera,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1202,Natalia Sierra,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,B
+1203,Manuel Aponte,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,A
+1227,Elena Aponte,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,A
+1247,Fernando Ortiz,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,D
+1262,Eduardo Burgos,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,C
+1286,Julia Delgado,54,2026-01,MATH2101,Calculus I,120,Hugo Lugo,A
+1026,Isabel Soto,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1051,Irene Quiles,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1116,Karla Reyes,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1117,Omar Cabrera,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1125,Carla Castro,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1129,Carlos Burgos,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1155,Carla Padilla,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1169,Natalia Serrano,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1182,Pedro Medina,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1200,Pablo Matos,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1208,Emilio Otero,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,C
+1218,Javier Otero,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1226,Laura Quiles,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,A
+1273,Ana Delgado,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,B
+1276,Diego Padilla,55,2026-01,MATH3101,Linear Algebra,102,Miguel Rosario,F
+1014,Nadia Serrano,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1036,Danial Lugo,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1058,Omar Cruz,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,B
+1063,Miguel Cruz,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1068,Pedro Nieves,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,D
+1069,Ana Vargas,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,B
+1070,Laura Medina,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,D
+1091,Pablo Santiago,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1101,Isabel Ramos,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,B
+1155,Carla Padilla,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,D
+1184,Emilio Rosado,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,B
+1193,Manuel Morales,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,C
+1195,Nadia Rosario,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,C
+1203,Manuel Aponte,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,C
+1228,Paola Ortiz,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,C
+1264,Hugo Ortiz,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,C
+1268,Valeria Serrano,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1271,Laura Rosario,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1280,Fernando Morales,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1286,Julia Delgado,56,2026-01,MATH3201,Statistics,120,Hugo Lugo,A
+1011,Natalia Montalvo,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,B
+1065,Alondra Nieves,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,A
+1085,Luis Santiago,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,B
+1106,Miguel Bonilla,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,B
+1139,Omar Marrero,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,B
+1141,Irene Ramos,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,B
+1143,Paola Navarro,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,C
+1148,Javier Acosta,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,C
+1172,Marcos Medina,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,C
+1225,Isabel Maldonado,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,C
+1250,Miguel Nieves,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,F
+1254,Pablo Ayala,57,2026-01,MATH3201,Statistics,114,Isabel Rosado,C
+1006,Irene Cruz,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1011,Natalia Montalvo,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,F
+1027,Karla Vargas,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,C
+1090,Isabel Quiles,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1122,Emilio Quiles,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,D
+1125,Carla Castro,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,C
+1147,Valeria Reyes,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,B
+1151,Rosa Maldonado,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1170,Rosa Lugo,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1185,Fernando Castro,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1261,Carlos Nieves,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,B
+1272,Luis Torres,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,A
+1276,Diego Padilla,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,F
+1284,Carla Ortiz,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,B
+1288,Emilio Figueroa,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,F
+1290,Natalia Montalvo,58,2026-01,PHYS1101,General Physics,111,Emilio Torres,F
+1070,Laura Medina,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,A
+1092,Gabriel Ayala,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,A
+1093,Camila Lugo,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,D
+1120,Julia Serrano,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,C
+1124,Natalia Acosta,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,A
+1128,Diego Otero,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,B
+1216,Julia Soto,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,B
+1217,Daniel Matos,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,C
+1219,Fernando Marrero,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,B
+1264,Hugo Ortiz,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,D
+1266,Adriana Matos,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,C
+1275,Valeria Acosta,59,2026-01,PHYS2101,Electricity,117,Adriana Castro,D
+1020,Valeria Ortiz,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,C
+1031,Hugo Quiles,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,C
+1086,Valeria Sierra,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1092,Gabriel Ayala,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,B
+1105,Pablo Medina,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1112,Isabel Ortiz,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1131,Luis Ayala,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,F
+1164,Elena Sierra,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,B
+1169,Natalia Serrano,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1191,Marta Rosario,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1239,Irene Padilla,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1241,Daniel Maldonado,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,C
+1249,Bianca Otero,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,B
+1281,Alondra Burgos,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,A
+1288,Emilio Figueroa,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,B
+1289,Fernando Medina,60,2026-01,PHYS3101,Optics,105,Hugo Vargas,B
+1006,Irene Cruz,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1069,Ana Vargas,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1138,Eduardo Castro,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1171,Carlos Flores,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1200,Pablo Matos,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1219,Fernando Marrero,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1232,Bianca Rivera,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1241,Daniel Maldonado,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1258,Pablo Aponte,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1271,Laura Rosario,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1279,Laura Lugo,61,2026-08,BIOL1101,General Biology,115,Pedro Rosado,
+1025,Ana Rivera,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1036,Daniel Lugo,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1138,Eduardo Castro,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1143,Paola Navarro,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1147,Valeria Reyes,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1162,Adriana Rosario,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1165,Luis Padilla,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1166,Valeria Aponte,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1171,Carlos Flores,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1183,Nadia Sierra,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1205,Karla Navarro,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1221,Gabriel Vega,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1282,Gabriel Marrero,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1283,Carla Aponte,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1294,Valeria Nieves,62,2026-08,BIOL2101,Genetics,115,Pedro Rosado,
+1013,Rosa Delgado,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1016,Karla Cruz,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1047,Nadia Castro,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1054,Omar Delgado,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1060,Emilio Medina,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1101,Isabel Ramos,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1114,Rosa Cruz,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1176,Manuel Padilla,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1241,Daniel Maldonado,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1251,Elena Figueroa,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1255,Javier Santiago,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1264,Hugo Ortiz,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1267,Adriana Rosado,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1268,Valeria Serrano,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1275,Valeria Acosta,63,2026-08,BIOL3101,Ecology,121,Rosa Figueroa,
+1013,Rosa Delgado,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1017,Carlos Vega,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1020,Valeria Ortiz,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1024,Omar Morales,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1044,Carlos Figueroa,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1057,Carla Ramos,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1071,Adriana Figueroa,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1080,Natalia Torres,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1082,Rosa Matos,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1084,Pablo Bonilla,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1087,Nadia Nieves,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1137,Paola Rosado,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1139,Omar Marrero,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1140,Gabriel Castro,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1169,Natalia Serrano,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1203,Manuel Aponte,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1205,Karla Navarro,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1206,Emilio Soto,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1217,Daniel Matos,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1233,Diego Matos,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1244,Javier Padilla,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1290,Natalia Montalvo,64,2026-08,BIOL3201,Microbiology,109,Rafael Serrano,
+1012,Fernando Bonilla,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1027,Karla Vargas,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1028,Laura Rosado,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1048,Omar Rosado,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1088,Fernando Santiago,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1111,Bianca Figueroa,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1119,Paola Sierra,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1122,Emilio Quiles,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1172,Marcos Medina,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1229,Karla Cabrera,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1233,Diego Matos,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1250,Miguel Nieves,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1280,Fernando Morales,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1291,Omar Matos,65,2026-08,CHEM1101,General Chemistry,116,Nadia Medina,
+1015,Natalia Morales,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1030,Eduardo Vega,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1040,Marta Ortiz,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1092,Gabriel Ayala,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1119,Paola Sierra,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1122,Emilio Quiles,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1160,Marcos Montalvo,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1164,Elena Sierra,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1169,Natalia Serrano,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1176,Manuel Padilla,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1194,Adriana Vargas,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1199,Daniel Marrero,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1205,Karla Navarro,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1235,Marcos Castro,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1259,Camila Ramos,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1260,Carlos Delgado,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1271,Laura Rosario,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1290,Natalia Montalvo,66,2026-08,CHEM2101,Organic Chemistry,110,Karla Maldonado,
+1010,Marta Otero,67,2026-08,CHEM3101,Biochemistry,,,
+1015,Natalia Morales,67,2026-08,CHEM3101,Biochemistry,,,
+1040,Marta Ortiz,67,2026-08,CHEM3101,Biochemistry,,,
+1068,Pedro Nieves,67,2026-08,CHEM3101,Biochemistry,,,
+1115,Alondra Vargas,67,2026-08,CHEM3101,Biochemistry,,,
+1127,Fernando Cabrera,67,2026-08,CHEM3101,Biochemistry,,,
+1145,Carla Vega,67,2026-08,CHEM3101,Biochemistry,,,
+1190,Elena Lugo,67,2026-08,CHEM3101,Biochemistry,,,
+1193,Manuel Morales,67,2026-08,CHEM3101,Biochemistry,,,
+1207,Alondra Rosado,67,2026-08,CHEM3101,Biochemistry,,,
+1236,Elena Otero,67,2026-08,CHEM3101,Biochemistry,,,
+1251,Elena Figueroa,67,2026-08,CHEM3101,Biochemistry,,,
+1262,Eduardo Burgos,67,2026-08,CHEM3101,Biochemistry,,,
+1019,Manuel Acosta,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1024,Omar Morales,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1042,Daniel Reyes,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1055,Rosa Castro,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1107,Rafael Lugo,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1111,Bianca Figueroa,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1124,Natalia Acosta,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1135,Emilio Maldonado,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1153,Rafael Acosta,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1175,Alondra Figueroa,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1179,Camila Ayala,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1243,Emilio Bonilla,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1269,Natalia Vargas,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1270,Paola Montalvo,68,2026-08,CHEM3101,Biochemistry,122,Paola Torres,
+1005,Daniel Figueroa,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1051,Irene Quiles,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1089,Paola Maldonado,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1115,Alondra Vargas,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1134,Teresa Lugo,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1150,Daniel Navarro,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1164,Elena Sierra,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1170,Rosa Lugo,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1200,Pablo Matos,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1204,Adriana Aponte,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1230,Julia Lugo,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1231,Laura Vargas,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1238,Carla Nieves,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1273,Ana Delgado,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1289,Fernando Medina,69,2026-08,CHEM3201,Analytical Chemistry,110,Karla Maldonado,
+1035,Manuel Santiago,70,2026-08,COMP1101,Programming I,,,
+1043,Eduardo Morales,70,2026-08,COMP1101,Programming I,,,
+1049,Ana Medina,70,2026-08,COMP1101,Programming I,,,
+1075,Luis Cabrera,70,2026-08,COMP1101,Programming I,,,
+1114,Rosa Cruz,70,2026-08,COMP1101,Programming I,,,
+1144,Elena Flores,70,2026-08,COMP1101,Programming I,,,
+1208,Emilio Otero,70,2026-08,COMP1101,Programming I,,,
+1211,Julia Acosta,70,2026-08,COMP1101,Programming I,,,
+1252,Julia Rosario,70,2026-08,COMP1101,Programming I,,,
+1276,Diego Padilla,70,2026-08,COMP1101,Programming I,,,
+1282,Gabriel Marrero,70,2026-08,COMP1101,Programming I,,,
+1009,Teresa Navarro,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1021,Elena Morales,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1035,Manuel Santiago,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1038,Luis Ramos,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1048,Omar Rosado,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1060,Emilio Medina,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1118,Valeria Padilla,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1168,Elena Rosado,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1222,Marcos Rosario,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1223,Fernando Vargas,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1232,Bianca Rivera,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1261,Carlos Nieves,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1268,Valeria Serrano,71,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1010,Marta Otero,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1034,Miguel Matos,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1039,Irene Flores,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1065,Alondra Nieves,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1075,Luis Cabrera,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1082,Rosa Matos,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1084,Pablo Bonilla,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1088,Fernando Santiago,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1133,Irene Torres,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1147,Valeria Reyes,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1185,Fernando Castro,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1195,Nadia Rosario,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1228,Paola Ortiz,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1244,Javier Padilla,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1247,Fernando Ortiz,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1276,Diego Padilla,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1277,Irene Morales,72,2026-08,COMP2101,Programming II,101,Emilio Marrero,
+1038,Luis Ramos,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1047,Nadia Castro,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1052,Fernando Quiles,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1063,Miguel Cruz,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1098,Alondra Delgado,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1102,Pedro Quiles,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1141,Irene Ramos,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1145,Carla Vega,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1152,Laura Padilla,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1163,Bianca Ortiz,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1228,Paola Ortiz,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1237,Laura Torres,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1244,Javier Padilla,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1249,Bianca Otero,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1275,Valeria Acosta,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1284,Carla Ortiz,73,2026-08,COMP3101,Data Structures,113,Eduardo Quiles,
+1011,Natalia Montalvo,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1025,Ana Rivera,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1028,Laura Rosado,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1078,Rafael Medina,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1133,Irene Torres,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1141,Irene Ramos,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1149,Eduardo Bonilla,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1172,Marcos Medina,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1204,Adriana Aponte,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1215,Ana Rivera,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1235,Marcos Castro,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1276,Diego Padilla,74,2026-08,COMP3201,Databases,101,Emilio Marrero,
+1001,Daniel Cruz,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1178,Laura Soto,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1202,Natalia Sierra,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1207,Alondra Rosado,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1225,Isabel Maldonado,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1293,Paola Padilla,75,2026-08,COMP3201,Databases,107,Diego Ramos,
+1017,Carlos Vega,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1023,Julia Cabrera,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1045,Ana Torres,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1062,Diego Figueroa,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1070,Laura Medina,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1074,Laura Reyes,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1081,Hugo Ayala,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1089,Paola Maldonado,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1107,Rafael Lugo,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1178,Laura Soto,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1199,Daniel Marrero,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1212,Carla Delgado,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1229,Karla Cabrera,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1230,Julia Lugo,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1247,Fernando Ortiz,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1264,Hugo Ortiz,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1268,Valeria Serrano,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1279,Laura Lugo,76,2026-08,HIST1101,World History,106,Alondra Torres,
+1096,Julia Castro,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1127,Fernando Cabrera,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1141,Irene Ramos,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1152,Laura Padilla,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1179,Camila Ayala,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1189,Rosa Rosario,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1207,Alondra Rosado,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1260,Carlos Delgado,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1293,Paola Padilla,77,2026-08,HIST2101,History of Puerto Rico,124,Rosa Reyes,
+1002,Hugo Rosario,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1018,Teresa Sierra,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1051,Irene Quiles,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1061,Rafael Aponte,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1071,Adriana Figueroa,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1073,Paola Ramos,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1081,Hugo Ayala,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1096,Julia Castro,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1104,Marcos Nieves,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1128,Diego Otero,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1134,Teresa Lugo,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1153,Rafael Acosta,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1155,Carla Padilla,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1180,Rosa Nieves,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1236,Elena Otero,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1266,Adriana Matos,78,2026-08,HIST3101,History of Science,106,Alondra Torres,
+1007,Teresa Rosado,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1035,Manuel Santiago,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1039,Irene Flores,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1108,Valeria Burgos,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1113,Valeria Rivera,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1120,Julia Serrano,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1121,Pedro Morales,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1146,Rafael Castro,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1170,Rosa Lugo,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1183,Nadia Sierra,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1192,Paola Cabrera,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1206,Emilio Soto,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1210,Bianca Morales,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1211,Julia Acosta,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1221,Gabriel Vega,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1222,Marcos Rosario,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1228,Paola Ortiz,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1249,Bianca Otero,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1291,Omar Matos,79,2026-08,MATH1101,Precalculus,114,Isabel Rosado,
+1102,Pedro Quiles,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1151,Rosa Maldonado,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1157,Eduardo Rosado,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1182,Pedro Medina,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1185,Fernando Castro,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1204,Adriana Aponte,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1229,Karla Cabrera,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1251,Elena Figueroa,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1259,Camila Ramos,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1274,Paola Cruz,80,2026-08,MATH1101,Precalculus,120,Hugo Lugo,
+1054,Omar Delgado,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1074,Laura Reyes,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1083,Alondra Sierra,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1085,Luis Santiago,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1089,Paola Maldonado,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1093,Camila Lugo,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1111,Bianca Figueroa,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1125,Carla Castro,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1147,Valeria Reyes,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1187,Ana Nieves,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1196,Paola Lugo,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1197,Bianca Aponte,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1201,Rafael Padilla,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1261,Carlos Nieves,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1273,Ana Delgado,81,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1002,Hugo Rosario,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1008,Valeria Cabrera,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1012,Fernando Bonilla,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1020,Valeria Ortiz,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1034,Miguel Matos,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1055,Rosa Castro,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1066,Omar Vega,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1122,Emilio Quiles,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1169,Natalia Serrano,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1219,Fernando Marrero,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1226,Laura Quiles,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1230,Julia Lugo,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1231,Laura Vargas,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1250,Miguel Nieves,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1265,Paola Santiago,82,2026-08,MATH2101,Calculus I,102,Miguel Rosario,
+1012,Fernando Bonilla,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1015,Natalia Morales,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1029,Marcos Maldonado,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1037,Pablo Marrero,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1064,Paola Quiles,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1088,Fernando Santiago,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1090,Isabel Quiles,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1184,Emilio Rosado,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1194,Adriana Vargas,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1214,Rafael Torres,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1217,Daniel Matos,83,2026-08,MATH3101,Linear Algebra,108,Fernando Matos,
+1003,Eduardo Otero,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1009,Teresa Navarro,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1021,Elena Morales,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1022,Marcos Ortiz,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1032,Irene Ayala,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1068,Pedro Nieves,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1094,Valeria Santiago,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1115,Alondra Vargas,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1136,Marcos Rosado,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1137,Paola Rosado,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1154,Rosa Cruz,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1165,Luis Padilla,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1177,Alondra Navarro,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1196,Paola Lugo,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1201,Rafael Padilla,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1224,Alondra Cruz,84,2026-08,MATH3101,Linear Algebra,120,Hugo Lugo,
+1078,Rafael Medina,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1082,Rosa Matos,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1098,Alondra Delgado,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1108,Valeria Burgos,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1157,Eduardo Rosado,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1165,Luis Padilla,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1178,Laura Soto,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1189,Rosa Rosario,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1224,Alondra Cruz,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1249,Bianca Otero,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1289,Fernando Medina,85,2026-08,MATH3201,Statistics,114,Isabel Rosado,
+1003,Eduardo Otero,86,2026-08,MATH3201,Statistics,,,
+1008,Valeria Cabrera,86,2026-08,MATH3201,Statistics,,,
+1018,Teresa Sierra,86,2026-08,MATH3201,Statistics,,,
+1047,Nadia Castro,86,2026-08,MATH3201,Statistics,,,
+1053,Nadia Delgado,86,2026-08,MATH3201,Statistics,,,
+1077,Miguel Delgado,86,2026-08,MATH3201,Statistics,,,
+1136,Marcos Rosado,86,2026-08,MATH3201,Statistics,,,
+1156,Diego Castro,86,2026-08,MATH3201,Statistics,,,
+1160,Marcos Montalvo,86,2026-08,MATH3201,Statistics,,,
+1168,Elena Rosado,86,2026-08,MATH3201,Statistics,,,
+1177,Alondra Navarro,86,2026-08,MATH3201,Statistics,,,
+1197,Bianca Aponte,86,2026-08,MATH3201,Statistics,,,
+1220,Adriana Ramos,86,2026-08,MATH3201,Statistics,,,
+1222,Marcos Rosario,86,2026-08,MATH3201,Statistics,,,
+1252,Julia Rosario,86,2026-08,MATH3201,Statistics,,,
+1259,Camila Ramos,86,2026-08,MATH3201,Statistics,,,
+1024,Omar Morales,87,2026-08,PHYS1101,General Physics,,,
+1032,Irene Ayala,87,2026-08,PHYS1101,General Physics,,,
+1036,Daniel Lugo,87,2026-08,PHYS1101,General Physics,,,
+1067,Pedro Delgado,87,2026-08,PHYS1101,General Physics,,,
+1069,Ana Vargas,87,2026-08,PHYS1101,General Physics,,,
+1078,Rafael Medina,87,2026-08,PHYS1101,General Physics,,,
+1084,Pablo Bonilla,87,2026-08,PHYS1101,General Physics,,,
+1096,Julia Castro,87,2026-08,PHYS1101,General Physics,,,
+1104,Marcos Nieves,87,2026-08,PHYS1101,General Physics,,,
+1119,Paola Sierra,87,2026-08,PHYS1101,General Physics,,,
+1143,Paola Navarro,87,2026-08,PHYS1101,General Physics,,,
+1166,Valeria Aponte,87,2026-08,PHYS1101,General Physics,,,
+1184,Emilio Rosado,87,2026-08,PHYS1101,General Physics,,,
+1246,Hugo Torres,87,2026-08,PHYS1101,General Physics,,,
+1253,Julia Burgos,87,2026-08,PHYS1101,General Physics,,,
+1254,Pablo Ayala,87,2026-08,PHYS1101,General Physics,,,
+1266,Adriana Matos,87,2026-08,PHYS1101,General Physics,,,
+1002,Hugo Rosario,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1007,Teresa Rosado,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1026,Isabel Soto,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1042,Daniel Reyes,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1062,Diego Figueroa,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1117,Omar Cabrera,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1129,Carlos Burgos,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1139,Omar Marrero,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1150,Daniel Navarro,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1182,Pedro Medina,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1193,Manuel Morales,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1206,Emilio Soto,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1214,Rafael Torres,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1256,Teresa Marrero,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1293,Paola Padilla,88,2026-08,PHYS2101,Electricity,105,Hugo Vargas,
+1023,Julia Cabrera,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1043,Eduardo Morales,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1045,Ana Torres,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1053,Nadia Delgado,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1056,Karla Figueroa,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1058,Omar Cruz,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1101,Isabel Ramos,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1127,Fernando Cabrera,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1190,Elena Lugo,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1195,Nadia Rosario,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1197,Bianca Aponte,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1200,Pablo Matos,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1218,Javier Otero,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1255,Javier Santiago,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1279,Laura Lugo,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1280,Fernando Morales,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1285,Eduardo Rivera,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1294,Valeria Nieves,89,2026-08,PHYS2101,Electricity,111,Emilio Torres,
+1028,Laura Rosado,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1036,Daniel Lugo,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1063,Miguel Cruz,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1074,Laura Reyes,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1077,Miguel Delgado,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1080,Natalia Torres,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1090,Isabel Quiles,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1135,Emilio Maldonado,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1174,Laura Matos,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1175,Alondra Figueroa,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1223,Fernando Vargas,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1246,Hugo Torres,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
+1258,Pablo Aponte,90,2026-08,PHYS3101,Optics,111,Emilio Torres,
