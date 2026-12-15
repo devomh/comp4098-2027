@@ -1,0 +1,25 @@
+course_code,title,credits,prereq_code
+COMP1101,Programming I,4,
+COMP2101,Programming II,3,COMP1101
+COMP3101,Data Structures,3,COMP2101
+COMP3201,Databases,3,COMP2101
+MATH1101,Precalculus,4,
+MATH2101,Calculus I,3,MATH1101
+MATH3101,Linear Algebra,3,MATH2101
+MATH3201,Statistics,3,MATH2101
+BIOL1101,General Biology,4,
+BIOL2101,Genetics,3,BIOL1101
+BIOL3101,Ecology,3,BIOL2101
+BIOL3201,Microbiology,3,BIOL2101
+CHEM1101,General Chemistry,4,
+CHEM2101,Organic Chemistry,3,CHEM1101
+CHEM3101,Biochemistry,3,CHEM2101
+CHEM3201,Analytical Chemistry,3,CHEM2101
+PHYS1101,General Physics,4,
+PHYS2101,Electricity,3,PHYS1101
+PHYS3101,Optics,3,PHYS2101
+PHYS3201,Astronomy,3,PHYS2101
+HIST1101,World History,4,
+HIST2101,History of Puerto Rico,3,HIST1101
+HIST3101,History of Science,3,HIST2101
+HIST3201,Oral History,3,HIST2101

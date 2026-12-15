@@ -1,0 +1,32 @@
+/* sql-exercise.css: SQL exercises checked in the page (decision 0069). Master copy in _design/assets/;
+   sql-exercise.lua inlines it on pages that use the block. The colours are guided-exercise.css's. */
+.sql-box { border: 1px solid #dee2e6; border-left: 5px solid #2780e3; border-radius: .25rem;
+  margin: 1rem 0; padding: .2rem .8rem .5rem; }
+.sql-title { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600;
+  margin: .3rem 0 .4rem; color: #2780e3; }
+.sql-title span { font-weight: 400; color: #6c757d; }
+.sql-box textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical;
+  font: .875em/1.5 SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  padding: .4rem .6rem; border: 1px solid #adb5bd; border-radius: .25rem; tab-size: 2; }
+.sql-actions { margin: .5rem 0 .2rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.sql-actions button { font: inherit; border: 1px solid #adb5bd; border-radius: .25rem;
+  background: #f8f9fa; padding: .2rem .7rem; cursor: pointer; }
+.sql-actions button:hover { background: #e9ecef; }
+.sql-box button:focus-visible, .sql-box textarea:focus-visible { outline: 2px solid #2780e3;
+  outline-offset: 2px; }
+.sql-message { margin: .3rem 0; min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sql-box[data-state="ok"] .sql-message { color: #2b7a0b; }
+.sql-box[data-state="no"] .sql-message, .sql-box[data-state="load"] .sql-message { color: #b02a37; }
+.sql-box[data-state="err"] .sql-message { color: #b02a37; font-size: .875em;
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+.sql-rows { overflow-x: auto; }
+.sql-rows table { width: auto; border-collapse: collapse; font-size: .9em; margin: .2rem 0 .4rem; }
+.sql-rows th, .sql-rows td { border: 1px solid #dee2e6; padding: .15rem .6rem; text-align: left;
+  white-space: pre; }
+.sql-rows th { background: #f8f9fa; }
+.sql-null { color: #6c757d; font-style: italic; }
+.sql-note { font-size: .9em; color: #6c757d; margin: 0 0 .3rem; }
+.sql-tests { list-style: none; margin: .2rem 0 .4rem; padding-left: 0; }
+.sql-tests li::before { display: inline-block; width: 1.4em; font-weight: 600; }
+.sql-tests .met::before { content: "\2713"; color: #2b7a0b; }
+.sql-tests .unmet::before { content: "\2717"; color: #b02a37; }

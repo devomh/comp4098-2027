@@ -1,0 +1,885 @@
+---
+title: "The Relational Model: exercises"
+unit: "I"
+lesson: 2
+type: exercises
+tags: [relational model, "NULL", superkey, candidate key, primary key, foreign key, referential integrity, SQL]
+difficulty: introductory
+---
+
+# The Relational Model: exercises
+
+> **Concept page:** [The Relational Model: Keys and References Between Tables](l02_concept_relational_model.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercise 3 goes **step by step**, and its button **Try another** gives you the same exercise
+with another table.
+
+Exercises 2, 4, 5 and 6 have a box, **Your SQL**. Write your query there. **Run** shows its rows, and **Check** compares them with the rows of the
+solution, not with the names of the columns or the form of the query: a different query that gives the same rows is right too. The database runs inside
+this page: there is nothing to install, and nothing is saved or sent. The other exercises are done by hand.
+
+A column, or a set of columns, **passes the test** when, on the rows there are, no value is missing and no value (for a set,
+no combination) is repeated ([section 2 of the concept page](l02_concept_relational_model.qmd#c2-test)).
+
+## Tables and missing values
+
+#### Exercise 1 (Basic)
+
+An online shop keeps its customers in a table. Here are the first three, printed twice. The first printout:
+
+| customer_id | name | email | town |
+|:--|:--|:--|:--|
+| 1 | Ana Cruz | ana@mail.example | Humacao |
+| 2 | Luis Vega | luis@mail.example | Caguas |
+| 3 | Marta Soto | `NULL` | Humacao |
+
+The second printout:
+
+| customer_id | name | email | town |
+|:--|:--|:--|:--|
+| 3 | Marta Soto | `NULL` | Humacao |
+| 1 | Ana Cruz | ana@mail.example | Humacao |
+| 2 | Luis Vega | luis@mail.example | Caguas |
+
+**(a)** In the words of the relational model, what is the table? What is one line of it? What is `town`? And "the towns where the shop delivers"?
+
+**(b)** Are the two printouts the same relation?
+
+**(c)** A program saves Luis's row again, exactly equal. Can a relation have it? Can an SQL table without a declared key? What can you no longer do?
+
+**(d)** Someone writes two addresses in Ana's `email`, with a comma between them. Which rule of the model does it break?
+
+::: {.solucion}
+**Answer:** (a) a relation, a tuple, an attribute, and the domain of `town`; (b) yes; (c) a relation cannot, an SQL table without a declared key can,
+and then you cannot tell one row from the other; (d) at most one value for each attribute.
+
+**(a)** The four words, beside the ones used for an SQL table:
+
+| In the shop | In the model | In SQL |
+|:------------|:------|:------|
+| the customers | relation | table |
+| one line | tuple | row |
+| `town` | attribute | column |
+| the towns where the shop delivers | domain of `town` | the values that the column may have |
+
+The domain is the set of values that `town` may take. It can have towns where no customer lives yet.
+
+**(b)** A relation is a **set** of tuples, and a set has no order. The two printouts have the same three tuples, so they are the same relation. "The first
+row" says something about a printout, not about Marta or Ana.
+
+**(c)** In a set an element is there or it is not: a relation cannot have two equal tuples. An SQL table without a declared key accepts the second row.
+Then the two rows have the same value in each column, so no set of columns identifies the rows. You cannot ask for one of the two and not the other.
+
+**(d)** A tuple holds at most one value for each attribute. For the database, the two addresses with their comma are one long text. A search with
+`email = 'ana@mail.example'` would not find Ana any more.
+:::
+
+#### Exercise 2 (Basic)
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE customers (customer_id INTEGER, name VARCHAR, email VARCHAR, town VARCHAR);
+INSERT INTO customers VALUES
+(1, 'Ana Cruz', 'ana@mail.example', 'Humacao'),
+(2, 'Luis Vega', 'luis@mail.example', 'Caguas'),
+(3, 'Marta Soto', NULL, 'Humacao'),
+(4, 'Pedro Lugo', 'family@mail.example', 'Ponce'),
+(5, 'Rosa Lugo', 'family@mail.example', 'Ponce'),
+(6, 'Luis Vega', 'lvega@mail.example', 'Ponce'),
+(7, 'Omar Cruz', NULL, 'Caguas'),
+(8, 'Eva Reyes', 'eva@mail.example', 'Caguas');
+CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, quantity INTEGER);
+INSERT INTO order_items VALUES
+(101, 11, 2),
+(101, 12, 1),
+(102, 11, 1),
+(103, 12, 1),
+(103, 12, 2),
+(103, 13, 1),
+(104, 14, 1),
+(105, 11, 3),
+(105, 14, 1);
+```
+:::
+
+This is the shop's whole table `customers`, as a form on its web page saved it. It has no declared key.
+
+| customer_id | name | email | town |
+|:--|:--|:--|:--|
+| 1 | Ana Cruz | ana@mail.example | Humacao |
+| 2 | Luis Vega | luis@mail.example | Caguas |
+| 3 | Marta Soto | `NULL` | Humacao |
+| 4 | Pedro Lugo | family@mail.example | Ponce |
+| 5 | Rosa Lugo | family@mail.example | Ponce |
+| 6 | Luis Vega | lvega@mail.example | Ponce |
+| 7 | Omar Cruz | `NULL` | Caguas |
+| 8 | Eva Reyes | eva@mail.example | Caguas |
+
+**(a)** Write a query that gives the number and the name of the customers with no e-mail. The order of the rows does not count.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT customer_id, name
+FROM customers
+```
+
+```{.sql .wrong}
+SELECT customer_id, name
+FROM customers
+WHERE email = NULL
+```
+
+```{.sql .wrong}
+SELECT customer_id, name
+FROM customers
+WHERE email = ''
+```
+:::
+
+**(b)** Someone asks for "everybody but Ana" with `WHERE email <> 'ana@mail.example'`. Who else is left out, and how would you write it?
+
+::: {.solucion}
+**Answer:** (a) Marta Soto, number 3, and Omar Cruz, number 7; (b) those same two, and `WHERE customer_id <> 1` keeps them.
+
+**(a)** A missing value is found with `IS NULL`:
+
+```sql
+SELECT customer_id, name
+FROM customers
+WHERE email IS NULL
+```
+
+~~~text
+customer_id  name
+3            Marta Soto
+7            Omar Cruz
+~~~
+
+Two conditions look right and give no rows:
+
+- `email = NULL`. A comparison with `NULL` is neither true nor false, and `WHERE` keeps only the rows whose condition is true.
+- `email = ''`. This looks for a text with no characters. A missing value is not a text.
+
+**(b)** For Marta and for Omar the condition compares `NULL` with a text. The comparison is not true, so `WHERE` leaves both out. The table has
+another column that tells Ana from the others and that no row lacks:
+
+```sql
+SELECT customer_id, name
+FROM customers
+WHERE customer_id <> 1
+```
+
+~~~text
+customer_id  name
+2            Luis Vega
+3            Marta Soto
+4            Pedro Lugo
+5            Rosa Lugo
+6            Luis Vega
+7            Omar Cruz
+8            Eva Reyes
+~~~
+
+You can also keep the first condition and add the missing ones. With `OR`, a row stays when at least one of the two conditions is true. This query gives
+the same seven rows:
+
+```sql
+SELECT customer_id, name
+FROM customers
+WHERE email <> 'ana@mail.example' OR email IS NULL
+```
+:::
+
+## What identifies a row
+
+#### Exercise 3 (Basic)
+
+:::::: {.variantes}
+::::: {.variante}
+The shop has two registers. The table `shifts` says who works at which one:
+
+| worker | day | register |
+|:--|:--|:--|
+| Ana | Mon | 1 |
+| Luis | Mon | 2 |
+| Ana | Tue | 1 |
+| Luis | Tue | 2 |
+| Ana | Wed | 2 |
+
+Suppose that these rows stand for all that may come. No column passes the test alone. Which are the candidate keys of the table? There can be more than one.
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Different pairs `{worker, day}`: [$5$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{day, register}`: [$5$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{worker, register}`: [$3$]{.casilla}
+:::
+
+::: {.paso}
+All the candidate keys of the table:
+
+- only `{worker, day}`
+
+  This is one of them, but do not stop at the first one you find. Look again at the second step.
+- only `{day, register}`
+
+  This is one of them, but another pair also has as many different values as the table has rows.
+- [both `{worker, day}` and `{day, register}`]{.correcta}
+- only `{worker, day, register}`
+
+  The three columns identify the rows, but one is to spare: without `register`, the other two still identify them.
+:::
+:::
+
+::: {.solucion}
+**Answer:** the pairs have $5$, $5$ and $3$ different values, and the table has $5$ rows. The candidate keys are `{worker, day}` and `{day, register}`.
+
+A set of columns identifies these rows when it has as many different values as there are rows. Write the pairs of each row, and count each one once:
+
+| Pair | Its different values | How many |
+|:-----|:-----------|:--|
+| `{worker, day}` | Ana Mon, Luis Mon, Ana Tue, Luis Tue, Ana Wed | $5$ |
+| `{day, register}` | Mon 1, Mon 2, Tue 1, Tue 2, Wed 2 | $5$ |
+| `{worker, register}` | Ana 1, Luis 2, Ana 2 | $3$ |
+
+1. `{worker, day}` and `{day, register}` have $5$ values for $5$ rows: both identify the rows.
+2. Neither has a column to spare, because no column passes alone. So both are candidate keys.
+3. `{worker, register}` has $3$ values for $5$ rows: Ana at register 1 repeats, and so does Luis at register 2. It is not a superkey.
+4. `{worker, day, register}` identifies the rows too, but it has a column to spare. It is a superkey, not a candidate key.
+:::
+:::::
+
+::::: {.variante}
+The shop has two registers. The table `shifts` says who works at which one:
+
+| worker | day | register |
+|:--|:--|:--|
+| Ana | Mon | 1 |
+| Ana | Mon | 2 |
+| Ana | Tue | 1 |
+| Luis | Tue | 2 |
+| Luis | Wed | 1 |
+
+Suppose that these rows stand for all that may come. No column passes the test alone. Which are the candidate keys of the table? There can be more than one.
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Different pairs `{worker, day}`: [$4$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{day, register}`: [$5$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{worker, register}`: [$4$]{.casilla}
+:::
+
+::: {.paso}
+All the candidate keys of the table:
+
+- only `{worker, day}`
+
+  On Monday Ana has two rows, one for each register, so this pair repeats.
+- [only `{day, register}`]{.correcta}
+- both `{worker, day}` and `{day, register}`
+
+  The first of the two has 4 different values for 5 rows, so one of them repeats.
+- only `{worker, day, register}`
+
+  The three columns identify the rows, but one is to spare: without `worker`, the other two still identify them.
+:::
+:::
+
+::: {.solucion}
+**Answer:** the pairs have $4$, $5$ and $4$ different values, and the table has $5$ rows. The only candidate key is `{day, register}`.
+
+| Pair | Its different values | How many |
+|:-----|:-----------|:--|
+| `{worker, day}` | Ana Mon, Ana Tue, Luis Tue, Luis Wed | $4$ |
+| `{day, register}` | Mon 1, Mon 2, Tue 1, Tue 2, Wed 1 | $5$ |
+| `{worker, register}` | Ana 1, Ana 2, Luis 2, Luis 1 | $4$ |
+
+1. `{day, register}` has $5$ values for $5$ rows: it identifies the rows. No column passes alone, so it has none to spare.
+2. `{worker, day}` and `{worker, register}` have $4$ values for $5$ rows: each one repeats a pair.
+3. The three columns identify the rows, with `worker` to spare. They are a superkey, not a candidate key.
+:::
+:::::
+
+::::: {.variante}
+The shop has two registers. The table `shifts` says who works at which one:
+
+| worker | day | register |
+|:--|:--|:--|
+| Ana | Mon | 1 |
+| Ana | Mon | 2 |
+| Luis | Mon | 1 |
+| Ana | Tue | 1 |
+| Luis | Tue | 1 |
+
+Suppose that these rows stand for all that may come. No column passes the test alone. Which are the candidate keys of the table? There can be more than one.
+
+::: {.guiado title="Step by step"}
+::: {.paso}
+Different pairs `{worker, day}`: [$4$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{day, register}`: [$3$]{.casilla}
+:::
+
+::: {.paso}
+Different pairs `{worker, register}`: [$3$]{.casilla}
+:::
+
+::: {.paso}
+All the candidate keys of the table:
+
+- only `{worker, day}`
+
+  On Monday Ana has two rows, one for each register, so this pair repeats.
+- only `{day, register}`
+
+  On Monday Ana and Luis share register 1, so this pair repeats.
+- both `{worker, day}` and `{day, register}`
+
+  Neither has 5 different values, so neither identifies the 5 rows.
+- [only `{worker, day, register}`]{.correcta}
+:::
+:::
+
+::: {.solucion}
+**Answer:** the pairs have $4$, $3$ and $3$ different values, and the table has $5$ rows. The only candidate key is `{worker, day, register}`.
+
+| Pair | Its different values | How many |
+|:-----|:-----------|:--|
+| `{worker, day}` | Ana Mon, Luis Mon, Ana Tue, Luis Tue | $4$ |
+| `{day, register}` | Mon 1, Mon 2, Tue 1 | $3$ |
+| `{worker, register}` | Ana 1, Ana 2, Luis 1 | $3$ |
+
+1. No pair has $5$ values for the $5$ rows, so no pair identifies the rows.
+2. The three columns together do: no row is equal to another.
+3. Take out any of the three columns, and the pair that is left repeats. None is to spare, so the three columns are a candidate key here.
+:::
+:::::
+::::::
+
+#### Exercise 4 (Intermediate)
+
+The table is `customers`, of [Exercise 2](#exercise-2-basic).
+
+**(a)** Write a query that gives one row with three numbers, in this order: the customers, the different names and the different e-mails.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT COUNT(*) AS n
+FROM customers
+```
+
+```{.sql .wrong}
+SELECT COUNT(*) AS n,
+       COUNT(name) AS names,
+       COUNT(email) AS emails
+FROM customers
+```
+:::
+
+**(b)** Does either of the two columns, `name` or `email`, pass the test?
+
+**(c)** From this row alone, can you tell if e-mails are repeated or missing? With the result of Exercise 2: of the 3 that $8 - 5$
+counts, how many are rows with no e-mail, and how many are extra copies of an e-mail already counted?
+
+::: {.solucion}
+**Answer:** (a) 8 customers, 7 different names and 5 different e-mails; (b) no; (c) no, not from this row; with Exercise 2, two rows have
+no e-mail and one is an extra copy of an e-mail.
+
+**(a)** `COUNT(DISTINCT x)` counts each value once, and does not count `NULL`:
+
+```sql
+SELECT COUNT(*) AS n,
+       COUNT(DISTINCT name) AS names,
+       COUNT(DISTINCT email) AS emails
+FROM customers
+```
+
+~~~text
+n  names  emails
+8  7      5
+~~~
+
+Without `DISTINCT`, `COUNT(email)` counts the e-mails written, and the repeated one counts twice. It gives 6 here.
+
+**(b)** A column passes when its number is equal to `n`. Both numbers are smaller than 8.
+
+**(c)** The difference, $8 - 5 = 3$, adds the two causes. Missing e-mails and repeated ones make it grow in the same way. You need another query to separate
+them. Exercise 2 found two customers without an e-mail, so one more is a repeat. The 3 splits as $2 + 1$: two rows with no
+e-mail, and one extra copy: an e-mail written in two rows counts once. Exercise 5 finds which one.
+:::
+
+#### Exercise 5 (Intermediate)
+
+The table is `customers`, of [Exercise 2](#exercise-2-basic).
+
+**(a)** Write a query that gives each e-mail that is not missing and the number of customers who have it, the largest number first. Put ties in the order of the
+e-mail. The order of the rows counts.
+
+::: {.sql-box engine=duckdb data=shop ordered=yes}
+```sql
+SELECT email
+FROM customers
+```
+
+```{.sql .wrong}
+SELECT email, COUNT(*) AS n
+FROM customers
+GROUP BY email
+ORDER BY n DESC, email
+```
+
+```{.sql .wrong}
+SELECT email, COUNT(*) AS n
+FROM customers
+WHERE email IS NOT NULL
+GROUP BY email, name
+ORDER BY n DESC, email
+```
+
+```{.sql .wrong}
+SELECT email, COUNT(*) AS n
+FROM customers
+WHERE email IS NOT NULL
+GROUP BY email
+ORDER BY n, email
+```
+:::
+
+**(b)** Is the shared e-mail a mistake? What does it say about `email` as a key of `customers`?
+
+::: {.solucion}
+**Answer:** (a) `family@mail.example` has 2 customers, and each of the other four has 1; (b) it is not a mistake by itself, and if the shop has no rule against
+it, `email` is not a key.
+
+**(a)** One group for each e-mail, with the largest first:
+
+```sql
+SELECT email, COUNT(*) AS n
+FROM customers
+WHERE email IS NOT NULL
+GROUP BY email
+ORDER BY n DESC, email
+```
+
+~~~text
+email                n
+family@mail.example  2
+ana@mail.example     1
+eva@mail.example     1
+luis@mail.example    1
+lvega@mail.example   1
+~~~
+
+Two changes spoil this query:
+
+- **Without the `WHERE`,** `GROUP BY` puts the two missing e-mails in one group. It looks like one more e-mail with two customers.
+- **With `GROUP BY email, name`,** Pedro and Rosa are in two groups of one row, and the repeat disappears. Group by what you want to test, and by nothing else.
+
+**(b)** Pedro Lugo and Rosa Lugo may live in one home and share an address. The query shows the repeat. It cannot say if the repeat is an error: that depends on the
+shop's rules. If no rule forbids a shared e-mail, these two rows are right, and `email` is not a key. Nothing done with the two missing e-mails changes that.
+:::
+
+#### Exercise 6 (Advanced)
+
+The table `order_items` has one row for each line of an order. Another form of the shop's web page saved it, also with no declared key:
+
+| order_id | product_id | quantity |
+|:--|:--|:--|
+| 101 | 11 | 2 |
+| 101 | 12 | 1 |
+| 102 | 11 | 1 |
+| 103 | 12 | 1 |
+| 103 | 12 | 2 |
+| 103 | 13 | 1 |
+| 104 | 14 | 1 |
+| 105 | 11 | 3 |
+| 105 | 14 | 1 |
+
+The shop wants `{order_id, product_id}` as the primary key.
+
+**(a)** Write a query that gives the pair that repeats most and its number of rows: one row, with `order_id`, `product_id` and the number.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT order_id, COUNT(*) AS n
+FROM order_items
+GROUP BY order_id
+```
+
+```{.sql .wrong}
+SELECT order_id, product_id, COUNT(*) AS n
+FROM order_items
+GROUP BY order_id, product_id, quantity
+ORDER BY n DESC, order_id, product_id
+LIMIT 1
+```
+
+```{.sql .wrong}
+SELECT order_id, product_id, COUNT(*) AS n
+FROM order_items
+GROUP BY order_id, product_id
+ORDER BY n, order_id, product_id
+LIMIT 1
+```
+:::
+
+**(b)** A colleague adds `quantity`: "now nothing repeats, so the three columns are the key". Answer her.
+
+**(c)** What must the shop decide first?
+
+::: {.solucion}
+**Answer:** (a) order 103 and product 12, in 2 rows; (b) the three columns pass today, but no rule of the shop keeps them without repeats; (c) what a second line
+of the same product means.
+
+**(a)** One group for each pair, the largest first, and only the first row:
+
+```sql
+SELECT order_id, product_id, COUNT(*) AS n
+FROM order_items
+GROUP BY order_id, product_id
+ORDER BY n DESC
+LIMIT 1
+```
+
+~~~text
+order_id  product_id  n
+103       12          2
+~~~
+
+The result has one row, so there is no order to check. The pair repeats, so it does not pass the test.
+
+**(b)** With `quantity` the nine rows are different, so the three columns pass the test **today**. Tomorrow order 102 may get product 12
+in two lines of one unit each. Those two lines would be equal, and they break no rule of the shop. Do not add columns until the test passes: that gives you a set
+of columns that no rule keeps without repeats.
+
+**(c)** The shop must say what a second line of the same product means. There are two good designs:
+
+- **It is the same purchase.** Then the two lines of order 103 are one row, with $1 + 2 = 3$ units. If this is the rule, and every line has its order and its product, the pair
+  `{order_id, product_id}` is a key.
+- **Each line matters.** For example, one of the two is a gift. Then each line of an order gets a number, in a new column `line`, and the key is `{order_id, line}`.
+
+The query found the question. Only the shop can answer it.
+:::
+
+#### Exercise 7 (Advanced)
+
+The shop's table `products`, with the price in dollars:
+
+| product_id | name | price |
+|:--|:--|:--|
+| 11 | Notebook | 4 |
+| 12 | Pen | 1 |
+| 13 | Chess set | 30 |
+| 14 | Novel | 18 |
+
+Each of its three columns passes the test. Say if each statement is true or false, and why.
+
+1. `price` is a good primary key for `products`, since it passes.
+2. If a column fails the test and every row is right, the column is not a candidate key.
+3. In a table with no rows every column passes, so any of them will do as the primary key.
+4. If `{product_id}` is a superkey, so is `{product_id, price}`.
+5. A table with two equal rows has no superkey.
+
+Then choose the primary key of `products`, and the one of `customers`, of [Exercise 2](#exercise-2-basic). Give a reason that will still hold next year.
+
+::: {.solucion}
+**Answer:** 1 false, 2 true, 3 false, 4 true, 5 true. The primary keys are `product_id` and `customer_id`.
+
+1. **False.** There are 4 prices for 4 rows, but tomorrow two products may cost the same, and no rule forbids it. A passed test only says that no row of today is
+   against the column.
+2. **True.** The column repeats a value, or lacks one, in rows that are right. So the rules allow it to happen. In `customers`, `name` has 7 different values for 8
+   rows, and the two customers called Luis Vega are both real.
+3. **False.** They pass because there is no row to be against them: 0 rows and 0 different values. On an empty table the test says nothing, and the choice depends
+   on the rules.
+4. **True.** If two rows never share a `product_id`, they never share a `product_id` and a `price` together. It is a superkey with `price` to spare, so it
+   is not a candidate key.
+5. **True.** The two rows are equal in all the columns, so they are equal in any set of them. Even all the columns together repeat.
+
+**The choice.** `product_id` and `customer_id`: the shop gives each number once, so the next rows will not repeat it, and every row has one. `name` is not a good
+choice in either table. Two customers already share a name, and the name of a product can change.
+
+The typical error is to choose by the test alone. In `products` it cannot separate the three columns, since all of them pass.
+:::
+
+## Rows that point to rows
+
+#### Exercise 8 (Intermediate)
+
+Another shop has its own `products`, and it buys them from suppliers. These are its definitions
+([section 3 of the concept page](l02_concept_relational_model.qmd#c3-read) shows how to read them):
+
+```sql
+CREATE TABLE suppliers (
+    supplier_id INTEGER PRIMARY KEY,
+    name VARCHAR
+);
+CREATE TABLE products (
+    product_id INTEGER PRIMARY KEY,
+    name VARCHAR,
+    supplier_id INTEGER,
+    FOREIGN KEY (supplier_id) REFERENCES suppliers (supplier_id)
+);
+CREATE TABLE stock (
+    product_id INTEGER,
+    warehouse VARCHAR,
+    units INTEGER,
+    PRIMARY KEY (product_id, warehouse),
+    FOREIGN KEY (product_id) REFERENCES products (product_id)
+);
+```
+
+And these are its rows. The table `suppliers`:
+
+| supplier_id | name |
+|:--|:--|
+| 1 | Norte |
+| 2 | Isla |
+| 3 | Mar |
+
+The table `products`:
+
+| product_id | name | supplier_id |
+|:--|:--|:--|
+| 21 | Notebook | 1 |
+| 22 | Pen | 1 |
+| 23 | Chess set | 2 |
+
+The table `stock`:
+
+| product_id | warehouse | units |
+|:--|:--|:--|
+| 21 | Caguas | 40 |
+| 21 | Ponce | 15 |
+| 22 | Caguas | 200 |
+
+**(a)** What is the primary key of each table? Where does each foreign key point?
+
+**(b)** Take each change by itself, on these rows. Is it accepted or refused? If it is refused, by which key?
+
+1. `INSERT INTO products VALUES (22, 'Pencil', 2)`
+2. `INSERT INTO products VALUES (24, 'Pencil', NULL)`
+3. `INSERT INTO products VALUES (24, 'Pencil', 7)`
+4. `INSERT INTO products VALUES (24, 'Pen', 1)`
+5. `INSERT INTO stock VALUES (22, 'Ponce', 0)`
+6. `INSERT INTO stock VALUES (21, 'Ponce', 25)`
+7. `DELETE FROM suppliers WHERE supplier_id = 1`
+8. `DELETE FROM suppliers WHERE supplier_id = 3`
+
+::: {.solucion}
+**Answer:** (a) the primary keys are `{supplier_id}`, `{product_id}` and `{product_id, warehouse}`; `products` points to `suppliers`, and `stock` points to
+`products`; (b) changes 2, 4, 5 and 8 are accepted; 1 and 6 are refused by the primary key, and 3 and 7 by the foreign key.
+
+**(a)** One primary key for each table, and two foreign keys:
+
+| Table | Primary key | Foreign key |
+|:------|:--------|:----------|
+| `suppliers` | `{supplier_id}` | none |
+| `products` | `{product_id}` | `supplier_id`, to `suppliers` |
+| `stock` | `{product_id, warehouse}` | `product_id`, to `products` |
+
+**(b)** For an `INSERT`, look at the primary key of its table, and then at the foreign key. For a `DELETE`, look for the rows that point to the one that leaves.
+
+| Change | The database | Why |
+|:---|:-----------|:-------------------|
+| 1 | refused by the primary key | Number 22 is taken. |
+| 2 | accepted | `NULL` points to nobody, and this table does not forbid it. |
+| 3 | refused by the foreign key | The value 7 is not in `suppliers`. |
+| 4 | accepted | The name repeats, and no declared rule forbids it. |
+| 5 | accepted | The pair 22, Ponce is new. |
+| 6 | refused by the primary key | The pair 21, Ponce is there. To correct the units, change that row. |
+| 7 | refused by the foreign key | Products 21 and 22 point to supplier 1. |
+| 8 | accepted | No product points to supplier 3. |
+
+Changes 4 and 5 are the ones where common sense can fail you. In 5 the number 22 repeats, but the key is the pair, and the pair does not. In 4 a second product called Pen looks
+like a mistake, but the database knows only the rules that were declared.
+[Step 4 of the lab](l02_lab_relational_model.md) tries changes like these on the tables of the university.
+:::
+
+#### Exercise 9 (Advanced)
+
+The shop of [Exercise 2](#exercise-2-basic) receives its `orders` in a file with no declared rule. Its customers are the eight printed there.
+
+| order_id | ordered_on | customer_id |
+|:--|:--|:--|
+| 101 | 2026-04-01 | 1 |
+| 102 | 2026-04-01 | 4 |
+| 103 | 2026-04-02 | 1 |
+| 104 | 2026-04-02 | `NULL` |
+| 105 | 2026-04-03 | 9 |
+| 106 | 2026-04-03 | 5 |
+
+**(a)** Which orders lead to no customer? Which of them break referential integrity?
+
+**(b)** The shop declares its keys: `order_id` in `orders`, `customer_id` in `customers`, and a foreign key from `orders` to `customers`. Then it loads the orders
+one by one. What is refused? Give two repairs, and say what each one claims.
+
+**(c)** The refused order is saved with `NULL` in its `customer_id`. Then someone deletes customer 5, and after that customer 8. What happens each time?
+
+**(d)** Order 103 was really customer 2's. Which key notices?
+
+::: {.solucion}
+**Answer:** (a) 104 and 105, and only 105 breaks it; (b) order 105; find the right number, or write `NULL`; (c) the first deletion is refused and the second one is
+accepted; (d) none.
+
+**(a)** Order 104 has `NULL`, which points to nobody. The buyer had no account, for example. Order 105 has the value 9, and no customer has that number. Referential
+integrity asks that every foreign key that is not `NULL` points to a row that exists, so it is broken by 105 and not by 104.
+
+**(b)** The foreign key refuses order 105, and the other five enter. Each repair says something about the world:
+
+- **Find the right number.** It claims that the 9 was a typing error, and that the buyer is one of the customers in the table.
+- **Write `NULL`.** It claims that the buyer is not known.
+
+A third way makes the message go away: add a customer 9 with an invented name. That makes the data false. The table would then claim that a person exists, and nobody
+knows that person.
+
+**(c)** Customer 5 is not deleted: order 106 points to that row. Customer 8 is deleted, because no order points to it.
+
+**(d)** None. Customer 1 exists and order number 103 is not repeated, so every declared rule holds. A foreign key checks that the row it points to exists, not that it is
+the right one.
+:::
+
+## In another place
+
+#### Exercise 10 (Advanced)
+
+Two clinics join their patients in one table, with the same columns. The data is invented. The file of the clinic North:
+
+| patient_id | birth_year | weight_kg |
+|:--|:--|:--|
+| 1 | 1980 | 70.5 |
+| 2 | 1955 | 82 |
+| 3 | 1990 | 61.5 |
+
+The file of the clinic South:
+
+| patient_id | birth_year | weight_kg |
+|:--|:--|:--|
+| 1 | 2001 | 55 |
+| 2 | 1972 | 90 |
+
+**(a)** In each file, `patient_id` passes the test. How many rows does the new table have, and how many different values of `patient_id`?
+
+**(b)** A query with `GROUP BY patient_id` gives these average weights:
+
+| patient_id | average weight, kg |
+|:--|:--|
+| 1 | 62.75 |
+| 2 | 86 |
+| 3 | 61.5 |
+
+What is wrong with the first one? Is there a message?
+
+**(c)** What had to be added to each file before joining them? If each clinic gives every patient a number and never repeats one, what is the key then? Does it have a column to spare?
+
+**(d)** Someone numbers the patients of South 4 and 5 instead, and `patient_id` passes the test. Would you keep it as the key?
+
+**(e)** One person is a patient of both clinics. How many rows does that person have, with your key of part (c)? What does that key identify?
+
+::: {.solucion}
+**Answer:** (a) 5 rows and 3 different numbers; (b) it mixes two people, and there is no message; (c) a column `clinic`; the key is `{clinic, patient_id}`, with no column
+to spare; (d) no; (e) two rows: the key identifies a clinic's record, not a person.
+
+**(a)** There are $3 + 2 = 5$ rows. The numbers 1 and 2 are in both files, so the different ones are 1, 2 and 3.
+
+**(b)** The average of number 1 joins a patient of North and one of South:
+
+$$
+\begin{aligned}
+\frac{70.5 + 55}{2} &= 62.75 && \text{kilograms, of two different people}
+\end{aligned}
+$$
+
+Nobody has that weight. The query is correct SQL, so the database answers with no message. The 86 of number 2 has the same problem.
+
+**(c)** A column `clinic`, with the value North or South in each row. Each clinic gives every patient a number and never repeats one, so the pair `{clinic, patient_id}` identifies the rows. It has no column
+to spare: `clinic` repeats in the patients of one clinic, and `patient_id` repeats between the two.
+
+`birth_year` also passes today, with five different years. It is a bad choice: two patients may be born in the same year, and no rule forbids it.
+
+**(d)** No. The test passes on the rows of today, but each clinic gives numbers on its own. The next patient of North gets number 4, which South already uses.
+
+**(e)** Two rows, one for each clinic, and the key accepts both. It identifies the **record** that a clinic has of a patient. To count people, the table needs something that
+identifies a person in both places.
+:::
+
+## Special cases and common errors
+
+The first three errors use the shop's table `customers`, of [Exercise 2](#exercise-2-basic).
+
+::: {.error-comun}
+**Two counts that forget the same rows.** A student compares the e-mails written with the different ones:
+
+```sql
+SELECT COUNT(email) AS written, COUNT(DISTINCT email) AS emails
+FROM customers
+```
+
+Incorrect: neither of the two counts `NULL`. They are equal when no e-mail repeats, even if half of them are missing. On this table they
+give 6 and 5, so they differ, and the method reaches the right verdict by luck. On the customers of Humacao it is fooled:
+
+```sql
+SELECT COUNT(email) AS written, COUNT(DISTINCT email) AS emails
+FROM customers
+WHERE town = 'Humacao'
+```
+
+~~~text
+written  emails
+1        1
+~~~
+
+The two are equal, and yet one of the 2 customers of Humacao, Marta Soto, has no e-mail. Compare with the number of rows:
+
+```sql
+SELECT COUNT(*) AS n, COUNT(DISTINCT email) AS emails
+FROM customers
+```
+
+~~~text
+n  emails
+8  5
+~~~
+
+The column passes when these two are equal.
+:::
+
+::: {.error-comun}
+**A value in place of a missing one.** To make `email` pass, someone writes `'none'` for each customer without an e-mail. In a foreign key, someone writes 0.
+
+Incorrect: two rows with `'none'` are a repeat, so the column still fails. Now it also has a text that is not an e-mail, and `IS NULL` no longer finds it. A foreign key
+with 0 points to a customer who does not exist, and the database refuses it.
+
+Leave `NULL` where a value is missing. If a column can lack a value, look for the primary key in another one.
+:::
+
+::: {.error-comun}
+**Deleting the rows that fail.** A query finds two customers called Luis Vega. Someone deletes one of them, and then `name` passes.
+
+Incorrect: the two are different customers, with two e-mails and two towns. A repeat can also be the only sign that a file was loaded twice, and after the deletion that sign
+is gone.
+
+Find out first why the value repeats. If the rows are right, the column is not a key, and the rows stay.
+:::
+
+::: {.error-comun}
+**One column at a time, and then no key.** A student tests each column of `shifts`, the first table of [Exercise 3](#exercise-3-basic). None passes, and the student writes that the
+table has no key.
+
+Incorrect: a key can have several columns. There, `worker` has 2 different values for 5 rows and `day` has 3, but the pair `{worker, day}` has 5.
+
+When no column passes alone, test the pairs, and then the larger sets. If no row repeats whole and no value is missing, all the columns together always pass.
+:::

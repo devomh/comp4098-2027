@@ -1,0 +1,22 @@
+university/ - the course's university: seven tables, one CSV file each (the course's one copy)
+
+Source:   invented for COMP 4098 by COMP4098/_probes/l02_data.py (random seed 4098). No person, e-mail address or
+          telephone number is real: the addresses end in campus.example, and the numbers are 555-0100 to 555-0199,
+          both reserved for examples.
+License:  CC-BY-4.0, as the rest of the course.
+Schema:   adapted from the course's 2026 edition (github.com/devomh/comp4098-2026 at 76966b1,
+          week_04/assets/university_schema.sql); new: the table sections, and an enrollment is in a section.
+Files:
+  departments.csv          6 rows  SHA-256 f372a1abbb48875f3bc6614f1a540f35c840d7143838b8a52ed9f8fc23c05a3f
+  professors.csv          24 rows  SHA-256 bf4582561f12c09fdaf6e4239bec8b298a0cae4178aa5db903e645804bc49ae7
+  courses.csv             24 rows  SHA-256 2d71e7c45bdd8b3d01bf8a6c2340e9176539fbc1e080faf87a79150fe8dedaf1
+  students.csv           300 rows  SHA-256 8474e1a34df79154a03526277a5ddba57098d52affb02536157bc25831647184
+  sections.csv            90 rows  SHA-256 d80a621d72e225acc02394b9cd02ebf5d2cfa14ab6c49650b64f48218ae0d814
+  enrollments.csv      1,388 rows  SHA-256 bf41864cbae63ed7f3f4c3de0f40e70a9b1f8ec38fc630f832edd92c988c6b6f
+  student_phones.csv     149 rows  SHA-256 c1fbbcb75672d899e19589b494e959aa171391fae8bc8a899de1f0634cde7ed8
+Missing:  an empty field: an e-mail address not given yet, a section without a professor yet, a course without a
+          prerequisite, a grade not given yet (every enrollment of the term 2026-08).
+Terms:    the month in which the term begins: 2025-08, 2026-01, 2026-08. They are kept as text.
+True of the rows: every key and reference of the schema holds; no section has more students than its capacity.
+          Not checked: that a student passed the prerequisite.
+Used by:  L02 (first use). Later lessons load these same files from the course's public repository.
