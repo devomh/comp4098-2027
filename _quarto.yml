@@ -38,5 +38,6 @@ format:
       - assets/sql-cells.lua
       - assets/guided-exercise.lua
       - assets/math-nowrap.lua
+      - assets/dot-size.lua
 execute:
   freeze: auto

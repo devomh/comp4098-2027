@@ -1,0 +1,711 @@
+---
+title: "Entity-Relationship Modeling: exercises"
+unit: "I"
+lesson: 3
+type: exercises
+tags: [entity-relationship model, entity, attribute, relationship, cardinality, participation, crow's foot, weak entity, SQL]
+difficulty: introductory
+---
+
+# Entity-Relationship Modeling: exercises
+
+> **Concept page:** [Entity-Relationship Modeling: Entities, Relationships and Cardinality](l03_concept_er_modeling.qmd). Read it first.
+
+Try each exercise before you open its solution. A relationship is written as a line in Mermaid's syntax, as on the concept page and in the
+lab: `PROFESSOR |o..o{ SECTION : teaches`. The verb is read from the left box to the right one. Here you write the lines by hand; the lab
+draws them.
+
+The marks beside a box count that box's entities, for one entity of the box at the other end. The inner mark, toward the middle of the line,
+is the minimum; the outer one, next to the box, is the maximum ([section 2 of the concept page](l03_concept_er_modeling.qmd#c2-crowsfoot)).
+
+Exercises 4, 5 and 6 have a box, **Your SQL**. Write your query there. **Run** shows its rows, and **Check** compares them with the rows of the
+solution, not with the names of the columns or the form of the query: a different query that gives the same rows is right too. The database runs inside
+this page: there is nothing to install, and nothing is saved or sent. The other exercises are done by hand.
+
+## From a description to a model
+
+#### Exercise 1 (Basic)
+
+The shop's description:
+
+> The shop gives each customer a number and keeps a name, a delivery address (street, town, zip code) and any number of telephones. A guest buys
+> with no account. An order has a number, a date and the customer who placed it, if any; its total is the sum of its lines. Its lines are
+> numbered 1, 2, ... in each order; a line has one product, a quantity and the price paid for each unit, which can differ from the product's
+> price today. A product has a number, a name and a price.
+
+**(a)** Find its entity types, with their attributes, and its relationships, each with its verb.
+
+**(b)** Give the kind of each attribute: key, composite, multivalued, derived, or none of these.
+
+**(c)** "Guest" and "total": is each an entity, an attribute, or neither?
+
+::: {.solucion}
+**Answer:** (a) Four entity types, CUSTOMER, ORDER, ORDER_LINE and PRODUCT, and three relationships: a customer `places` an order, an order
+`contains` its lines, and a line `orders` a product. (b) The keys are the customer, order and product numbers; `line` identifies a line only
+inside its order ([Exercise 7 of the exercise page](#exercise-7-advanced)); the address is composite (street, town, zip code); the telephones
+are multivalued; the total is derived. The names, the date, the price, the quantity and the price paid are none of the four kinds, and the
+last two are the line's. (c) A guest is an order with no customer; the total is a derived attribute of ORDER.
+
+**(a)** Look for the things the shop keeps facts about, each with many of its kind: customers, orders, the lines of an order, products. Each
+becomes an entity type, in capitals and singular. The other nouns are facts about one of them: an address, a telephone, a date and a price
+are not things the shop numbers and describes on their own. An entity for each noun is the common slip here.
+
+The four boxes, with their attributes as text, the key first:
+
+~~~text
+CUSTOMER     customer_id, name, address (street, town, zip), {phone}
+ORDER        order_id, ordered_on, /total
+ORDER_LINE   line, quantity, price_paid
+PRODUCT      product_id, name, price
+~~~
+
+No box holds another entity's number: who placed an order is said by a relationship, not by an attribute of ORDER. The description links the
+entities three times, each read from the left box to the right one:
+
+- CUSTOMER `places` ORDER: the customer who placed it.
+- ORDER `contains` ORDER_LINE: its lines.
+- ORDER_LINE `orders` PRODUCT: a line has one product.
+
+**(b)** Each attribute against the four kinds
+([section 1 of the concept page](l03_concept_er_modeling.qmd#c1-kinds)):
+
+| Attribute | Box | Kind |
+|---|---|---|
+| customer_id, order_id, product_id | CUSTOMER, ORDER, PRODUCT | key: the shop gives each one its own number |
+| line | ORDER_LINE | identifies a line only together with its order |
+| address (street, town, zip) | CUSTOMER | composite: three parts |
+| {phone} | CUSTOMER | multivalued: any number of telephones |
+| /total | ORDER | derived: the sum of its lines |
+| name (CUSTOMER, PRODUCT), ordered_on (ORDER), price (PRODUCT) | named in parentheses | none of the four |
+| quantity, price_paid | ORDER_LINE | none of the four |
+
+The price paid goes in ORDER_LINE, not in PRODUCT: it is paid once, in one line, and it can differ from the product's price today
+([Exercise 9 of the exercise page](#exercise-9-advanced)).
+
+**(c)** The shop keeps nothing about a guest: no number, no name. "A guest buys with no account" says that an order may have no customer, so a
+guest is not an entity type: it is an order with no customer. The total is a fact about one order, computed from its lines: a derived attribute
+of ORDER, `/total`.
+:::
+
+## Lines and marks
+
+#### Exercise 2 (Basic)
+
+Five lines of a shop:
+
+```text
+CUSTOMER |o..o{ ORDER : places
+SUPPLIER }|..o{ PRODUCT : supplies
+ORDER_LINE }o..|| PRODUCT : orders
+CUSTOMER ||..o| LOYALTY_CARD : holds
+EMPLOYEE |o..o{ EMPLOYEE : supervises
+```
+
+**(a)** Read each line in two sentences, one from each box: at least how many, and at most how many. In the last line, name the two roles.
+
+**(b)** Give the ratio of each line.
+
+**(c)** Which line is many-to-many, and what does it allow a product?
+
+::: {.solucion}
+**Answer:** (a) The ten readings, "for one ..., at least and at most how many ...":
+
+| Line | For one | How many | At least | At most |
+|---|---|---|---|---|
+| places | ORDER | CUSTOMER | 0 | 1 |
+| places | CUSTOMER | ORDER | 0 | many |
+| supplies | PRODUCT | SUPPLIER | 1 | many |
+| supplies | SUPPLIER | PRODUCT | 0 | many |
+| orders | PRODUCT | ORDER_LINE | 0 | many |
+| orders | ORDER_LINE | PRODUCT | 1 | 1 |
+| holds | LOYALTY_CARD | CUSTOMER | 1 | 1 |
+| holds | CUSTOMER | LOYALTY_CARD | 0 | 1 |
+| supervises | EMPLOYEE (supervised) | EMPLOYEE (supervisor) | 0 | 1 |
+| supervises | EMPLOYEE (supervisor) | EMPLOYEE (supervised) | 0 | many |
+
+In `supervises` the left EMPLOYEE is the supervisor: an employee has at most one supervisor, and a supervisor supervises any number of
+employees, also none. (b) 1:N, M:N, 1:N, 1:1, 1:N. (c) `supplies`: a product has one or more suppliers.
+
+**(a)** Take the first line, `CUSTOMER |o..o{ ORDER : places`. The marks `|o` stand beside CUSTOMER, so they count customers, for one order
+at the other end. The inner mark, `o`, is the minimum, zero; the outer one, `|`, is the maximum, one. In one sentence: an order is placed by at
+least zero customers and at most one. The marks `o{` stand beside ORDER and count orders, for one customer: at least zero, at most many. A
+customer places any number of orders, also none.
+
+The slip to avoid is reading an end from its own box: `|o` is not "a customer places zero or one orders". The marks beside CUSTOMER answer the
+question asked from ORDER.
+
+The other lines are read the same way:
+
+- `supplies`: a product has at least one supplier and may have many (`}|` beside SUPPLIER); a supplier supplies any number of products, also
+  none (`o{` beside PRODUCT).
+- `orders`: a line orders exactly one product (`||` beside PRODUCT); a product is in any number of lines, also none (`}o` beside ORDER_LINE).
+- `holds`: a loyalty card is held by exactly one customer (`||` beside CUSTOMER); a customer holds at most one card, also none (`o|` beside
+  LOYALTY_CARD).
+- `supervises`: the verb is read from the left box, so the left EMPLOYEE supervises the right one. For one supervised employee, the marks
+  `|o` count supervisors: at most one, also none. For one supervisor, the marks `o{` count the employees supervised: any number, also none.
+
+**(b)** The ratio takes the two maxima. In `places`, at most one customer and at most many orders: 1:N, with CUSTOMER the "one" side. In the
+same way `orders` is 1:N with PRODUCT the "one" side, and `supervises` is 1:N with the supervisor the "one" side. `supplies` has many both
+ways, M:N; `holds` has one both ways, 1:1.
+
+**(c)** Only `supplies` has many at both ends. A product has one or more suppliers: it must have one, and may have several.
+:::
+
+#### Exercise 3 (Intermediate)
+
+The shop's deliveries. Write each rule as a line, with the boxes in the order given, and give its ratio.
+
+1. ORDER, PACKAGE: an order ships in one or more packages; a package is of exactly one order.
+2. COURIER, PACKAGE: a courier carries any number of packages, also none; a package gets one courier when it leaves, none before.
+3. ORDER, COUPON: an order uses at most one coupon; a coupon can be used in any number of orders, also none.
+4. WISH_LIST, PRODUCT: a wish list holds one or more products; a product is in any number of wish lists, also none.
+5. CUSTOMER, WISH_LIST: a customer keeps at most one wish list; each wish list is of exactly one customer.
+
+::: {.solucion}
+**Answer:**
+
+```text
+ORDER ||..|{ PACKAGE : ships
+COURIER |o..o{ PACKAGE : carries
+ORDER }o..o| COUPON : uses
+WISH_LIST }o..|{ PRODUCT : holds
+CUSTOMER ||..o| WISH_LIST : keeps
+```
+
+The ratios are 1:N, 1:N, 1:N, M:N and 1:1. Any verb read from the left box to the right one is right too.
+
+Each half of a rule counts the entities of one box, so its marks go beside that box. For rule 1, "an order ships in one or more packages"
+counts packages: `|{` beside PACKAGE. "A package is of exactly one order" counts orders: `||` beside ORDER. The maxima are one order and many
+packages, so the line is 1:N, with ORDER the "one" side.
+
+In rule 2 a package has a courier only once it leaves, so the minimum beside COURIER is zero: `|o`. Rules 4 and 5 follow the same way: in
+rule 4 a wish list must hold a product, so the inner mark beside PRODUCT is `|`.
+
+::: {.error-comun}
+In rule 3, `ORDER |o..o{ COUPON : uses`. Incorrect: "at most one coupon" counts coupons, so its marks go beside COUPON, not beside ORDER, the
+subject of the sentence. Written this way, the line says that a coupon has at most one order.
+
+Right: `ORDER }o..o| COUPON : uses`. The `o|` beside COUPON is at least zero and at most one coupon for one order; the `}o` beside ORDER is any
+number of orders for one coupon. The line is 1:N, with COUPON the "one" side.
+:::
+:::
+
+## What the rows say
+
+#### Exercise 4 (Intermediate)
+
+The shop of Lesson 2, with other rows and two more tables, `orders` and `products`: its four tables, as the boxes of Exercises 4 to 6 hold
+them. None of them declares a key. A missing value is shown as `NULL`.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE customers (customer_id INTEGER, name VARCHAR, town VARCHAR);
+INSERT INTO customers VALUES
+(1, 'Carla Ortiz', 'Humacao'),
+(2, 'Diego Soto', 'Caguas'),
+(3, 'Elena Vega', 'Ponce'),
+(4, 'Hugo Matos', 'Humacao'),
+(5, 'Irene Cruz', 'Caguas'),
+(6, 'Julia Rosa', 'Ponce'),
+(7, 'Marcos Lugo', 'Humacao'),
+(8, 'Nora Rivera', 'Ponce'),
+(9, 'Pablo Reyes', 'Caguas');
+CREATE TABLE orders (order_id INTEGER, ordered_on DATE, customer_id INTEGER);
+INSERT INTO orders VALUES
+(201, '2026-05-02', 2),
+(202, '2026-05-02', NULL),
+(203, '2026-05-03', 4),
+(204, '2026-05-03', 2),
+(205, '2026-05-04', NULL),
+(206, '2026-05-04', 1),
+(207, '2026-05-05', 4),
+(208, '2026-05-05', NULL),
+(209, '2026-05-06', 3),
+(210, '2026-05-06', 5);
+CREATE TABLE products (product_id INTEGER, name VARCHAR, price INTEGER);
+INSERT INTO products VALUES
+(11, 'Notebook', 4),
+(12, 'Pen', 2),
+(13, 'Chess set', 30),
+(14, 'Novel', 18),
+(15, 'Globe', 25);
+CREATE TABLE order_items (order_id INTEGER, line INTEGER, product_id INTEGER, quantity INTEGER, price_paid INTEGER);
+INSERT INTO order_items VALUES
+(201, 1, 11, 2, 4),
+(201, 2, 12, 1, 1),
+(202, 1, 13, 1, 30),
+(203, 1, 12, 3, 1),
+(203, 2, 14, 1, 18),
+(204, 1, 11, 1, 4),
+(204, 2, 11, 1, 0),
+(205, 1, 14, 1, 18),
+(206, 1, 12, 2, 2),
+(207, 1, 13, 1, 30),
+(208, 1, 11, 1, 4),
+(209, 1, 12, 1, 2),
+(209, 2, 14, 2, 18),
+(210, 1, 13, 1, 30);
+```
+:::
+
+`customers`:
+
+~~~text
+customer_id  name         town
+1            Carla Ortiz  Humacao
+2            Diego Soto   Caguas
+3            Elena Vega   Ponce
+4            Hugo Matos   Humacao
+5            Irene Cruz   Caguas
+6            Julia Rosa   Ponce
+7            Marcos Lugo  Humacao
+8            Nora Rivera  Ponce
+9            Pablo Reyes  Caguas
+~~~
+
+`orders`:
+
+~~~text
+order_id  ordered_on  customer_id
+201       2026-05-02  2
+202       2026-05-02  NULL
+203       2026-05-03  4
+204       2026-05-03  2
+205       2026-05-04  NULL
+206       2026-05-04  1
+207       2026-05-05  4
+208       2026-05-05  NULL
+209       2026-05-06  3
+210       2026-05-06  5
+~~~
+
+`products` (the price is today's):
+
+~~~text
+product_id  name       price
+11          Notebook   4
+12          Pen        2
+13          Chess set  30
+14          Novel      18
+15          Globe      25
+~~~
+
+`order_items` (`price_paid` is the price paid for each unit):
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+201       1     11          2         4
+201       2     12          1         1
+202       1     13          1         30
+203       1     12          3         1
+203       2     14          1         18
+204       1     11          1         4
+204       2     11          1         0
+205       1     14          1         18
+206       1     12          2         2
+207       1     13          1         30
+208       1     11          1         4
+209       1     12          1         2
+209       2     14          2         18
+210       1     13          1         30
+~~~
+
+**(a)** Write a query that gives the customer with the most orders and how many orders it has, in one row. If two customers tie, give the one
+with the smaller `customer_id`.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT customer_id
+FROM orders
+```
+
+```{.sql .wrong}
+SELECT customer_id, COUNT(*) AS n
+FROM orders
+GROUP BY customer_id
+ORDER BY n DESC, customer_id
+LIMIT 1
+```
+
+```{.sql .wrong}
+SELECT customer_id, COUNT(*) AS n
+FROM orders
+WHERE customer_id IS NOT NULL
+GROUP BY customer_id
+ORDER BY n, customer_id
+LIMIT 1
+```
+:::
+
+**(b)** Which rule does this row refute?
+
+**(c)** From the printed `orders`, which orders have no customer, and which mark of the line `places` of Exercise 2 do they set?
+
+::: {.solucion}
+**Answer:** (a) customer 2, with 2 orders; (b) "a customer places at most one order", if the rows are right; (c) orders 202, 205 and 208,
+which set the `o` of `|o` beside CUSTOMER. The `|` is the description's.
+
+**(a)** One group for each customer, the guest orders left out, the largest first:
+
+```sql
+SELECT customer_id, COUNT(*) AS n
+FROM orders
+WHERE customer_id IS NOT NULL
+GROUP BY customer_id
+ORDER BY n DESC, customer_id
+LIMIT 1
+```
+
+~~~text
+customer_id  n
+2            2
+~~~
+
+Customers 2 and 4 both have 2 orders, the most anyone has; the tie goes to customer 2. Without the `WHERE`, the three guest orders make the
+largest group, as if they were one customer
+([the first error of Special cases and common errors](#special-cases-and-common-errors)).
+
+**(b)** Customer 2, Diego Soto, placed orders 201 and 204. If the rows are right, a customer can place two orders, and a model with "at most one
+order" beside ORDER is wrong. The rows agree with the `o{` of `places`; they show that a customer can have two orders, not that there is no limit.
+
+**(c)** Orders 202, 205 and 208 have no `customer_id`: they are the guests'. An order with no customer sets the minimum beside CUSTOMER to zero,
+the `o` of `|o`. The `|`, at most one customer, is the description's: rows can refute a maximum, never show that one holds
+([Exercise 8 of the exercise page](#exercise-8-advanced)). [Step 1 of the lab](l03_lab_er_modeling.md) asks the same questions of professors
+and sections.
+:::
+
+#### Exercise 5 (Intermediate)
+
+**(a)** Write a query that gives, in one row, how many different customers placed an order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT COUNT(*) AS n
+FROM orders
+```
+
+```{.sql .wrong}
+SELECT COUNT(*) AS buyers
+FROM orders
+WHERE customer_id IS NOT NULL
+```
+
+```{.sql .wrong}
+SELECT COUNT(customer_id) AS buyers
+FROM orders
+```
+:::
+
+**(b)** With the printed `customers`, how many customers never ordered, and which? Which mark does it set?
+
+**(c)** Why are the guests not counted?
+
+::: {.solucion}
+**Answer:** (a) 5; (b) 4 customers, 6, 7, 8 and 9, which set the `o` beside ORDER in `places`; (c) `COUNT(DISTINCT customer_id)` skips
+`NULL`.
+
+**(a)**
+
+```sql
+SELECT COUNT(DISTINCT customer_id) AS buyers
+FROM orders
+```
+
+~~~text
+buyers
+5
+~~~
+
+The five are customers 1, 2, 3, 4 and 5.
+
+Counting rows with `COUNT(*)` gives 10, and with `WHERE customer_id IS NOT NULL` it gives 7, the
+orders that have a customer: customers 2 and 4 each have two.
+
+**(b)** The shop has 9 customers and 5 of them ordered, so 4 never did: Julia Rosa, Marcos Lugo, Nora Rivera and Pablo Reyes, customers 6 to 9.
+A customer with no order sets the minimum beside ORDER to zero: the `o` of `o{`. If the rows are right, "a customer must place an order" is
+wrong.
+
+**(c)** `COUNT(DISTINCT customer_id)` counts the different values that are not `NULL`, so the three guest orders add nothing. The difference
+$9 - 5$ counts the customers with no order only because every `customer_id` of `orders` is a customer of `customers`: a number with no customer
+behind it would be counted among the 5 and hide one customer with no order.
+:::
+
+#### Exercise 6 (Advanced)
+
+**(a)** Write a query that gives, for each product in `order_items`, the number of different orders it is in, the largest number first. Put
+ties in the order of `product_id`. The order of the rows counts.
+
+::: {.sql-box engine=duckdb data=shop ordered=yes}
+```sql
+SELECT product_id
+FROM order_items
+```
+
+```{.sql .wrong}
+SELECT product_id, COUNT(*) AS orders
+FROM order_items
+GROUP BY product_id
+ORDER BY orders DESC, product_id
+```
+
+```{.sql .wrong}
+SELECT order_id, COUNT(DISTINCT product_id) AS products
+FROM order_items
+GROUP BY order_id
+ORDER BY products DESC, order_id
+```
+
+```{.sql .wrong}
+SELECT product_id, COUNT(DISTINCT order_id) AS orders
+FROM order_items
+GROUP BY product_id
+ORDER BY orders, product_id
+```
+:::
+
+**(b)** Which product is missing from the result, and what does it say?
+
+**(c)** From the printed rows of `order_items`, what is the most different products in one order?
+
+**(d)** Orders and products: which ratio?
+
+::: {.solucion}
+**Answer:** (a) product 12 in 4 orders, then products 11, 13 and 14 in 3 each; (b) product 15, ordered by nobody, so, if the rows are right, a
+product's participation is optional; (c) 2, in orders 201, 203 and 209; (d) M:N, through the lines.
+
+**(a)**
+
+```sql
+SELECT product_id, COUNT(DISTINCT order_id) AS orders
+FROM order_items
+GROUP BY product_id
+ORDER BY orders DESC, product_id
+```
+
+~~~text
+product_id  orders
+12          4
+11          3
+13          3
+14          3
+~~~
+
+`COUNT(*)` counts lines, not orders: order 204 has product 11 twice, so product 11 would get 4.
+
+**(b)** Product 15, the Globe, is in no line, so it has no group. If the rows are right, a product does not have to be ordered: its
+participation is optional.
+
+**(c)** Orders 201, 203 and 209 have two lines with two different products. Order 204 also has two lines, but both of product 11: one product.
+
+**(d)** An order can have two products, and a product is in up to 4 orders: many both ways, M:N. The lines carry it: an order has many lines,
+and a product is in many lines.
+:::
+
+## Weak entities, what the rows show, and choices
+
+#### Exercise 7 (Advanced)
+
+For each, weak or strong? If weak, give its owner, its partial key and what identifies it.
+
+1. ORDER_LINE, numbered 1, 2, ... in each order (the rows of `order_items` above).
+2. PACKAGE, with a tracking code that the courier company never repeats.
+3. REVIEW of a product, numbered 1, 2, ... for each product.
+4. ORDER, whose number the shop never repeats, though a guest's order has no customer.
+
+::: {.solucion}
+**Answer:** (1) weak: owner ORDER, partial key `line`, identified by `{order_id, line}`; (2) strong; (3) weak: owner PRODUCT, partial key
+`number`, identified by `{product_id, number}`; (4) strong.
+
+1. In `order_items`, 10 lines are number 1, one in each order: `line` alone identifies no line. With its order it does, because the
+   numbering starts again in each order. ORDER_LINE is weak, and its owner is ORDER.
+2. A package needs an order, but its tracking code identifies it on its own: it is strong
+   ([section 3 of the concept page](l03_concept_er_modeling.qmd#c3-strong-or-weak)).
+3. Reviews are numbered again for each product, so review 1 of one product and review 1 of another are two reviews: the number identifies a
+   review only with its product.
+4. The order's number identifies it. Whether an order has a customer is a question of participation, not of identity.
+
+::: {.error-comun}
+PACKAGE is weak, since a package cannot exist without its order. Incorrect: needing another entity is participation. A weak entity is one whose
+own attributes do not identify it, and the tracking code does.
+
+Right: `ORDER ||..|{ PACKAGE : ships`, with PACKAGE strong. The `||` beside ORDER makes a package's participation mandatory, and its
+tracking code identifies it.
+:::
+:::
+
+#### Exercise 8 (Advanced)
+
+On the shop's rows, true or false, and why?
+
+1. No order has two customers today, so the rows show that an order has at most one.
+2. Every order has a line today, so the rows show that an order must have one.
+3. The three guest orders refute nothing in "an order has at most one customer".
+4. Product 15, in no order, refutes no mark of `ORDER_LINE }o..|| PRODUCT`.
+5. If `orders` had no rows, the rows would refute nothing about customers and orders.
+
+::: {.solucion}
+**Answer:** (1) false; (2) false; (3) true; (4) true; (5) false.
+
+1. **False.** The 10 orders have one `customer_id` each, but rows can refute a maximum, never show that one holds: no table declares a key,
+   so a second row for order 201, with another customer, would be taken. That an order has at most one customer is fixed by the description, not by the rows.
+2. **False.** All 10 orders are in `order_items` today, but a pass is not a rule: no count proves a minimum. Whether an order must have a line
+   is fixed by the description, not by the rows.
+3. **True.** A guest order has no customer, and having no partner is not having two. The guests refute "an order must have a customer", the
+   minimum, not the maximum.
+4. **True.** The `}o` beside ORDER_LINE says that a product is in at least zero lines; the `o` allows a product with none.
+5. **False.** With no orders, all 9 customers would have none, so "a customer must place an order" would fall. An empty table refutes no
+   maximum, and nothing about the entities it would hold, but every entity of the other side then has no partner: what falls is
+   "mandatory" for the customers.
+:::
+
+#### Exercise 9 (Advanced)
+
+Defend each choice.
+
+**(a)** The shop starts to keep, for each category of products, a manager and a description. Is a category an attribute of PRODUCT or an
+entity? Write its line.
+
+**(b)** The price paid: is it PRODUCT's or ORDER_LINE's?
+
+**(c)** An order's total: stored or derived?
+
+**(d)** Suppose ORDER_LINE, with `contains` and `orders`, is replaced by an M:N relationship between ORDER and PRODUCT, with `quantity` and
+`price_paid` as its attributes. Which rows could it not hold?
+
+::: {.solucion}
+**Answer:** (a) An entity, CATEGORY, with facts of its own: `CATEGORY ||..o{ PRODUCT : groups`, if a product has exactly one category; (b) the
+line's: product 12 was paid 1 and 2, and line (204, 2) was a gift; (c) derived, from the lines (order 209: 38); stored, it can disagree
+with them; (d) the two lines of order 204 with product 11.
+
+**(a)** A category has facts of its own, a manager and a description. As attributes of PRODUCT they would be written again for each product of
+the category, and could disagree. The `o{` beside PRODUCT lets a new category have no product yet.
+
+**(b)** Product 12 costs 2 today. It was paid 1 in orders 201 and 203, and 2 in orders 206 and 209; line 2 of order 204 was paid 0. One price in
+PRODUCT keeps only today's and loses the past.
+
+**(c)** Order 209 has two lines:
+
+$$
+\begin{aligned}
+\text{total} &= 1 \cdot 2 + 2 \cdot 18 && \text{quantity times price paid, each line} \\
+&= 38
+\end{aligned}
+$$
+
+The lines already decide it. A stored total is a second copy, and can disagree with them when a line changes.
+
+**(d)** A relationship holds a pair of entities once. Order 204 has two lines of product 11, one paid 4 and one paid 0: as a relationship the
+pair (204, 11) has one quantity and one price paid, so one of the two lines is lost.
+:::
+
+## In another place
+
+#### Exercise 10 (Advanced)
+
+A city's bike sharing. Stations have a code, a name and at least one dock, numbered 1, 2, ... in each station; a dock is in service or broken,
+and holds at most one bike. A bike has a number and a model; a member, a number and a name. A trip: a member takes a bike from a dock to a
+dock, with a start and an end time. Some trips (A3 is dock 3 of station A):
+
+~~~text
+trip  member  bike  from  to
+1     7       31    A3    B1
+2     7       31    A3    B1
+3     9       12    B2    NULL
+~~~
+
+**(a)** Find the entity types. Which is weak?
+
+**(b)** Is a trip a relationship or an entity?
+
+**(c)** Write the lines of DOCK with STATION, TRIP and BIKE.
+
+**(d)** A trip's duration: stored or derived?
+
+::: {.solucion}
+**Answer:** (a) STATION, DOCK, BIKE, MEMBER and TRIP; DOCK is weak: owner STATION, partial key its number; (b) an entity: trips 1 and 2 are the
+same member, bike and docks, and a relationship holds that once; (c) the four lines below, the first with DOCK's owner; (d) derived.
+
+**(a)** A dock has a status and lines of its own, so it is an entity, not an attribute of STATION. Its number starts again at 1 in each
+station: it identifies a dock only with its station.
+
+**(b)** Trips 1 and 2 have the same member, bike, start dock and end dock. A relationship between MEMBER, BIKE and the docks would hold that
+combination once, and one of the two trips would be lost.
+
+**(c)**
+
+```text
+STATION ||--|{ DOCK : has
+TRIP }o..|| DOCK : leaves
+TRIP }o..o| DOCK : reaches
+DOCK |o..o| BIKE : holds
+```
+
+The first line is solid, `--`: it identifies DOCK by its station. A trip needs two lines to DOCK, one for each role, with different minima: a
+trip leaves exactly one dock, and reaches at most one, since trip 3 has no end yet. One line for both docks cannot say which is which.
+
+**(d)** Derived: the end time minus the start time. Stored, it could disagree with them.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**The `NULL` group read as a customer.**
+
+```sql
+SELECT customer_id, COUNT(*) AS n
+FROM orders
+GROUP BY customer_id
+ORDER BY n DESC, customer_id
+LIMIT 1
+```
+
+~~~text
+customer_id  n
+NULL         3
+~~~
+
+Incorrect: this is not a customer with 3 orders. `GROUP BY` puts the missing values in one group, and here it holds the three guest orders,
+202, 205 and 208.
+
+Leave them out with `WHERE customer_id IS NOT NULL`, as in [Exercise 4 of the exercise page](#exercise-4-intermediate): the
+answer is customer 2, with 2 orders.
+:::
+
+::: {.error-comun}
+**Counting lines for a count of orders.**
+
+```sql
+SELECT product_id, COUNT(*) AS orders
+FROM order_items
+GROUP BY product_id
+ORDER BY orders DESC, product_id
+```
+
+~~~text
+product_id  orders
+11          4
+12          4
+13          3
+14          3
+~~~
+
+Incorrect: product 11 is in 4 lines but in 3 orders, since order 204 has it twice. `COUNT(*)` counts rows; `COUNT(DISTINCT order_id)` counts
+orders, as in [Exercise 6 of the exercise page](#exercise-6-advanced).
+:::
+
+::: {.error-comun}
+**A line from a box to itself, read without its verb.** In `EMPLOYEE |o..o{ EMPLOYEE : supervises`, "an employee supervises at most one
+employee". Incorrect: the verb is read from the left box to the right one, so the left EMPLOYEE is the supervisor. The marks `|o` beside it
+count supervisors, for one supervised employee.
+
+Right: an employee has at most one supervisor, also none; a supervisor supervises any number of employees, also none
+([Exercise 2 of the exercise page](#exercise-2-basic)).
+:::
+
+::: {.error-comun}
+**An empty table taken as proof.** A shop with no orders yet: "no customer has two orders, so the rows show at most one". Incorrect: with no
+rows, no row is against "at most one", and that proves nothing. And the empty table is not silent: every customer has no order.
+
+Right: on an empty `orders`, all 9 customers would have no partner, which refutes "a customer must place an order", if the rows are right
+([Exercise 8 of the exercise page](#exercise-8-advanced)).
+:::
