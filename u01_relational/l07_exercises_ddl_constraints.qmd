@@ -1,0 +1,999 @@
+---
+title: "Table Definitions in PostgreSQL: exercises"
+unit: "I"
+lesson: 7
+type: exercises
+tags: [PostgreSQL, data types, constraints, NOT NULL, UNIQUE, CHECK, DEFAULT, foreign key, ON DELETE, ALTER TABLE, DROP TABLE]
+difficulty: introductory
+---
+
+# Table Definitions in PostgreSQL: exercises
+
+> **Concept page:** [Table Definitions in PostgreSQL: Types, Constraints, ALTER and DROP](l07_concept_ddl_constraints.qmd). Read it first.
+
+Try each exercise before you open its solution. A table is written as a definition, one column a line, or as a schema line, as in
+Lesson 4: `members(member_id PK, name)`. Say what PostgreSQL does with a row or a change in this lesson's words: it is **accepted**,
+or **refused**, by a rule you can name. In Exercises 2, 3 and 5, PostgreSQL runs in the page. Before each box, a list gives the statements
+that **Check** tries on your table, in order, and what each should do. Write your definition in the box and press **Check**: the box then lists
+the statements it tried on your table and what each did.
+
+## Types and rules
+
+#### Exercise 1 (Basic)
+
+A table has the columns `price NUMERIC(6, 2)`, `stock INTEGER`, `sku VARCHAR(8)`, `added_on DATE`. Each value below is given to its
+column, alone, in a row of its own. What does PostgreSQL do with it: is it accepted, refused, or stored as another value?
+
+| | Column | Value given |
+|---|---|---|
+| (1) | `price` | `7.125` |
+| (2) | `price` | `12345.6` |
+| (3) | `price` | `9999.995` |
+| (4) | `stock` | `4.5` |
+| (5) | `stock` | `-0.5` |
+| (6) | `stock` | `'2.5'` |
+| (7) | `sku` | `'PEN-00012'` |
+| (8) | `added_on` | `'2024-02-29'` |
+| (9) | `added_on` | `'2025-02-29'` |
+
+::: {.solucion}
+**Answer:** (1) stored as 7.13; (2) refused; (3) refused; (4) stored as 5; (5) stored as -1; (6) refused; (7)
+refused; (8) accepted; (9) refused.
+
+The type of a column is its first rule ([section 1 of the concept page](l07_concept_ddl_constraints.qmd#c1-types)). Take each value
+to its column's type:
+
+| | What PostgreSQL does | Why |
+|---|---|---|
+| (1) | stored as 7.13 | `NUMERIC(6, 2)` keeps two decimals. A third one is rounded, not refused: 7.125 rounds up to 7.13. |
+| (2) | refused | `NUMERIC(6, 2)` has six digits, two of them after the point, so at most four before it. 12345.6 has five. |
+| (3) | refused | Rounded to two decimals, 9999.995 becomes 10000.00, which has five digits before the point. |
+| (4) | stored as 5 | An `INTEGER` column takes a number with decimals and rounds it. A half goes away from zero: 4.5 becomes 5. |
+| (5) | stored as -1 | The same rounding: -0.5 goes away from zero, to -1, not to 0. |
+| (6) | refused | `'2.5'` is a text, not a number. A text given to an `INTEGER` column must spell a whole number, and 2.5 is not one. |
+| (7) | refused | `'PEN-00012'` has nine characters, one more than `VARCHAR(8)` holds. PostgreSQL does not cut it. |
+| (8) | accepted | 2024 is a leap year, so February 29, 2024 is a day. |
+| (9) | refused | 2025 is not a leap year: there is no 2025-02-29. |
+
+Three slips are common here. A third decimal is not refused: it is rounded, as in (1). A half is not cut to the whole number below
+it: 4.5 becomes 5, and -0.5 becomes -1. And a text is not converted as the number would be: `'2.5'` is refused, while the number
+`2.5`, given to the same column, is stored as 3.
+:::
+
+#### Exercise 2 (Intermediate)
+
+PostgreSQL runs in this page. Its database has one table, `categories`, with three rows:
+
+```sql
+CREATE TABLE categories (
+  category VARCHAR(20) PRIMARY KEY
+);
+INSERT INTO categories VALUES ('Pens'), ('Notebooks'), ('Art');
+```
+
+In the box, write the table `products`. The types are yours to choose; its columns are:
+
+- `product_id`, a number, the key;
+- `name`, at most 40 characters, required;
+- `category`, a category of `categories`, required;
+- `price`, to the cent, required, more than 0, with at most four digits before the point;
+- `stock`, a whole number, 0 or more, never missing, and 0 when a row does not give it.
+
+**Check** tries these rows on your table, in this order:
+
+1. a gel pen, its stock not given: accepted;
+2. an eraser at 0.35: accepted;
+3. a sticker at a price of 0: refused;
+4. a kite in Toys, a category that does not exist: refused;
+5. a product with no name: refused;
+6. a stock of -1: refused;
+7. an easel at 12345.00: refused;
+8. a stock given as `NULL`: refused;
+9. a product with no category: refused;
+10. a product with no price: refused.
+
+::: {.sql-data name=cat}
+```sql
+CREATE TABLE categories (category VARCHAR(20) PRIMARY KEY);
+INSERT INTO categories VALUES ('Pens'), ('Notebooks'), ('Art');
+```
+:::
+
+::: {.sql-box engine=postgres data=cat}
+```sql
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40),
+  category VARCHAR(20),
+  price,
+  stock
+)
+```
+
+```{.sql .accepts says="a gel pen, its stock not given"}
+INSERT INTO products (product_id, name, category, price)
+VALUES (11, 'Gel pen', 'Pens', 2.50)
+```
+
+```{.sql .accepts says="an eraser at 0.35"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (20, 'Eraser', 'Pens', 0.35, 100)
+```
+
+```{.sql .refuses says="a sticker at a price of 0"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (13, 'Sticker', 'Art', 0, 5)
+```
+
+```{.sql .refuses says="a kite in Toys, a category that does not exist"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (14, 'Kite', 'Toys', 9.99, 5)
+```
+
+```{.sql .refuses says="a product with no name"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (15, NULL, 'Art', 3.00, 5)
+```
+
+```{.sql .refuses says="a stock of -1"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (16, 'Ruler', 'Pens', 1.25, -1)
+```
+
+```{.sql .refuses says="an easel at 12345.00"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (17, 'Easel', 'Art', 12345.00, 1)
+```
+
+```{.sql .refuses says="a stock given as NULL"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (18, 'Pencil', 'Pens', 0.75, NULL)
+```
+
+```{.sql .refuses says="a product with no category"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (19, 'Crayons', NULL, 4.50, 5)
+```
+
+```{.sql .refuses says="a product with no price"}
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (21, 'Marker', 'Pens', NULL, 5)
+```
+
+```{.sql .wrong}
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price >= 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER DEFAULT 0 CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:**
+
+```sql
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category)
+)
+```
+
+Each rule of the list is one constraint ([section 2 of the concept page](l07_concept_ddl_constraints.qmd#c2-constraints)).
+"To the cent, at most four digits before the point" is the type `NUMERIC(6, 2)`; "required" is `NOT NULL`; "more than 0" and
+"0 or more" are two `CHECK`s; "0 when a row does not give it" is `DEFAULT 0`; and "a category of `categories`" is the foreign key.
+
+The refused rows each break one rule:
+
+- the sticker's price of 0 breaks `CHECK (price > 0)`;
+- the kite's category `Toys`, the foreign key;
+- the nameless product, the `NOT NULL` of `name`;
+- the ruler's stock of -1, `CHECK (stock >= 0)`;
+- the easel's price of 12345.00, the type, which holds four digits before the point;
+- the pencil's stock given as `NULL`, the `NOT NULL` of `stock`;
+- the crayons with no category and the marker with no price, the `NOT NULL` of `category` and of `price`.
+
+The pencil's row is the one to look at twice. A `DEFAULT` fills a column that the `INSERT` leaves out, as for the gel pen, whose
+stock is stored as 0. A `NULL` given in the row is a value the row gives: `DEFAULT` leaves it as it is, and `NOT NULL` refuses it.
+:::
+
+::: {.error-comun}
+```sql
+price NUMERIC(6, 2) NOT NULL CHECK (price >= 0),
+```
+
+Incorrect: "more than 0" is `price > 0`. With `price >= 0` the table accepts the sticker at a price of 0, which the shop's rule
+refuses. Write `CHECK (price > 0)`.
+:::
+
+## Deleting what others point to
+
+#### Exercise 3 (Intermediate)
+
+The shop of Exercise 2 now has four tables. Their definitions, with `products` as in Exercise 2's solution:
+
+```sql
+CREATE TABLE categories (
+  category VARCHAR(20) PRIMARY KEY
+);
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  email VARCHAR(40) UNIQUE
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id INTEGER,
+  ordered_on DATE NOT NULL,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+);
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL,
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category)
+);
+```
+
+Their rows: `categories` holds Pens, Notebooks and Art, and
+
+| customer_id | name | email |
+|---|---|---|
+| 1 | Carla Ortiz | carla@mail.example |
+| 2 | Diego Soto | `NULL` |
+| 3 | Elena Vega | elena@mail.example |
+| 4 | Hugo Matos | `NULL` |
+
+| order_id | customer_id | ordered_on |
+|---|---|---|
+| 201 | 1 | 2026-05-02 |
+| 202 | `NULL` | 2026-05-02 |
+| 203 | 3 | 2026-05-03 |
+
+| product_id | name | category | price | stock |
+|---|---|---|---|---|
+| 11 | Gel pen | Pens | 2.50 | 40 |
+| 12 | Spiral notebook | Notebooks | 4.99 | 25 |
+| 13 | Brush set | Art | 12.99 | 0 |
+
+Order 202 is a guest's: nobody signed in to place it. In the box, write `order_items` from its rules:
+
+- a line is identified by its order and its number, `line`;
+- its order exists, and when an order is deleted its lines go with it;
+- its product is required and exists, and a product is never deleted while a line orders it;
+- its `quantity` is required, at least 1;
+- its `price_paid` is required, 0 or more (0 is a gift).
+
+**Check** tries these statements on your table, in this order:
+
+1. line 1 of order 201, two gel pens: accepted;
+2. line 1 of the guest's order 202, a notebook as a gift, at 0: accepted;
+3. line 2 of order 201, a brush set: accepted;
+4. a quantity of 0: refused;
+5. a line of order 299, which does not exist: refused;
+6. a line with no price paid: refused;
+7. a second line 1 of order 202: refused;
+8. a line with no product: refused;
+9. deleting product 12, which a line orders: refused;
+10. a line with no quantity: refused;
+11. a price paid of -1.00: refused;
+12. deleting order 201, with its lines: accepted.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE categories (category VARCHAR(20) PRIMARY KEY);
+INSERT INTO categories VALUES ('Pens'), ('Notebooks'), ('Art');
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name VARCHAR(40) NOT NULL,
+  email VARCHAR(40) UNIQUE);
+INSERT INTO customers VALUES (1, 'Carla Ortiz', 'carla@mail.example'), (2, 'Diego Soto', NULL),
+  (3, 'Elena Vega', 'elena@mail.example'), (4, 'Hugo Matos', NULL);
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, ordered_on DATE NOT NULL,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id));
+INSERT INTO orders VALUES (201, 1, '2026-05-02'), (202, NULL, '2026-05-02'), (203, 3, '2026-05-03');
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name VARCHAR(40) NOT NULL,
+  category VARCHAR(20) NOT NULL, price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  FOREIGN KEY (category) REFERENCES categories (category));
+INSERT INTO products VALUES (11, 'Gel pen', 'Pens', 2.50, 40), (12, 'Spiral notebook', 'Notebooks', 4.99, 25),
+  (13, 'Brush set', 'Art', 12.99, 0);
+```
+:::
+
+::: {.sql-box engine=postgres data=shop}
+```sql
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER,
+  quantity INTEGER,
+  price_paid NUMERIC(6, 2)
+)
+```
+
+```{.sql .accepts says="line 1 of order 201, two gel pens"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (201, 1, 11, 2, 2.50)
+```
+
+```{.sql .accepts says="line 1 of the guest's order 202, a notebook as a gift, at 0"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (202, 1, 12, 1, 0)
+```
+
+```{.sql .accepts says="line 2 of order 201, a brush set"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (201, 2, 13, 1, 12.99)
+```
+
+```{.sql .refuses says="a quantity of 0"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (203, 1, 11, 0, 2.50)
+```
+
+```{.sql .refuses says="a line of order 299, which does not exist"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (299, 1, 11, 1, 2.50)
+```
+
+```{.sql .refuses says="a line with no price paid"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (203, 1, 11, 1, NULL)
+```
+
+```{.sql .refuses says="a second line 1 of order 202"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (202, 1, 11, 1, 2.50)
+```
+
+```{.sql .refuses says="a line with no product"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (203, 2, NULL, 1, 2.50)
+```
+
+```{.sql .refuses says="deleting product 12, which a line orders"}
+DELETE FROM products WHERE product_id = 12
+```
+
+```{.sql .refuses says="a line with no quantity"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (203, 3, 11, NULL, 2.50)
+```
+
+```{.sql .refuses says="a price paid of -1.00"}
+INSERT INTO order_items (order_id, line, product_id, quantity, price_paid)
+VALUES (203, 4, 11, 1, -1.00)
+```
+
+```{.sql .accepts says="deleting order 201, with its lines"}
+DELETE FROM orders WHERE order_id = 201
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1),
+  price_paid NUMERIC(6, 2) NOT NULL CHECK (price_paid >= 0),
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1),
+  price_paid NUMERIC(6, 2) NOT NULL CHECK (price_paid >= 0),
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id) ON DELETE CASCADE
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 0),
+  price_paid NUMERIC(6, 2) NOT NULL CHECK (price_paid >= 0),
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1),
+  price_paid NUMERIC(6, 2) NOT NULL CHECK (price_paid >= 0),
+  PRIMARY KEY (order_id),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:**
+
+```sql
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1),
+  price_paid NUMERIC(6, 2) NOT NULL CHECK (price_paid >= 0),
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+)
+```
+
+After the statements listed before the box, 2 orders and 1 line are left: deleting order 201 took its two lines with it, and line 1
+of order 202 stays.
+
+The key is `(order_id, line)`, the owner's key with the line's number, as in Lesson 4. The two foreign keys differ in what a deletion
+does ([section 3 of the concept page](l07_concept_ddl_constraints.qmd#c3-on-delete)):
+
+- "Its lines go with it" is `ON DELETE CASCADE` on the key to `orders`.
+- "Never deleted while a line orders it" needs no words: a foreign key with no `ON DELETE` refuses the deletion of a row it points
+  to, which is why deleting product 12 is refused.
+
+`product_id` is `NOT NULL` because the product is required, while `order_id` and `line` need no `NOT NULL`{style="white-space: nowrap"}: a column of the primary
+key is never `NULL`.
+:::
+
+::: {.error-comun}
+```sql
+FOREIGN KEY (product_id) REFERENCES products (product_id) ON DELETE CASCADE
+```
+
+Incorrect: `CASCADE` on both foreign keys. Deleting product 12 is then accepted, and it takes line 1 of order 202 with it: an order
+loses a line it was sold with. The rule says a product is never deleted while a line orders it, so the key to `products` keeps no
+`ON DELETE`, and the deletion is refused.
+:::
+
+#### Exercise 4 (Intermediate)
+
+A shop has four tables:
+
+```sql
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id) ON DELETE SET NULL
+);
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10) PRIMARY KEY,
+  customer_id INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id) ON DELETE CASCADE
+);
+CREATE TABLE reviews (
+  review_id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+);
+```
+
+with these rows:
+
+| customer_id | name |
+|---|---|
+| 1 | Carla Ortiz |
+| 2 | Diego Soto |
+| 3 | Elena Vega |
+| 4 | Hugo Matos |
+
+| order_id | customer_id |
+|---|---|
+| 201 | 1 |
+| 202 | `NULL` |
+| 203 | 3 |
+| 204 | 3 |
+| 205 | 1 |
+
+| card_no | customer_id |
+|---|---|
+| LC-0001 | 1 |
+| LC-0003 | 3 |
+| LC-0004 | 4 |
+
+| review_id | customer_id |
+|---|---|
+| 901 | 1 |
+| 902 | 2 |
+
+Each deletion below starts from these rows. Is it accepted or refused, and how many rows does each table have after it?
+
+**(a)** `DELETE FROM customers WHERE customer_id = 4`
+
+**(b)** `DELETE FROM customers WHERE customer_id = 1`
+
+**(c)** `DELETE FROM customers WHERE customer_id = 3`
+
+**(d)** After (c), what does a count of orders by customer show for orders 203 and 204?
+
+```sql
+SELECT customer_id, COUNT(*) AS orders
+FROM orders
+GROUP BY customer_id
+```
+
+::: {.solucion}
+**Answer:**
+
+| Deletion | Outcome | customers | orders | loyalty_cards | reviews | orders with a `NULL` customer |
+|---|---|---|---|---|---|---|
+| (a) customer 4 | accepted | 3 | 5 | 2 | 2 | 1 |
+| (b) customer 1 | refused | 4 | 5 | 3 | 2 | 1 |
+| (c) customer 3 | accepted | 3 | 5 | 2 | 2 | 3 |
+
+**(a)** Hugo Matos has a card and nothing else. The cards' foreign key is `ON DELETE CASCADE`, so LC-0004 goes with him.
+
+**(b)** Review 901 points to Carla Ortiz, and the reviews' foreign key has no `ON DELETE`: it refuses the deletion. The statement is
+refused whole, so no row changes, not even card LC-0001, which `CASCADE` would have taken, or orders 201 and 205, which `SET NULL`
+would have changed.
+
+**(c)** Elena Vega has two orders and a card, and no review. Her card LC-0003 goes (`CASCADE`); orders 203 and 204 stay, with a
+`NULL` customer (`SET NULL`), beside the guest's order 202.
+
+**(d)** They are counted with the guest's order 202, in one group under `NULL`. Row order does not matter:
+
+~~~text
+customer_id | orders
+          1 |      2
+       NULL |      3
+~~~
+
+`SET NULL` keeps an order and loses who placed it: after (c), nothing tells Elena Vega's two orders from a guest's.
+:::
+
+## What a constraint can state
+
+#### Exercise 5 (Intermediate)
+
+Each customer of the shop of Exercise 3 may hold one loyalty card, the line of
+[Exercise 7 of L04](l04_exercises_logical_design.qmd#exercise-7-advanced). The table `loyalty_cards` of this exercise is a new one,
+empty: it is not Exercise 4's.
+
+```
+CUSTOMER ||..o| LOYALTY_CARD : holds
+```
+
+**(a)** In the box, change Lesson 4's solution so that `loyalty_cards` holds the line: each card has exactly one customer, and a
+customer has at most one card.
+
+**(b)** Which mark of the line does each constraint of your definition hold? Which mark needs nothing?
+
+**Check** tries these rows on your table, in this order:
+
+1. a card for customer 1: accepted;
+2. a card for customer 3: accepted;
+3. a second card for customer 1: refused;
+4. a card of no customer: refused;
+5. a card of customer 12, who does not exist: refused;
+6. a second card numbered LC-0001: refused.
+
+::: {.sql-box engine=postgres data=shop}
+```sql
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10) PRIMARY KEY,
+  customer_id INTEGER,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .accepts says="a card for customer 1"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0001', 1, 0)
+```
+
+```{.sql .accepts says="a card for customer 3"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0002', 3, 50)
+```
+
+```{.sql .refuses says="a second card for customer 1"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0003', 1, 0)
+```
+
+```{.sql .refuses says="a card of no customer"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0004', NULL, 0)
+```
+
+```{.sql .refuses says="a card of customer 12, who does not exist"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0005', 12, 0)
+```
+
+```{.sql .refuses says="a second card numbered LC-0001"}
+INSERT INTO loyalty_cards (card_no, customer_id, points)
+VALUES ('LC-0001', 2, 0)
+```
+
+```{.sql .wrong}
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10) PRIMARY KEY,
+  customer_id INTEGER UNIQUE,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10) PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+```{.sql .wrong}
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10),
+  customer_id INTEGER PRIMARY KEY,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+:::
+
+::: {.solucion}
+**Answer:** (a)
+
+```sql
+CREATE TABLE loyalty_cards (
+  card_no VARCHAR(10) PRIMARY KEY,
+  customer_id INTEGER NOT NULL UNIQUE,
+  points INTEGER,
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+)
+```
+
+**(b)** The marks beside CUSTOMER say how many customers a card has; the marks beside LOYALTY_CARD, how many cards a customer has
+([section 2 of the concept page](l07_concept_ddl_constraints.qmd#c2-marks)).
+
+- The one-column foreign key holds the outer bar beside CUSTOMER, as in Lesson 4: a card names at most one customer, and that
+  customer exists.
+- `NOT NULL` holds the inner bar beside CUSTOMER: a card has at least one customer. Without it, the card of no customer is accepted.
+- `UNIQUE` holds the outer bar beside LOYALTY_CARD: a customer is named by at most one card, so the second card of customer 1 is
+  refused.
+- The `o` beside LOYALTY_CARD, a customer with no card, needs nothing: Diego Soto and Hugo Matos have no card, and no rule asks for
+  one.
+
+`UNIQUE` alone does not refuse the card of no customer: `UNIQUE` lets any number of `NULL`s in. That is why the line needs both.
+:::
+
+::: {.error-comun}
+```sql
+card_no VARCHAR(10),
+customer_id INTEGER PRIMARY KEY,
+```
+
+Incorrect: `customer_id` as the key. It holds "at most one card for each customer", but `card_no` is left with no rule, and two
+cards share a number: the second card numbered LC-0001 is accepted. The card's own key is `card_no`; "one card for each customer" is
+`UNIQUE` on `customer_id`.
+:::
+
+#### Exercise 6 (Advanced)
+
+The shop of Exercise 3, with the table `order_items` of its solution. `products` has one more column,
+`sale_price NUMERIC(6, 2)`{style="white-space: nowrap"}. For each rule of the shop, which constraint states it, or does none? If none does, who holds the rule?
+
+1. A product's price is more than 0.
+2. A sale price, when a product has one, is below its price.
+3. Two customers never share an e-mail, though some give none.
+4. Every order has at least one line.
+5. An order's lines never ask for more than the product's stock.
+6. Every order has a customer.
+7. No order is dated before the shop opened, on 2023-01-01.
+
+::: {.solucion}
+**Answer:** (1) `CHECK`; (2) `CHECK`; (3) `UNIQUE`; (4) none; (5) none; (6) `NOT NULL` (not the shop's rule); (7) `CHECK`.
+
+| Rule | Constraint | Why |
+|---|----------------|--------------|
+| (1) | `CHECK (price > 0)` | One value of one row. `products` already has it. |
+| (2) | `CHECK (sale_price < price)` | Two values of one row. A product with no sale price passes. |
+| (3) | `UNIQUE (email)` | `customers` already has it. It refuses a repeated e-mail and accepts any number of `NULL`s. |
+| (4) | none | It asks for rows of another table, `order_items`. |
+| (5) | none | It compares a row of `order_items` with a row of `products`. |
+| (6) | `NOT NULL` | It would state it, with the foreign key, but the shop has no such rule. |
+| (7) | `CHECK (ordered_on >= '2023-01-01')` | One value of one row. |
+
+**(2)** A `CHECK` may compare two columns of its row. It refuses a row only when its condition is false; with no sale price, the
+comparison is unknown, and the row passes. For the gel pen, at 2.50: a sale price `NULL` is accepted, 2.00 is accepted, and 2.50,
+equal to the price, is refused.
+
+**(4)** and **(5)** A constraint of this lesson looks at one row, at a column's values across its table, each at most once, or at
+whether the row a foreign key points to exists ([section 2 of the concept page](l07_concept_ddl_constraints.qmd#c2-limits)).
+Rule 4 needs rows of another table that point to the order; rule 5 compares a line's quantity with a value in another table's row.
+No constraint of this lesson does either. The program that writes the orders holds them, checking the rows it reads and writes together, in
+a transaction (Lesson 8).
+
+**(6)** `NOT NULL` on `orders.customer_id`, with its foreign key, would state "every order has a customer". It is not the shop's
+rule: the shop sells to guests, and has 1 guest order, 202. On these rows this change is refused:
+
+```sql
+ALTER TABLE orders ALTER COLUMN customer_id SET NOT NULL
+```
+
+and if it were not, the next guest could not buy. Ask whether the organization has a rule before you declare it.
+
+Two slips are common. Reading (2) as "none: it takes two values" confuses two columns with two rows: a `CHECK` sees its whole row.
+And declaring (6) because it sounds right writes a rule the shop does not have.
+:::
+
+## Changing tables that have rows
+
+#### Exercise 7 (Intermediate)
+
+The shop's tables and rows are as printed in Exercise 3 (without `order_items`).
+
+**(a)** Each change below is tried alone, on those rows. Is it accepted or refused, and why?
+
+1. `ALTER TABLE products ADD COLUMN discontinued BOOLEAN NOT NULL DEFAULT false`
+2. `ALTER TABLE products ADD COLUMN supplier VARCHAR(30) NOT NULL`
+3. `ALTER TABLE products ADD CHECK (stock > 0)`
+4. `ALTER TABLE customers ALTER COLUMN email SET NOT NULL`
+5. `ALTER TABLE products DROP COLUMN stock`
+6. `DROP TABLE customers`
+7. `DROP TABLE customers CASCADE`
+
+**(b)** After the last one: how many orders remain, and is an order of customer 99 accepted?
+
+**(c)** Write the change that adds `supplier`, required, and is accepted.
+
+**(d)** Write the changes that remove the rule on `email`, by its name, and the column `stock`.
+
+::: {.solucion}
+**Answer:** (a) (1) accepted; (2) refused; (3) refused; (4) refused; (5) accepted; (6) refused; (7) accepted. (b) 3 orders remain,
+and the order of customer 99 is accepted. (c) and (d) below.
+
+**(a)** A change to a table that has rows must hold for those rows
+([section 4 of the concept page](l07_concept_ddl_constraints.qmd#c4-alter)).
+
+| | Outcome | Why |
+|---|---|---|
+| (1) | accepted | The three products get `false`, the default, so `NOT NULL` holds. |
+| (2) | refused | No default: each of the three products would get `NULL` in `supplier`, which `NOT NULL` refuses. |
+| (3) | refused | Brush set has stock 0. The new rule is named `products_stock_check1`, since `stock`'s first rule took `products_stock_check`. |
+| (4) | refused | Diego Soto and Hugo Matos gave no e-mail: their `email` is `NULL`. |
+| (5) | accepted | The column goes, with its rule; `products` keeps one `CHECK`, `products_price_check`. |
+| (6) | refused | The foreign key of `orders` points to it. |
+| (7) | accepted | `CASCADE` drops `customers` and the foreign key of `orders` that points to it, not the table `orders`. |
+
+PostgreSQL's message for (6) names what blocks it: "cannot drop table customers because other objects depend on it".
+
+**(b)** 3 orders remain: (7) dropped a constraint of `orders`, not its rows. With that foreign key gone, nothing checks
+`orders.customer_id`, so an order of customer 99 is accepted. Reading (7) as deleting `orders` is the common slip.
+
+**(c)** A default gives the rows a value:
+
+```sql
+ALTER TABLE products ADD COLUMN supplier VARCHAR(30) NOT NULL
+    DEFAULT 'Unknown'
+```
+
+It is accepted, and the three products get `'Unknown'`. Another way: add the column with no `NOT NULL`, fill it, then set
+`NOT NULL`{style="white-space: nowrap"}.
+
+**(d)** PostgreSQL named the `UNIQUE` of `email` when it made the table: `customers_email_key`.
+
+```sql
+ALTER TABLE customers DROP CONSTRAINT customers_email_key;
+ALTER TABLE products DROP COLUMN stock;
+```
+:::
+
+## In another place
+
+#### Exercise 8 (Advanced)
+
+A library has the tables `members(member_id PK, name)` and `copies(copy_id PK, isbn)`, both `INTEGER` keys:
+
+| member_id | name |
+|---|---|
+| 1 | Rosa Diaz |
+| 2 | Luis Pena |
+
+| copy_id | isbn |
+|---|---|
+| 501 | 9780131103627 |
+| 502 | 9780131103627 |
+| 503 | 9781492056355 |
+
+A loan has a number, `loan_id`; a copy, `copy_id`; a member, `member_id`; the day it is lent, `loaned_on`; and the day it is due,
+`due_on`. All five are required, and a loan is due after the day it is lent. The day it is returned, `returned_on`, is missing while
+the copy is out, and never before the day it was lent. A `fee`, to the cent, is required, under 100 dollars, 0 or more, 0 when a row
+does not give it, and more than 0 only if the copy came back late. A member with loans is never deleted.
+
+**(a)** Write `loans`. Name its three `CHECK`s of several columns `due_after_loan`, `returned_after_loan` and `fee_only_if_late`.
+
+**(b)** Can a constraint state each of these rules?
+
+1. A copy is out to at most one member at a time.
+2. A member has at most five copies out.
+3. A loan is due at most 28 days after it is lent.
+
+**(c)** With your `loans` empty, these statements run in order. Is each accepted or refused, and by which rule?
+
+```sql
+INSERT INTO loans
+  (loan_id, copy_id, member_id, loaned_on, due_on, returned_on)
+VALUES (1, 501, 1, '2026-09-01', '2026-09-15', NULL);
+INSERT INTO loans
+  (loan_id, copy_id, member_id, loaned_on, due_on, returned_on, fee)
+VALUES (2, 502, 2, '2026-09-01', '2026-09-15', '2026-09-10', 1.50);
+INSERT INTO loans
+  (loan_id, copy_id, member_id, loaned_on, due_on, returned_on)
+VALUES (3, 503, 2, '2026-09-20', '2026-09-10', NULL);
+INSERT INTO loans
+  (loan_id, copy_id, member_id, loaned_on, due_on, returned_on, fee)
+VALUES (4, 501, 2, '2026-09-02', '2026-09-16', NULL, 0);
+DELETE FROM members WHERE member_id = 1;
+```
+
+::: {.solucion}
+**Answer:** (a)
+
+```sql
+CREATE TABLE loans (
+  loan_id INTEGER PRIMARY KEY,
+  copy_id INTEGER NOT NULL,
+  member_id INTEGER NOT NULL,
+  loaned_on DATE NOT NULL,
+  due_on DATE NOT NULL,
+  returned_on DATE,
+  fee NUMERIC(4, 2) NOT NULL DEFAULT 0 CHECK (fee >= 0),
+  FOREIGN KEY (copy_id) REFERENCES copies (copy_id),
+  FOREIGN KEY (member_id) REFERENCES members (member_id),
+  CONSTRAINT due_after_loan CHECK (due_on > loaned_on),
+  CONSTRAINT returned_after_loan CHECK (returned_on >= loaned_on),
+  CONSTRAINT fee_only_if_late
+    CHECK (fee = 0 OR (returned_on IS NOT NULL AND returned_on > due_on))
+)
+```
+
+**(b)** (1) none; (2) none; (3) `CHECK`. **(c)** accepted; refused by `fee_only_if_late`; refused by `due_after_loan`; accepted; refused by
+`loans_member_id_fkey`.
+
+**(a)** "Under 100 dollars, to the cent" is `NUMERIC(4, 2)`. `returned_on` has no `NOT NULL`: a loan still out has none, and
+`returned_after_loan` lets that row pass, since its comparison with `NULL` is unknown. The foreign key to `members`, with no
+`ON DELETE`, holds "a member with loans is never deleted".
+
+**(b)** Rule 1 looks at the other loans of the same copy, and rule 2 counts a member's loans: neither is a rule a constraint of this lesson can
+state ([section 2 of the concept page](l07_concept_ddl_constraints.qmd#c2-limits)), so the program holds them (Lesson 8). `UNIQUE (copy_id)` does not state rule 1: it refuses a copy lent again after it came back. With it,
+a loan of copy 501, returned on 2026-09-10, is accepted, then another loan of it, lent on 2026-09-20 and due on 2026-10-04, is
+refused.
+
+Rule 3 is one row's. In PostgreSQL a `DATE` plus a whole number is the date that many days later, so this `CHECK` states it:
+
+```sql
+CHECK (due_on <= loaned_on + 28)
+```
+
+**(c)** Loan 1 gives no fee, so its fee is 0.00, the default. Loan 2 was back on 2026-09-10, before it was due, with a fee of 1.50.
+Loan 3 is due before it is lent. Loan 4 is accepted, though copy 501 is still out on loan 1: that is rule 1 of (b), which no
+constraint holds. Rosa Diaz has loan 1, so the foreign key refuses her deletion.
+:::
+
+::: {.error-comun}
+```sql
+CONSTRAINT fee_only_if_late CHECK (fee = 0 OR returned_on > due_on)
+```
+
+Incorrect: a loan not yet returned has `returned_on` `NULL`, so `returned_on > due_on` is unknown, and a `CHECK` refuses a row only
+when its condition is false. This version accepts loan 5, a fee of 2.00 on a copy still out:
+
+```sql
+INSERT INTO loans
+  (loan_id, copy_id, member_id, loaned_on, due_on, returned_on, fee)
+VALUES (5, 503, 1, '2026-09-03', '2026-09-17', NULL, 2.00)
+```
+
+The solution's `fee_only_if_late` asks for `returned_on IS NOT NULL` too, and refuses it.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"A `CHECK ... IN` ignores case."
+
+Incorrect. Take a column like the lab's grade:
+
+```sql
+grade VARCHAR(1) CHECK (grade IN ('A', 'B', 'C', 'D', 'F'))
+```
+
+Given `'A'`, it is accepted; given `'a'`, refused: a text compares letter by letter, and `'a'` is not `'A'`. Given `NULL`, it is accepted, since the
+condition is unknown. A grade that must be there needs `NOT NULL` as well.
+:::
+
+::: {.error-comun}
+"`SET DEFAULT` fills the missing values."
+
+Incorrect. Take `products(product_id PK, stock INTEGER)` with two rows, product 1 with a `NULL` stock and product 2 with a
+stock of 5. After `ALTER TABLE products ALTER COLUMN stock SET DEFAULT 0` and a row 3 that gives no stock, the rows are:
+
+~~~text
+product_id | stock
+         1 |  NULL
+         2 |     5
+         3 |     0
+~~~
+
+The default is used only by the rows inserted after it. Product 1's `NULL` stays.
+:::
+
+::: {.error-comun}
+"PostgreSQL refuses a definition whose `DEFAULT` breaks its `CHECK`."
+
+Incorrect. `products(product_id PK, stock INTEGER DEFAULT -1 CHECK (stock >= 0))` is made with no error. The rules are checked on
+rows: a row with stock 5 is accepted, and a row that gives no stock gets -1 and is refused. A `DEFAULT` obeys its column's rules,
+when it is used.
+:::
+
+::: {.error-comun}
+"A `CAST` checks the length, as an `INSERT` does."
+
+Incorrect. `CAST('NOTEBOOK-A4' AS VARCHAR(8))` gives `NOTEBOOK`, with no error: it cuts the text to eight characters. An `INSERT` of
+`'NOTEBOOK-A4'` into a `VARCHAR(8)` column is refused, as `'PEN-00012'` was in Exercise 1.
+:::
