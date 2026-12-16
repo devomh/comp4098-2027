@@ -395,7 +395,7 @@ by equal values. A `CHECK` cannot hold a query. Three rules of this kind:
 - **No overlap.** A professor's sections must not meet at overlapping hours: two rows that are not equal, compared.
 
 ::: {.callout-important title="Who holds such a rule"}
-A rule that no constraint states is held by the program that writes the rows (for the last seat, counting and inserting as one transaction, in Lesson 8),
+A rule that no constraint states is held by the program that writes the rows (for the last seat, counting and inserting in one transaction that first locks the section's row, in Lesson 8),
 or by nobody. An accepted row says only that it broke none of the rules the definition states.
 :::
 

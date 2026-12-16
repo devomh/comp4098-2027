@@ -1,0 +1,708 @@
+---
+title: "Changing Data in PostgreSQL: exercises"
+unit: "I"
+lesson: 8
+type: exercises
+tags: [PostgreSQL, INSERT, UPDATE, DELETE, RETURNING, transactions, BEGIN, COMMIT, ROLLBACK, read committed, locks, FOR UPDATE, shop]
+difficulty: introductory
+---
+
+# Changing Data in PostgreSQL: exercises
+
+> **Concept page:** [Changing Data in PostgreSQL: INSERT, UPDATE, DELETE and Transactions](l08_concept_dml_transactions.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use one shop, printed in Exercise 1, and each of them starts from
+its printed rows. PostgreSQL's **answer** to a statement is what it replies: a command tag (`INSERT 0 1`, `UPDATE 2`), the
+rows of a query, or a refusal. A statement is **accepted** or **refused**, and a refusal is named by the rule that refuses it, as in
+Lesson 7. Two sessions at once are written as a timeline: one row a moment, one column a session. In Exercises 2 and 3, PostgreSQL
+runs in the page: write your statement in the box and press **Check**.
+
+## Changing rows
+
+#### Exercise 1 (Basic)
+
+A shop keeps its customers, its products, its orders and the lines of each order:
+
+```sql
+CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL
+);
+CREATE TABLE products (
+  product_id INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  category VARCHAR(20),
+  price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0)
+);
+CREATE TABLE orders (
+  order_id INTEGER PRIMARY KEY,
+  customer_id INTEGER,
+  placed_on DATE NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'placed'
+    CHECK (status IN ('placed', 'shipped', 'cancelled')),
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+);
+CREATE TABLE order_items (
+  order_id INTEGER,
+  line INTEGER,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1),
+  PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id)
+);
+```
+
+Its rows:
+
+| `customer_id` | `name` |
+|---|---|
+| 1 | Carla Ruiz |
+| 2 | Hector Diaz |
+| 3 | Irma Colon |
+
+| `product_id` | `name` | `category` | `price` | `stock` |
+|---|---|---|---|---|
+| 11 | Pencils 12-pack | writing | 3.50 | 40 |
+| 12 | Notebook A4 | paper | 2.25 | 0 |
+| 13 | Backpack | bags | 24.99 | 1 |
+| 14 | Glue stick | `NULL` | 1.10 | 15 |
+| 15 | Printer paper | paper | 6.75 | 18 |
+| 16 | Ruler | writing | 0.99 | 25 |
+
+| `order_id` | `customer_id` | `placed_on` | `status` |
+|---|---|---|---|
+| 201 | 1 | 2023-11-20 | shipped |
+| 202 | 2 | 2023-12-31 | cancelled |
+| 203 | `NULL` | 2023-06-02 | cancelled |
+| 204 | 3 | 2024-01-05 | cancelled |
+| 205 | 1 | 2024-02-10 | placed |
+
+| `order_id` | `line` | `product_id` | `quantity` |
+|---|---|---|---|
+| 201 | 1 | 11 | 2 |
+| 201 | 2 | 12 | 3 |
+| 202 | 1 | 13 | 1 |
+| 203 | 1 | 15 | 2 |
+| 203 | 2 | 16 | 1 |
+| 204 | 1 | 12 | 1 |
+| 205 | 1 | 14 | 4 |
+
+Each statement below is sent alone, with no `BEGIN`, to the printed rows: none of them sees what another did. For each one, what is
+PostgreSQL's answer, and which rows change?
+
+```sql
+-- (1)
+INSERT INTO products (product_id, name, price) VALUES (17, 'Eraser', 0.75);
+-- (2)
+INSERT INTO products (product_id, name, price)
+VALUES (18, 'Stapler', 4.50), (19, 'Tape', 0);
+-- (3)
+UPDATE products SET stock = stock + 10 WHERE category <> 'paper';
+-- (4)
+UPDATE products SET category = 'misc' WHERE category = NULL;
+-- (5)
+UPDATE products SET stock = stock - 10 WHERE category = 'paper';
+-- (6)
+DELETE FROM order_items WHERE product_id = 12;
+```
+
+::: {.solucion}
+**Answer:**
+
+| | Answer | Rows that change |
+|---|---|---|
+| (1) | `INSERT 0 1` | the Eraser's row is added |
+| (2) | refused by `products_price_check` | none: no Stapler either |
+| (3) | `UPDATE 3` | products 11, 13 and 16 |
+| (4) | `UPDATE 0` | none |
+| (5) | refused by `products_stock_check` | none: Printer paper keeps its stock too |
+| (6) | `DELETE 2` | order 201's line 2 and order 204's line 1 |
+
+**(1)** The `INSERT` names three columns. The other two get what their definitions give: `category` has no `DEFAULT`, so it gets
+`NULL`; `stock` gets its `DEFAULT 0`. The row added is `(17, 'Eraser', NULL, 0.75, 0)`{style="white-space: nowrap"}. The last
+number of the tag counts the rows added: one.
+
+**(2)** The Tape's price, 0, breaks `CHECK (price > 0)`. A statement is accepted or refused whole: the Stapler's row is valid, yet
+it is not added either.
+
+**(3)** `category <> 'paper'` is true for the products in writing and in bags: 11, 13 and 16. The Glue stick's category is `NULL`,
+and `NULL <> 'paper'` is unknown, not true, so its row is not touched.
+
+**(4)** `category = NULL` is unknown on every row, the Glue stick's included, so no row changes and nothing is refused. The test for a
+missing value is `category IS NULL`.
+
+**(5)** The paper products are 12 and 15. Notebook A4 has a stock of 0, and 0 - 10 breaks `CHECK (stock >= 0)`{style="white-space: nowrap"}. The statement
+is refused whole, so Printer paper keeps its 18.
+
+**(6)** Product 12 is in two lines: order 201's line 2 and order 204's line 1. Both go.
+:::
+
+::: {.error-comun}
+"(3) changes four rows: the Glue stick's category is not `'paper'`."
+
+Incorrect. A comparison with `NULL` is unknown, and `WHERE` keeps only the rows where it is true. The answer is
+`UPDATE 3`{style="white-space: nowrap"}. A condition meant to take in the products with no category says so:
+
+```sql
+WHERE category <> 'paper' OR category IS NULL
+```
+:::
+
+#### Exercise 2 (Intermediate)
+
+PostgreSQL runs in this page, on the shop of Exercise 1, from its printed rows each time you press **Check**. In the box, raise the
+price of each paper product by fifty cents, and return each changed product's id and new price. **Check** compares the rows your
+statement returns with the right ones, in any order.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, name VARCHAR(40) NOT NULL);
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name VARCHAR(40) NOT NULL,
+  category VARCHAR(20), price NUMERIC(6, 2) NOT NULL CHECK (price > 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0));
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER,
+  placed_on DATE NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'placed'
+    CHECK (status IN ('placed', 'shipped', 'cancelled')),
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id));
+CREATE TABLE order_items (order_id INTEGER, line INTEGER, product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 1), PRIMARY KEY (order_id, line),
+  FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products (product_id));
+INSERT INTO customers (customer_id, name)
+VALUES (1, 'Carla Ruiz'), (2, 'Hector Diaz'), (3, 'Irma Colon');
+INSERT INTO products (product_id, name, category, price, stock)
+VALUES (11, 'Pencils 12-pack', 'writing', 3.50, 40), (12, 'Notebook A4', 'paper', 2.25, 0),
+  (13, 'Backpack', 'bags', 24.99, 1), (14, 'Glue stick', NULL, 1.10, 15),
+  (15, 'Printer paper', 'paper', 6.75, 18), (16, 'Ruler', 'writing', 0.99, 25);
+INSERT INTO orders (order_id, customer_id, placed_on, status)
+VALUES (201, 1, '2023-11-20', 'shipped'), (202, 2, '2023-12-31', 'cancelled'),
+  (203, NULL, '2023-06-02', 'cancelled'), (204, 3, '2024-01-05', 'cancelled'),
+  (205, 1, '2024-02-10', 'placed');
+INSERT INTO order_items (order_id, line, product_id, quantity)
+VALUES (201, 1, 11, 2), (201, 2, 12, 3), (202, 1, 13, 1), (203, 1, 15, 2),
+  (203, 2, 16, 1), (204, 1, 12, 1), (205, 1, 14, 4);
+```
+:::
+
+::: {.sql-box engine=postgres data=shop}
+```sql
+UPDATE products
+SET price = price
+RETURNING product_id, price
+```
+
+```{.sql .wrong}
+UPDATE products
+SET price = 0.50
+WHERE category = 'paper'
+RETURNING product_id, price
+```
+
+```{.sql .wrong}
+UPDATE products
+SET price = price + 0.50
+RETURNING product_id, price
+```
+
+```{.sql .wrong}
+UPDATE products
+SET price = price + 0.50
+WHERE category = 'Paper'
+RETURNING product_id, price
+```
+:::
+
+::: {.solucion}
+**Answer:**
+
+```sql
+UPDATE products
+SET price = price + 0.50
+WHERE category = 'paper'
+RETURNING product_id, price
+```
+
+~~~text
+product_id | price
+        12 |  2.75
+        15 |  7.25
+~~~
+
+The order of the rows does not matter. The `WHERE` picks the two paper products, 12 and 15; check it first with
+`SELECT product_id, price FROM products WHERE category = 'paper'`, which returns products 12 and 15 before the change.
+`SET price = price + 0.50` computes each row's new price from its own old one, and `RETURNING` gives the rows as the change left
+them. Without `RETURNING`, PostgreSQL's answer would be `UPDATE 2`. Another statement that returns the same rows is right too.
+:::
+
+::: {.error-comun}
+Three statements that **Check** refuses:
+
+- `SET price = 0.50` gives both paper products a price of 0.50: the new price does not use the old one;
+- with no `WHERE`, all six products cost fifty cents more;
+- `WHERE category = 'Paper'` touches no row: a text is compared letter by letter, and `'Paper'` is not `'paper'`. The statement is
+  accepted and returns no row.
+:::
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, delete the cancelled orders placed before 2024, returning their ids. **Check** runs it on the printed rows and
+compares the ids, in any order.
+
+::: {.sql-box engine=postgres data=shop}
+```sql
+DELETE FROM orders
+WHERE order_id = 0
+RETURNING order_id
+```
+
+```{.sql .wrong}
+DELETE FROM orders
+WHERE status = 'cancelled'
+RETURNING order_id
+```
+
+```{.sql .wrong}
+DELETE FROM orders
+WHERE status = 'cancelled' AND placed_on < '2023-12-31'
+RETURNING order_id
+```
+
+```{.sql .wrong}
+DELETE FROM orders
+WHERE status = 'cancelled' OR placed_on < '2024-01-01'
+RETURNING order_id
+```
+:::
+
+**(b)** How many order lines are left after it, and why?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+DELETE FROM orders
+WHERE status = 'cancelled' AND placed_on < '2024-01-01'
+RETURNING order_id
+```
+
+~~~text
+order_id
+     202
+     203
+~~~
+
+**(b)** Of the 7 lines before it, 4 are left.
+
+**(a)** Three orders are cancelled: 202, 203 and 204. `placed_on < '2024-01-01'` keeps 202, placed on 2023-12-31, and leaves out
+204, placed on 2024-01-05. The order of the rows does not matter.
+
+**(b)** `order_items` points to `orders` with `ON DELETE CASCADE` ([Lesson 7](l07_concept_ddl_constraints.qmd)): deleting an order deletes its lines.
+Order 202 had one line and order 203 two, so three of the seven go. PostgreSQL's answer would be `DELETE 2`: the tag and
+`RETURNING` count only the rows of `orders`, the table the statement names, not the lines the cascade deleted
+([part 1 of the concept page](l08_concept_dml_transactions.qmd#c1-check)).
+:::
+
+::: {.error-comun}
+`WHERE status = 'cancelled' AND placed_on < '2023-12-31'`
+
+Incorrect: it leaves out order 202, placed on 2023-12-31, which is before 2024. "Before 2024" is `placed_on < '2024-01-01'`{style="white-space: nowrap"}.
+With no date at all, order 204, placed in 2024, is deleted too.
+:::
+
+## Transactions
+
+#### Exercise 4 (Intermediate)
+
+Hector's order 206 is written with four statements:
+
+```sql
+INSERT INTO orders (order_id, customer_id, placed_on)
+VALUES (206, 2, '2024-03-01');
+INSERT INTO order_items (order_id, line, product_id, quantity)
+VALUES (206, 1, 11, 2);
+UPDATE products SET stock = stock - 2 WHERE product_id = 11;
+INSERT INTO order_items (order_id, line, product_id, quantity)
+VALUES (206, 2, 19, 1);
+```
+
+Each time from the printed rows:
+
+**(a)** the four are sent with no `BEGIN`;
+
+**(b)** they are sent between `BEGIN` and `COMMIT`;
+
+**(c)** between `BEGIN` and `ROLLBACK`, the fourth replaced by these two:
+
+```sql
+INSERT INTO order_items (order_id, line, product_id, quantity)
+VALUES (206, 2, 15, 1);
+SELECT stock FROM products WHERE product_id = 11;
+```
+
+For each of (a), (b) and (c): every answer PostgreSQL gives, then how many rows order 206 has in `orders`, how many lines it has in
+`order_items`, and product 11's stock.
+
+**(d)** Which of them leaves an order the customer did not ask for?
+
+::: {.solucion}
+**Answer:**
+
+| Statement | (a) | (b) | (c) |
+|---|---|---|---|
+| `BEGIN` | not sent | `BEGIN` | `BEGIN` |
+| order 206 | `INSERT 0 1` | `INSERT 0 1` | `INSERT 0 1` |
+| line 1 | `INSERT 0 1` | `INSERT 0 1` | `INSERT 0 1` |
+| product 11's stock | `UPDATE 1` | `UPDATE 1` | `UPDATE 1` |
+| line 2 | refused | refused | `INSERT 0 1` |
+| the query | not sent | not sent | 38 |
+| the end | not sent | `ROLLBACK` | `ROLLBACK` |
+| after: order 206, its lines, the stock | 1, 1, 38 | 0, 0, 40 | 0, 0, 40 |
+
+**(d)** (a): it leaves order 206 with one of its two lines, and the stock already lowered.
+
+The fourth statement of (a) and (b) is refused by `order_items_product_id_fkey`: there is no product 19.
+
+**(a)** With no `BEGIN`, each statement is a transaction of its own, committed as soon as it is accepted. The refusal of the
+fourth changes nothing, and undoes nothing: the first three stay.
+
+**(b)** After a refusal inside a transaction, the transaction can only end, and nothing of it can be committed. Its `COMMIT` is
+answered `ROLLBACK`: the order, its first line and the stock's change are all undone
+([part 2 of the concept page](l08_concept_dml_transactions.qmd#c2-refused)).
+
+**(c)** Every statement is accepted. Inside its transaction a session reads its own changes, so the query reads 38. The
+`ROLLBACK` then undoes all four changes.
+
+With a transaction, an order is written with all its lines or not at all.
+:::
+
+::: {.error-comun}
+"(b)'s `COMMIT` is answered `COMMIT`, and keeps the first three changes."
+
+Incorrect: the refusal of the fourth statement left the transaction unable to commit. PostgreSQL answers the `COMMIT` with
+`ROLLBACK`, and order 206 is not in `orders`. To keep the order, send it again whole, with a product that exists.
+:::
+
+#### Exercise 5 (Advanced)
+
+For each task, does it need one transaction, its statements between one `BEGIN` and one `COMMIT`? Why?
+
+1. an order: its row, its line, and the product's stock lowered;
+2. a customer's name corrected;
+3. order 205 cancelled: its status, and its glue sticks back in stock;
+4. a supplier's three new products, one `INSERT` each;
+5. a report of the units sold by category.
+
+::: {.solucion}
+**Answer:** (1) yes, (2) no, (3) yes, (4) yes, (5) no.
+
+| Task | Changes | One transaction? | Why |
+|---|---|---|---|
+| (1) | 3 | yes | the three are true only together: a stop after the first leaves an order with no line |
+| (2) | 1 | no | one statement is already a transaction of its own |
+| (3) | 2 | yes | a cancelled order whose glue sticks are not back, or the reverse, is a state nobody wanted |
+| (4) | 3 | yes | all or none, so a failed load is sent again whole |
+| (5) | 0 | no | it changes nothing |
+
+**(4)** Without a transaction, if the second `INSERT` is refused, the first product stays. Sent again whole, the load is then
+refused at its first `INSERT`, by the key of the product already there. In one transaction, a refusal leaves none of the three, and
+the same three statements can be sent again.
+
+**(5)** A report is one query: it reads rows and writes none, so there is nothing to undo.
+:::
+
+::: {.error-comun}
+"(2) needs one: every change needs a transaction."
+
+Incorrect: with no `BEGIN`, PostgreSQL makes each statement a transaction of its own, accepted whole or refused whole. A
+`BEGIN` around one statement changes nothing. In the same way, "(5) needs one, since it reads many rows" mistakes reading for
+changing: a report writes nothing.
+:::
+
+## Two sessions at once
+
+#### Exercise 6 (Intermediate)
+
+Marta and Pedro are two sessions on the shop's printed rows. To read product 11's price, a session sends
+`SELECT price FROM products WHERE product_id = 11`.
+
+| Moment | Marta | Pedro |
+|---|---|---|
+| 1 | | `BEGIN` |
+| 2 | `BEGIN` | |
+| 3 | `UPDATE products SET price = 3.75 WHERE product_id = 11` | |
+| 4 | | reads product 11's price |
+| 5 | reads product 11's price | |
+| 6 | `COMMIT` | |
+| 7 | | reads product 11's price |
+| 8 | | `COMMIT` |
+
+**(a)** Give each answer.
+
+**(b)** What does Pedro read at moment 7 if Marta's moment 6 is `ROLLBACK`?
+
+**(c)** At moment 4, Pedro sends `UPDATE products SET price = price + 1 WHERE product_id = 11` instead of his read. What happens,
+and what is the price after both commit?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+| Moment | Marta | Pedro |
+|---|---|---|
+| 1 | | `BEGIN` gives `BEGIN` |
+| 2 | `BEGIN` gives `BEGIN` | |
+| 3 | the `UPDATE` gives `UPDATE 1` | |
+| 4 | | the read gives 3.50 |
+| 5 | the read gives 3.75 | |
+| 6 | `COMMIT` gives `COMMIT` | |
+| 7 | | the read gives 3.75 |
+| 8 | | `COMMIT` gives `COMMIT` |
+
+**(b)** 3.50. **(c)** Pedro's `UPDATE` waits; once Marta commits, it gives `UPDATE 1`, and the price after both commit is 4.75.
+
+**(a)** A session reads what other sessions have committed, and its own changes. At moment 4, Marta's change is not committed:
+Pedro reads 3.50. At moment 5, Marta reads her own change. At moment 7 she has committed, and Pedro, still inside his transaction,
+reads 3.75: each of his statements reads what was committed when it starts ([part 3 of the concept page](l08_concept_dml_transactions.qmd#c3-isolation)).
+
+**(b)** A `ROLLBACK` undoes Marta's change, and nothing of it was ever committed: Pedro reads 3.50.
+
+**(c)** Marta's `UPDATE` holds product 11's row until her transaction ends. Pedro's `UPDATE` of the same row waits. After her
+`COMMIT` it goes on, and adds 1 to the price she committed, 3.75: the price is 4.75.
+:::
+
+::: {.error-comun}
+"In (c), the price after both is 4.50: Pedro adds 1 to 3.50, the price committed when his transaction began."
+
+Incorrect: an `UPDATE` that waited for another session's row works on that row as the other session committed it. Pedro's
+`price + 1` uses 3.75. In the same way, at moment 4 of (a), Pedro does not read Marta's 3.75: it is not committed yet.
+:::
+
+#### Exercise 7 (Advanced)
+
+The shop has one backpack, product 13, in stock. Two orders are added first, 206 for customer X and 207 for customer Y:
+
+```sql
+INSERT INTO orders (order_id, customer_id, placed_on)
+VALUES (206, 2, '2024-03-01'), (207, 3, '2024-03-01');
+```
+
+X and Y are two sessions, and each runs one of these programs inside a transaction. The line X adds is
+
+```sql
+INSERT INTO order_items (order_id, line, product_id, quantity) VALUES (206, 1, 13, 1);
+```
+
+and Y's is the same for order 207.
+
+- **(a)** read the stock with `SELECT stock FROM products WHERE product_id = 13`; set it to that number minus 1
+  (`UPDATE products SET stock = 0 WHERE product_id = 13` after reading 1); add the line;
+- **(b)** the same, reading with `SELECT stock FROM products WHERE product_id = 13 FOR UPDATE`;
+- **(c)** `UPDATE products SET stock = stock - 1 WHERE product_id = 13 AND stock > 0`; add the line only after `UPDATE 1`;
+- **(d)** `UPDATE products SET stock = stock - 1 WHERE product_id = 13`, under the table's `CHECK (stock >= 0)`; add the line.
+
+A program that finds no backpack (it reads 0, or gets `UPDATE 0`) changes nothing more and ends with `ROLLBACK`. The order: X sends
+`BEGIN`, then Y. In (a), X reads, Y reads, X updates, Y updates; in (b), (c) and (d), X sends its first statement, then Y. Then
+X sends its other statements and its `COMMIT`; then Y goes on. Which of the four programs sell one backpack at most?
+
+::: {.solucion}
+**Answer:** (b), (c) and (d) sell one at most; (a) does not.
+
+| Program | Backpacks sold | Stock after |
+|---|---|---|
+| (a) | 2 | 0 |
+| (b) | 1 | 0 |
+| (c) | 1 | 0 |
+| (d) | 1 | 0 |
+
+**(a)** Both read 1: neither has changed the stock yet. X's `UPDATE` sets 0 and holds the row; Y's `UPDATE` waits for it. After X's
+`COMMIT`, Y's `UPDATE` goes on and sets 0 again: it writes the number its program computed from its read, not one it reads now.
+Both add their line, and two backpacks are sold. Both programs ran in a transaction, and both committed.
+
+**(b)** X's read with `FOR UPDATE` locks the row; Y's read waits. X sets the stock to 0, adds its line and commits; Y's read then
+gives 0, and Y ends with `ROLLBACK`.
+
+**(c)** As in [the concept page's frequent question](l08_concept_dml_transactions.qmd#a-frequent-question): Y's `UPDATE` waits for X's row. After
+X's `COMMIT`, it tests `stock > 0` again on the committed row, finds 0, and gives `UPDATE 0`. Y adds no line.
+
+**(d)** Y's `UPDATE` waits for X's row. After X's `COMMIT`, it would leave the row at -1, and `products_stock_check` refuses it. Y
+ends with `ROLLBACK`.
+
+A limit kept as a number in a column, as the stock here, is held by one `UPDATE` that tests it, or by a `CHECK`, even when two
+sessions write at once. A limit counted from rows, as a section's seats in [Step 5 of the lab](l08_lab_dml_transactions.md), is
+held by a lock that each program takes first, in its transaction.
+:::
+
+::: {.error-comun}
+"(a) sells one at most: it runs in a transaction."
+
+Incorrect: both transactions commit, and two backpacks are sold. A transaction makes its changes all or none; it does not stop
+another session from reading the same stock first. And "(d) sells two" is incorrect too: the `CHECK` refuses Y's `UPDATE`, whose
+row would hold -1.
+:::
+
+## In another place
+
+#### Exercise 8 (Advanced)
+
+A theatre has one hall of 120 seats, numbered 1 to 120. Its shows are `shows(show_id PK, title)`, with two rows:
+
+| `show_id` | `title` |
+|---|---|
+| 1 | La Casa de Bernarda Alba |
+| 2 | La Casa de Bernarda Alba |
+
+**(a)** Write the table `bookings`, with the columns `show_id`, `seat_no` and `customer`: a booking's show, its seat, and the
+customer's name, which is required. A seat is booked once a show, and only the seats 1 to 120 exist. Then write:
+
+- Rosa's seats 1-3 of show 1, in one `INSERT` that names its columns;
+- show 1's bookings copied to show 2, with the same seats and customers, in one `INSERT ... SELECT` that names its columns.
+
+**(b)** A constraint, a lock or a transaction: what holds each of these rules?
+
+1. a seat is sold once a show;
+2. at most 120 seats are sold a show;
+3. at most 4 seats a customer a show;
+4. a booking and its payment are written together.
+
+**(c)** Rosa and Tomas, each in a transaction, insert seat 7 of show 1: Rosa first, then Tomas. Then Rosa commits.
+
+```sql
+INSERT INTO bookings (show_id, seat_no, customer) VALUES (1, 7, 'Rosa');
+INSERT INTO bookings (show_id, seat_no, customer) VALUES (1, 7, 'Tomas');
+```
+
+What is Tomas's answer, and when does he get it?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+CREATE TABLE shows (
+  show_id INTEGER PRIMARY KEY,
+  title VARCHAR(40) NOT NULL
+);
+CREATE TABLE bookings (
+  show_id INTEGER,
+  seat_no INTEGER CHECK (seat_no >= 1 AND seat_no <= 120),
+  customer VARCHAR(40) NOT NULL,
+  PRIMARY KEY (show_id, seat_no),
+  FOREIGN KEY (show_id) REFERENCES shows (show_id)
+);
+INSERT INTO bookings (show_id, seat_no, customer)
+VALUES (1, 1, 'Rosa'), (1, 2, 'Rosa'), (1, 3, 'Rosa');
+INSERT INTO bookings (show_id, seat_no, customer)
+SELECT 2, seat_no, customer FROM bookings WHERE show_id = 1;
+```
+
+The two `INSERT`s answer `INSERT 0 3` and `INSERT 0 3`, and leave these rows, in any order:
+
+~~~text
+show_id | seat_no | customer
+      1 |       1 | Rosa
+      1 |       2 | Rosa
+      1 |       3 | Rosa
+      2 |       1 | Rosa
+      2 |       2 | Rosa
+      2 |       3 | Rosa
+~~~
+
+Other types, or a `CHECK` written another way, are right too if they accept and refuse the same rows.
+
+**(b)** (1) a constraint, (2) a constraint, (3) a lock, (4) a transaction.
+
+1. The key `(show_id, seat_no)` refuses a second booking of a seat, even from another session at the same time: (c) shows it.
+2. Each seat number once a show, and only 120 numbers: a show cannot have more than 120 rows. Seat 121 is refused by
+   `bookings_seat_no_check`. The key and the `CHECK` hold a limit that a count would otherwise have to check.
+3. This one counts rows, and no constraint of [Lesson 7](l07_concept_ddl_constraints.qmd) states it. Two sessions that each count
+   Rosa's three seats and each book one more give her 5. Each program, in a transaction, first locks the show's row with
+   `SELECT show_id FROM shows WHERE show_id = 1 FOR UPDATE`, then counts, then inserts.
+4. Two rows written together, both or neither: one transaction.
+
+**(c)** Tomas's `INSERT` waits until Rosa's transaction ends: her row, not committed yet, holds the key `(1, 7)`{style="white-space: nowrap"}. When Rosa
+commits, his `INSERT` is refused by `bookings_pkey`.
+:::
+
+::: {.error-comun}
+`INSERT INTO bookings SELECT * FROM bookings WHERE show_id = 1`
+
+Incorrect: `SELECT *` copies each row whole, `show_id` 1 included, so the three rows it inserts have the keys already there. It is
+refused by `bookings_pkey`. The copy names the show it writes, `SELECT 2, seat_no, customer`. And rules (1) and (2) need no lock:
+the key and the `CHECK` hold them, whatever two sessions do at once.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"`DELETE FROM order_items` drops the table."
+
+Incorrect. From the printed rows:
+
+```sql
+DELETE FROM order_items;
+INSERT INTO order_items (order_id, line, product_id, quantity)
+VALUES (201, 1, 11, 2);
+```
+
+The `DELETE` answers `DELETE 7`, and 0 lines are left; the table is still there, and the `INSERT` answers `INSERT 0 1`. A
+`DELETE` with no `WHERE` deletes every row. The table goes only with `DROP TABLE order_items` (Lesson 7).
+:::
+
+::: {.error-comun}
+"A second `BEGIN` starts a transaction inside the first."
+
+Incorrect. From the printed rows, in one session:
+
+```sql
+BEGIN;
+UPDATE products SET price = 3.75 WHERE product_id = 11;
+BEGIN;
+COMMIT;
+ROLLBACK;
+```
+
+The answers are `BEGIN`, `UPDATE 1`, `BEGIN`, `COMMIT` and `ROLLBACK`, with two warnings, the second `BEGIN`'s and the
+`ROLLBACK`'s:
+
+~~~text
+WARNING:  there is already a transaction in progress
+WARNING:  there is no transaction in progress
+~~~
+
+Product 11's price is then 3.75. The `COMMIT` ended the only transaction, and the `ROLLBACK` found none to undo. Had the second
+`BEGIN` started a transaction inside the first, the `ROLLBACK` would have undone the `UPDATE`, and the price would still be 3.50.
+:::
+
+::: {.error-comun}
+"`ROLLBACK` undoes the last change."
+
+Incorrect. From the printed rows, with no `BEGIN`:
+
+```sql
+UPDATE products SET price = 3.75 WHERE product_id = 11;
+ROLLBACK;
+```
+
+The answers are `UPDATE 1` and `ROLLBACK`, with a warning, and the price stays 3.75:
+
+~~~text
+WARNING:  there is no transaction in progress
+~~~
+
+The `UPDATE` was committed as soon as it was accepted. A `ROLLBACK` undoes only the changes of the transaction still open: send
+`BEGIN` first.
+:::
+
+::: {.error-comun}
+"`stock + NULL` leaves the stock as it was."
+
+Incorrect. From the printed rows:
+
+```sql
+UPDATE products SET stock = stock + NULL WHERE product_id = 11;
+```
+
+It is refused by the `NOT NULL` of `stock`. A sum with `NULL` is `NULL`, whatever the stock: the row would lose its stock, not keep
+it.
+:::

@@ -1076,7 +1076,7 @@ of another table. A constraint of this lesson looks at one row, at a column's va
 once, or at the row a foreign key points to; none counts rows past one, so none can state it.
 
 **(d)** The program that enrolls students, at each enrollment: it counts the section's enrollments and inserts the new
-one as one transaction, so that no other enrollment comes in between (Lesson 8).
+one as one transaction that first locks the section's row (Lesson 8).
 </details>
 <!-- #endregion -->
 
@@ -1315,4 +1315,4 @@ departments loaded again. `chairs` gets its foreign key to `departments` back th
 - `ALTER TABLE` adds or drops a column or a rule on a table that has rows; a new rule that a row breaks is refused.
   `DROP TABLE` is refused while other tables point to the table; `CASCADE` drops their foreign keys with it.
 - A rule that counts rows of another table, as the last seat of a section, is no constraint of this lesson: the program
-  that enrolls holds it. Lesson 8 writes `INSERT`, `UPDATE` and `DELETE`, and the transaction that holds the last seat.
+  that enrolls holds it. Lesson 8 writes `INSERT`, `UPDATE` and `DELETE`, and the transaction and lock that hold the last seat.

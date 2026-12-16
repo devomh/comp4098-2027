@@ -4,7 +4,7 @@ website:
     contents:
     - text: Home
       href: index.qmd
-    - section: Unit I — Relational Foundations & Transactional SQL (L01–L07)
+    - section: Unit I — Relational Foundations & Transactional SQL (L01–L08)
       contents:
       - text: L01 · The data lifecycle
         href: u01_relational/l01_concept_data_lifecycle.qmd
@@ -48,3 +48,9 @@ website:
         href: u01_relational/l07_exercises_ddl_constraints.qmd
       - text: <span class="nav-lnum">L07 · </span>Lab
         href: u01_relational/l07_lab_ddl_constraints.md
+      - text: L08 · Changes and transactions
+        href: u01_relational/l08_concept_dml_transactions.qmd
+      - text: <span class="nav-lnum">L08 · </span>Exercises
+        href: u01_relational/l08_exercises_dml_transactions.qmd
+      - text: <span class="nav-lnum">L08 · </span>Lab
+        href: u01_relational/l08_lab_dml_transactions.md
