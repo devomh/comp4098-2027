@@ -1,0 +1,554 @@
+---
+title: "DuckDB on Files: exercises"
+unit: "II"
+lesson: 10
+type: exercises
+tags: [DuckDB, in-process, CSV, Parquet, row group, column chunk, footer, PostgreSQL, university]
+difficulty: introductory
+---
+
+# DuckDB on Files: exercises
+
+> **Concept page:** [DuckDB on Files: CSV and Parquet Queried in Place, Compared with PostgreSQL](l10_concept_duckdb_files.qmd). Read it first.
+
+Try each exercise before you open its solution. Everything here is done by hand: the SQL and the Python are written as text,
+and where an exercise needs what a call prints, the output is given. The files are the university's of
+[Lesson 2](../u01_relational/l02_concept_relational_model.qmd), `sections.csv` and `enrollments.csv`. The files are in the
+working folder, so SQL names them `'sections.csv'` and `'enrollments.csv'`, and every call starts from `import duckdb`. Their
+first three lines:
+
+~~~text
+sections.csv
+section_id,course_code,term,emp_id,capacity
+1,BIOL1101,2025-08,109,30
+2,BIOL1101,2025-08,109,30
+~~~
+
+~~~text
+enrollments.csv
+student_id,section_id,enrolled_on,grade
+1036,28,2025-06-02,D
+1074,11,2025-06-02,B
+~~~
+
+`enrollments.csv` is in the order of `enrolled_on`, and an ungraded enrollment has an empty `grade`. Sizes are in bytes; a kB is
+1,000 bytes.
+
+## Files in place
+
+#### Exercise 1 (Basic)
+
+From the first lines above (the rest of the files holds no surprise):
+
+**(a)** What type does DuckDB guess for each column of both files? DuckDB names its guesses `BIGINT` for whole numbers, `DOUBLE`
+for decimals, `DATE` for dates and `VARCHAR` for text.
+
+**(b)** Which column would pandas' `read_csv` leave as text where DuckDB guesses another type?
+[Step 1 of the lab](l10_lab_duckdb_files.md), in its part (b), shows what pandas does with a date.
+
+**(c)** Write the Python call, ending in `.fetchall()`, that counts the enrollments of each grade, `NULL` included, from
+`enrollments.csv`, ordered by grade. Printed, it shows:
+
+~~~text
+[('A', 260), ('B', 338), ('C', 197), ('D', 81), ('F', 81), (None, 431)]
+~~~
+
+What is the `None` group, and how many enrollments have a grade?
+
+::: {.solucion}
+**Answer:** (a) `BIGINT` for every column of whole numbers, `DATE` for `enrolled_on`, `VARCHAR` for the rest, `term`
+included; (b) `enrolled_on`; (c) the call is below; `None` is the ungraded enrollments, and 957 enrollments have a grade.
+
+**(a)** DuckDB guesses each column's type from its text ([section 2 of the concept page](l10_concept_duckdb_files.qmd#c2-types)),
+and this call shows the guess:
+
+```python
+duckdb.sql("DESCRIBE SELECT * FROM 'sections.csv'").fetchall()
+```
+
+| File | Column | Text in the first lines | Guessed type |
+|---|---|---|---|
+| `sections.csv` | `section_id` | 1, 2 | `BIGINT` |
+| | `course_code` | BIOL1101 | `VARCHAR` |
+| | `term` | 2025-08 | `VARCHAR` |
+| | `emp_id` | 109 | `BIGINT` |
+| | `capacity` | 30 | `BIGINT` |
+| `enrollments.csv` | `student_id` | 1036, 1074 | `BIGINT` |
+| | `section_id` | 28, 11 | `BIGINT` |
+| | `enrolled_on` | 2025-06-02 | `DATE` |
+| | `grade` | D, B | `VARCHAR` |
+
+`term` is text: 2025-08 is a year and a month, no date, so DuckDB leaves it `VARCHAR`. As text it still sorts in time order,
+since the year comes first and the month has two digits.
+
+**(b)** pandas reads the whole numbers as numbers too, but leaves the dates as text unless it is told to parse them: `enrolled_on`
+is text in pandas and `DATE` in DuckDB. `term` and `grade` are text in both.
+
+**(c)**
+
+```python
+duckdb.sql("""
+    SELECT grade, count(*) AS enrollments
+    FROM 'enrollments.csv'
+    GROUP BY grade
+    ORDER BY grade
+""").fetchall()
+```
+
+`.fetchall()` gives a list of tuples, one per group. An empty `grade` is read as `NULL`, and `GROUP BY` puts all the `NULL`s in
+one group, which Python shows as `None`: the 431 ungraded enrollments.
+
+`ORDER BY grade` sorts the letters, and DuckDB puts `NULL` after them;
+`NULLS FIRST` in the query would put it first. The enrollments with a
+grade are the other groups:
+
+$$
+\begin{aligned}
+260 + 338 + 197 + 81 + 81 &= 957
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+"`term` is guessed a date, since it looks like one."
+
+Incorrect: a `DATE` needs a day, and 2025-08 has none, so DuckDB guesses `VARCHAR`. "`section_id` is text, since it is a key"
+is wrong for the same reason the other way: the guess reads the text, not the column's role, and 1, 2, 28 are whole numbers,
+`BIGINT`.
+:::
+
+#### Exercise 2 (Basic)
+
+Write the Python calls.
+
+**(a)** The ungraded enrollments (`grade IS NULL`) of `enrollments.csv`, written to `ungraded.parquet`.
+
+**(b)** The call, ending in `.fetchall()`, that reads the new file's rows and its first and last `enrolled_on`. Printed, it
+shows the line below: read each value.
+
+~~~text
+[(431, datetime.date(2026, 6, 1), datetime.date(2026, 7, 30))]
+~~~
+
+**(c)** The enrollments of each term as a DataFrame: `enrollments.csv` joined to `sections.csv` in place, each file named in
+`ON` by its name without `.csv` (`enrollments.section_id = sections.section_id`). Printed, it shows:
+
+~~~text
+      term  enrollments
+0  2025-08          499
+1  2026-01          458
+2  2026-08          431
+~~~
+
+The same join with `WHERE grade IS NULL`, ended in `.fetchall()` and printed, shows:
+
+~~~text
+[('2026-08', 431)]
+~~~
+
+Which term are (b)'s rows from, and why have they no grade?
+
+::: {.solucion}
+**Answer:** (a) and (c) are the calls below. (b) 431 rows, the first enrolled on 2026-06-01, the last on 2026-07-30. (c) Every
+one of them is from term 2026-08, and they have no grade because they enrolled before that term began: no grade is given yet.
+
+**(a)** `COPY` writes a query's result to a file; the query goes in parentheses
+([section 1 of the concept page](l10_concept_duckdb_files.qmd#c1-python)).
+
+```python
+duckdb.sql("""
+    COPY (SELECT * FROM 'enrollments.csv' WHERE grade IS NULL)
+    TO 'ungraded.parquet' (FORMAT parquet)
+""")
+```
+
+**(b)**
+
+```python
+duckdb.sql("""
+    SELECT count(*), min(enrolled_on), max(enrolled_on)
+    FROM 'ungraded.parquet'
+""").fetchall()
+```
+
+One tuple: 431 rows, the first `enrolled_on` 2026-06-01 and the last 2026-07-30. `datetime.date` is Python's date: the Parquet file
+keeps the column's type, `DATE`, and Python receives a date, not text.
+
+**(c)**
+
+```python
+duckdb.sql("""
+    SELECT sections.term, count(*) AS enrollments
+    FROM 'enrollments.csv'
+    JOIN 'sections.csv' ON enrollments.section_id = sections.section_id
+    GROUP BY sections.term
+    ORDER BY sections.term
+""").df()
+```
+
+The second print puts all 431 of (b)'s rows in 2026-08, and the first gives that term 431 enrollments in all: every enrollment of
+2026-08 is ungraded. They enrolled in June and July 2026, before the term began in August.
+:::
+
+::: {.error-comun}
+"Writing the query of `COPY` without parentheses works:"
+
+```sql
+COPY SELECT * FROM 'enrollments.csv' WHERE grade IS NULL
+TO 'ungraded.parquet' (FORMAT parquet)
+```
+
+Incorrect: without the parentheses DuckDB refuses it, a syntax error at `SELECT`.
+
+`COPY (query) TO ...` is the form: the query goes in parentheses. The same kind of slip in Python: `.df` without `()` names the
+method and does not call it, so the program gets a method, not a DataFrame. Write `.df()`.
+:::
+
+## Inside a Parquet file
+
+#### Exercise 3 (Intermediate)
+
+**(a)** DuckDB writes `enrollments.parquet` as one row group. Its column chunks' bytes:
+
+| Column | Chunk bytes |
+|---|---|
+| `student_id` | 2,967 |
+| `section_id` | 1,772 |
+| `enrolled_on` | 1,386 |
+| `grade` | 463 |
+
+`enrollments.csv` holds 28,603 bytes. Which chunks, and how many bytes of them, does counting each grade read, against the CSV's
+bytes?
+
+**(b)** A model: the same rows in groups of 350, in the file's order (DuckDB would round 350 up to 2,048). The model's groups are
+numbered from 1. Its footer, in two tables:
+
+| Group | Rows | `enrolled_on` min | `enrolled_on` max |
+|---|---|---|---|
+| 1 | 350 | 2025-06-02 | 2025-07-13 |
+| 2 | 350 | 2025-07-13 | 2025-11-26 |
+| 3 | 350 | 2025-11-26 | 2026-06-13 |
+| 4 | 338 | 2026-06-13 | 2026-07-30 |
+
+| Group | `section_id` min | `section_id` max | `student_id` min | `student_id` max |
+|---|---|---|---|---|
+| 1 | 1 | 30 | 1002 | 1291 |
+| 2 | 1 | 60 | 1001 | 1289 |
+| 3 | 31 | 90 | 1001 | 1293 |
+| 4 | 61 | 90 | 1001 | 1294 |
+
+For four questions, the groups and the chunks it reads: the enrollments since 2026-06-01 (a count); `student_id` and `grade` of
+section 27; everything about student 1036 in section 28; the enrollments of each grade.
+
+**(c)** The rows are in order of `enrolled_on`: why does a filter on `section_id` skip groups at all?
+
+::: {.solucion}
+**Answer:** (a) `grade`'s chunk only, 463 bytes, with the footer; the CSV is read whole, 28,603 bytes at least. (b) The table below: 2, 6,
+8 and 4 chunks. (c) Each term's sections were enrolled in their own months, so the file's order by `enrolled_on` also gathers
+sections 1 to 30, then 31 to 60, then 61 to 90.
+
+**(a)** A question on a Parquet file reads the footer, then the chunks of the columns it names
+([section 3 of the concept page](l10_concept_duckdb_files.qmd#c3-reads)). Counting each grade names one column, `grade`, and has
+no filter: the one group's `grade` chunk, 463 bytes. The CSV stores no columns apart, so the same count reads every byte of it,
+28,603 bytes at least; with the guessing on, DuckDB reads it twice ([Exercise 5](#exercise-5-intermediate)).
+
+**(b)** A question that names $k$ columns, its filter's included, reads at most $k \cdot g'$ chunks, where $g'$ is the number of
+groups whose minimum and maximum can hold a value its filter asks for. The columns named are `enrolled_on` ($k = 1$);
+`student_id`, `grade` and `section_id` ($k = 3$); all 4 ($k = 4$); and `grade` ($k = 1$).
+
+| Question | Groups that can hold it | Chunks |
+|---|---|---|
+| enrollments since 2026-06-01 | 3 and 4 | 2 |
+| student_id and grade of section 27 | 1 and 2 | 6 |
+| everything about student 1036 in section 28 | 1 and 2 | 8 |
+| enrollments of each grade | 1 to 4 | 4 |
+
+- Since 2026-06-01: the maximum of `enrolled_on` is 2025-07-13 in group 1 and 2025-11-26 in group 2, both before 2026-06-01, so
+  both are skipped; group 3's maximum, 2026-06-13, can hold it, and so can group 4.
+- Section 27: groups 1 (1 to 30) and 2 (1 to 60) can hold it; groups 3 and 4 start at 31 and 61.
+- Student 1036 in section 28: `section_id` rules out groups 3 and 4 as before; `student_id` rules out none, since 1036 lies within
+  every group's range. A group is read only if both columns' ranges can hold the row: groups 1 and 2, every column.
+- Each grade: no filter, so no group is skipped.
+
+**(c)** A term's sections were enrolled in their own months: term 2025-08's sections are 1 to 30, term 2026-01's 31 to 60, term
+2026-08's 61 to 90, and each term's enrollments come before the next term's. In order of `enrolled_on`, the rows of sections 1 to
+30 come first and those of 61 to 90 last, so the groups' ranges of `section_id` differ, though the file was never sorted by it.
+:::
+
+::: {.error-comun}
+"Section 27's `student_id` and `grade` read 2 chunks a group."
+
+Incorrect: the filter's column is read too, to find section 27's rows, so `section_id`'s chunk is read in each group: 3 chunks a
+group, 6 in all. And group 2 is not skipped "because it starts at 1": its range, 1 to 60, holds 27, so the footer cannot rule it
+out.
+:::
+
+## Two engines, two files
+
+#### Exercise 4 (Intermediate)
+
+**(a)** On one computer, Ana's notebook has `university.duckdb` open to enroll students. A script that prints the day's
+enrollments opens it with `read_only=True`. What happens? And with Lesson 8's PostgreSQL?
+
+**(b)** `sections.csv` has 90 lines after its header, one for each section, 1 to 90. Then section 27's line is added a second time, so the file holds it twice:
+
+~~~text
+27,PHYS1101,2025-08,111,20
+~~~
+
+What does DuckDB count when it reads the file in place? What would the `load` of [Lesson 7](../u01_relational/l07_concept_ddl_constraints.qmd)
+do with the file in PostgreSQL? And what does this DuckDB table do, filled from the file?
+
+```sql
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR,
+                       term VARCHAR, emp_id BIGINT, capacity BIGINT);
+INSERT INTO sections SELECT * FROM 'sections.csv';
+```
+
+**(c)** What must exist, and be done, before each engine's first answer about the file?
+
+::: {.solucion}
+**Answer:** (a) The script is refused, even to read, while the notebook has the file open; PostgreSQL serves both, each in its
+session. (b) In place, 91 rows and 90 distinct `section_id`; PostgreSQL loads nothing; the DuckDB table refuses the file too,
+whole. (c) DuckDB needs the library and the file; PostgreSQL needs a running server, a user, a table defined first and the file
+copied where the server reads it, then `COPY`.
+
+**(a)** DuckDB is a library inside the program that calls it. While one program has a database file open to write, a second
+program is refused it, even with `read_only=True` ([section 1 of the concept page](l10_concept_duckdb_files.qmd#c1-inprocess);
+[Step 5 of the lab](l10_lab_duckdb_files.md) shows the refusal). The script fails until the notebook closes the file. PostgreSQL
+is a server: the notebook and the script are two clients, each with its session
+([Lesson 8](../u01_relational/l08_concept_dml_transactions.qmd)), and the server answers both.
+
+**(b)** Read in place, the file is whatever it holds:
+
+```sql
+SELECT count(*), count(DISTINCT section_id) FROM 'sections.csv'
+```
+
+gives 91 rows and 90 distinct `section_id`, since a line written twice is read twice
+([section 2 of the concept page](l10_concept_duckdb_files.qmd#c2-inplace)). In PostgreSQL, `sections` was defined with
+`section_id` as its key ([Lesson 7](../u01_relational/l07_concept_ddl_constraints.qmd)): the key refuses the second row 27, and
+`COPY` is one statement, so the whole load fails and no row is loaded ([Lesson 8](../u01_relational/l08_concept_dml_transactions.qmd)).
+The DuckDB table does the same: its key refuses the second 27, and the `INSERT` is refused whole, the table left empty. The rule
+is the table's, in either engine; a file read in place has none.
+
+**(c)**
+
+| | DuckDB | PostgreSQL |
+|---|---|---|
+| Installed and running | the library, imported | the server, started |
+| Who may ask | the program that imports it | a user with a password, in a session |
+| Before the question | nothing: the file is read at the query | the table created with its types and key |
+| The file | where it lies | copied to a folder the server can read (`load` writes it to `/tmp`), then `COPY` into the table |
+| Checked | nothing | each row, as it is loaded |
+:::
+
+::: {.error-comun}
+"DuckDB checks no keys."
+
+Incorrect: a DuckDB table checks its key, as (b)'s `INSERT` showed. What checks nothing is a query on a file read in place. And
+"a reader is never refused" is wrong in DuckDB: while one program has the database file open to write, a second program is
+refused it, even to read. PostgreSQL serves the reader in its own session.
+:::
+
+#### Exercise 5 (Intermediate)
+
+Measured on the author's machine as the lab's `bytes_read` does, in kB (1,000 bytes) to one decimal:
+
+| Question | Read from `enrollments.csv` | Read from `enrollments.parquet` |
+|---|---|---|
+| enrollments of each grade | 57.3 kB | 1.8 kB |
+| every column | 57.3 kB | 9.4 kB |
+
+The files hold 28,603 bytes (CSV) and 8,077 bytes (Parquet). Both files gave the same counts and the same rows.
+
+**(a)** Why is more read than the CSV's size?
+
+**(b)** Why are so few bytes read for the grades, from the Parquet file?
+
+**(c)** What does the measurement show, what is its control, and may Ana write "Parquet queries are 30 times faster"?
+
+::: {.solucion}
+**Answer:** (a) The CSV is read twice: once to guess the types, once to answer. (b) One chunk is read, `grade`'s, and what every
+question reads first. (c) Bytes read, on these files, with this DuckDB; the control is the same question on the other file, with
+the same answer. No: no time was taken.
+
+**(a)** 57.3 kB is about twice the file's 28.6 kB: DuckDB reads the CSV once to guess its columns' types and once more to answer
+([Step 4 of the lab](l10_lab_duckdb_files.md) measures the same on `quakes.csv`).
+
+**(b)** The grades need `grade`'s chunk, 463 bytes ([Exercise 3](#exercise-3-intermediate)), and what every question reads
+first, the footer included ([Step 4 of the lab](l10_lab_duckdb_files.md) measures that with `count(*)`): 1.8 kB in all, against
+57.3 kB from the CSV.
+
+**(c)** It shows bytes read, on these two files, with this DuckDB, on this machine. The control is the other file asked the same
+question with the same answer, so the bytes are the only thing compared
+([section 3 of the concept page](l10_concept_duckdb_files.qmd#c3-measure)). Ana's sentence is about time, which nobody measured;
+she may write "counting the grades read 1.8 kB from the Parquet file and 57.3 kB from the CSV".
+:::
+
+::: {.error-comun}
+"The CSV is read in 57.3 kB because it is compressed."
+
+Incorrect: a CSV holds only text, nothing compressed; 57.3 kB is more than its 28,603 bytes, not less. It was read twice. Parquet
+is the file whose chunks are compressed.
+:::
+
+## Choosing
+
+#### Exercise 6 (Advanced)
+
+True or false, and why:
+
+1. DuckDB can serve the registrar's office, where ten clerks enroll students at once from their own computers.
+2. A question on a Parquet file always reads fewer bytes than on the CSV it came from.
+3. In a file of several row groups, writing the rows in order of a column lets a filter on it skip groups.
+4. Reading `sections.csv` in place refuses a duplicated line.
+5. To correct one grade in `enrollments.parquet`, the file is written again.
+
+::: {.solucion}
+**Answer:** (1) false, (2) false, (3) true, (4) false, (5) true.
+
+1. **False.** While one program has a DuckDB file open to write, no other program opens it
+   ([Exercise 4](#exercise-4-intermediate) (a)): ten clerks writing at once from ten computers are ten programs. Many programs
+   changing the data at once is transactional work, PostgreSQL's.
+2. **False.** A two-row CSV,
+
+   ~~~text
+   station,town
+   S01,Humacao
+   S02,Yabucoa
+   ~~~
+
+   is 37 bytes, header included, with a final newline; as Parquet it is 496 bytes, and every column read is more from the Parquet
+   file. The footer and the file's structure cost more than two rows hold. What a question reads is measured on the data.
+3. **True.** In [Exercise 3](#exercise-3-intermediate)'s model, in order of `enrolled_on`, the enrollments since 2026-06-01 skip
+   groups 1 and 2 and read groups 3 and 4, 2 chunks. The claim says "lets": a filter whose values fall within every group's range still skips none,
+   and a file of one group, as DuckDB writes `enrollments.parquet`, has nothing to skip, whatever its order.
+4. **False.** In place, the file is read as it is: the duplicated line is read twice, 91 rows and 90 distinct `section_id`
+   ([Exercise 4](#exercise-4-intermediate) (b)). A table with a key refuses it; a file read in place checks nothing.
+5. **True.** DuckDB refuses an `UPDATE` of a Parquet file
+   ([section 4 of the concept page](l10_concept_duckdb_files.qmd#c4-choose)): the grade is corrected where the data is kept, a
+   CSV or a database table, and the Parquet file is written again with `COPY`.
+:::
+
+::: {.error-comun}
+"(3) is false, because `enrollments.parquet` skips nothing."
+
+Incorrect: (3) is about a file of several row groups, and `enrollments.parquet` is one group, outside the claim. In the model of
+[Exercise 3](#exercise-3-intermediate), the same rows in four groups, the filter on `enrolled_on` skips two.
+:::
+
+#### Exercise 7 (Advanced)
+
+Weather stations send readings all through the year 2021: 40 stations, 144 readings a day each, 365 days, 5 columns. The
+stations are S01 to S40, the table `readings` has the columns `station`, `read_at`, `temp_c`, `rain_mm` and `wind_kmh`, and
+it is kept as a Parquet file in DuckDB's default row groups of 122,880 rows. S08 is Humacao's station. Four jobs:
+
+1. a dashboard, each morning, shows the day before's rain by station;
+2. a researcher reads one station's temperatures over the year;
+3. a technician corrects a reading the moment it is found wrong, while the stations keep sending;
+4. a teacher wants S08's March readings in a spreadsheet.
+
+**(a)** How many rows, groups, and rows in the last group?
+
+**(b)** For each order, by `read_at` then `station`, and by `station` then `read_at`: the groups the footer cannot rule
+out for the dashboard (1) on January 22 and for the researcher (2) on S17, and the chunks (three columns each).
+
+**(c)** Which order, the dashboard first? What does the researcher pay?
+
+**(d)** Which engine and which file for (3) and for (4)?
+
+::: {.solucion}
+**Answer:** (a) 2,102,400 rows, 18 groups, 13,440 rows in the last (90 chunks). (b) By `read_at`: 2 groups (6 chunks) for the
+day, 18 (54 chunks) for the station; by `station`: 17 groups (51 chunks) for the day, 2 (6 chunks) for the station. (c) By
+`read_at`; the researcher reads every group. (d) (3) PostgreSQL, the Parquet file rebuilt from it each night; (4) a CSV.
+
+**(a)**
+
+$$
+\begin{aligned}
+n &= 40 \cdot 144 \cdot 365 \\
+&= 2102400 \\
+g &= \lceil 2102400 / 122880 \rceil \\
+&= 18 \\
+2102400 - 17 \cdot 122880 &= 13440 && \text{rows in the last group} \\
+18 \cdot 5 &= 90 && \text{chunks}
+\end{aligned}
+$$
+
+**(b)** A day is 5,760 rows and a station's year 52,560 rows: $40 \cdot 144$ and $144 \cdot 365$. The dashboard names
+`station`, `read_at` and `rain_mm`, the researcher `station`, `read_at` and `temp_c`. The groups are counted from 1, as in
+[Exercise 3](#exercise-3-intermediate)'s model.
+
+| Groups read | (1) January 22 | (2) S17 |
+|---|---|---|
+| by read_at, then station | 2 | 18 |
+| by station, then read_at | 17 | 2 |
+
+| Chunks read | (1) January 22 | (2) S17 |
+|---|---|---|
+| by read_at, then station | 6 | 54 |
+| by station, then read_at | 51 | 6 |
+
+- By `read_at`: January 22 is the 22nd block of 5,760 rows, rows 120,961 to 126,720, across the end of group 1 (row 122,880), so
+  groups 1 and 2. Every group holds every station, so each group's `station` range, S01 to S40, holds S17: all 18.
+- By `station`: S17 is rows 840,961 to 893,520, in groups 7 and 8. A group of 122,880 rows holds more than two stations' years,
+  so it spans the end of one station's year and the start of the next: its `read_at` range runs from January 1 to December 31
+  and holds January 22. The last group holds only station 40, S40, from late September: 2021-09-29 to 2021-12-31. So January 22 skips it alone.
+
+**(c)** By `read_at`, then `station`: the dashboard runs every morning and reads 6 chunks instead of 51. The researcher pays
+for it: every group's `station` range holds S17, so 54 chunks instead of 6.
+
+**(d)** (3) PostgreSQL: the stations and the technician change the data at once, each in a session, under the table's rules. A
+Parquet file is written whole and never changed in place, so it is rewritten each night from PostgreSQL's rows; the cost is a
+server to run, and a file as old as its last rewrite, up to a day. (4) A CSV: a spreadsheet opens it, and any tool reads it; the
+cost is that it stores no types, so the spreadsheet guesses them again.
+:::
+
+::: {.error-comun}
+"A day's 5,760 rows fit in one group, so the footer finds January 22 in one group, whatever the order."
+
+Incorrect: how many groups a day needs depends on where its rows lie. In order of `read_at` they lie together, in 2 groups.
+In order of `station` each station holds its January 22 in its own place, and 17 groups' ranges can hold it.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"Guessing the types reads only the first rows."
+
+Incorrect on files of this size: guessing read the whole file once more. For the average quantity of Lesson 6's shop file
+`order_items.csv` ([Lesson 6](../u01_relational/l06_concept_denormalization.qmd)), 1,017,461 bytes, DuckDB read 2,035 kB, as it
+does for `quakes.csv` in [Step 4 of the lab](l10_lab_duckdb_files.md). A file larger than DuckDB's sample and buffers need not be
+read whole to guess; measure it.
+:::
+
+::: {.error-comun}
+"`ROW_GROUP_SIZE 1000` makes groups of 1,000 rows."
+
+Incorrect: `quakes.csv` written with it to `/tmp/quakes/g1000.parquet` has groups of 2,048, 2,048, 2,048 and 944 rows. DuckDB
+rounds the rows a group up to a multiple of 2,048, a vector's; the last group holds the rest.
+:::
+
+::: {.error-comun}
+"The first group is `row_group_id = 1`."
+
+Incorrect: DuckDB numbers the groups from 0, as `parquet_metadata` prints them; `quakes.parquet`'s are 0 to 3. So this query
+gives the second group, 2,048 rows from 2020-02-24 to 2020-06-16, not the newest:
+
+```sql
+SELECT row_group_num_rows, stats_min, stats_max
+FROM parquet_metadata('/tmp/quakes/quakes.parquet')
+WHERE path_in_schema = 'day' AND row_group_id = 1
+```
+
+`row_group_id = 0` is the first group.
+:::
+
+::: {.error-comun}
+"The Parquet copy follows the CSV."
+
+Incorrect: `quakes.csv` was written to `quakes.parquet` as in [Step 2 of the lab](l10_lab_duckdb_files.md); then
+pr2020007007's line was added to `quakes.csv` once more. Now the CSV has 7,089 rows and the copy 7,088 rows: a copy is as
+old as its last `COPY`: write it again after the CSV changes.
+:::
