@@ -1,0 +1,539 @@
+---
+title: "Row Stores and Column Stores: exercises"
+unit: "II"
+lesson: 9
+type: exercises
+tags: [row store, column store, pages, dictionary encoding, runs, vectorized execution, transactional, analytical, university]
+difficulty: introductory
+---
+
+# Row Stores and Column Stores: exercises
+
+> **Concept page:** [Row Stores and Column Stores: Storage Layouts, Compression and Vectorized Execution](l09_concept_row_column_stores.qmd). Read it first.
+
+Try each exercise before you open its solution. Everything here is counted by hand. The tables are the university's of
+[Lesson 2](../u01_relational/l02_concept_relational_model.qmd): `sections`, `enrollments` and `students`. A cost is counted in
+**pages read** or **pages written**, and pages are numbered from 1. The counts follow
+[section 1 of the concept page](l09_concept_row_column_stores.qmd#c1-count): for $n$ rows of $c$ values of $w$ bytes in pages of
+$P$ bytes, a row store keeps whole rows in a page, $\lfloor P / (c\,w) \rfloor$ rows a page (rounded down), and fills
+$\lceil n / \lfloor P / (c\,w) \rfloor \rceil$ pages (rounded up); a column fills $\lceil n\,w / P \rceil$ pages. When
+the widths differ, $c\,w$ is the sum of a row's widths.
+
+## Two kinds of work, two layouts
+
+#### Exercise 1 (Basic)
+
+At the university, six operations:
+
+1. the registrar opens a new section for next term: one row of `sections` added;
+2. the dean asks for the average grade of each course over three terms;
+3. a new student is admitted: one row of `students` added;
+4. a report counts enrollments by term and department;
+5. a student opens her record: every column of her row of `students`;
+6. a planner counts the students born in each year (`students.dob`).
+
+For each one, say: few rows or many; all the columns or which ones; transactional or analytical; and the layout that reads or
+writes fewer pages.
+
+::: {.solucion}
+**Answer:** (1), (3) and (5) are transactional: each touches one whole row, added or read, and a row store serves them. (2), (4)
+and (6) are analytical: each reads every row of what it asks about, but only one to three columns of a table, and a column store
+serves them; (6) reads one column of `students`.
+
+| Operation | Rows | Columns | Kind | Fewer pages |
+|---|---|---|---|---|
+| (1) a section opened | one, added | all 5 of `sections` | transactional | row store |
+| (2) average grade by course | every enrollment of three terms | `grade`, `section_id`; a section's `course_code`, `term` | analytical | column store |
+| (3) a student admitted | one, added | all 4 of `students` | transactional | row store |
+| (4) enrollments by term and department | every enrollment | `section_id`; a section's `term` and its professor's department | analytical | column store |
+| (5) her record | one, found by her `student_id` | all 4 of `students` | transactional | row store |
+| (6) students by year of birth | every student | `dob` | analytical | column store |
+
+What decides the kind is what the operation touches, as in [Lesson 1](../u01_relational/l01_concept_data_lifecycle.qmd): a few
+whole rows, or many rows and a few of their columns. A whole row is in one page of a row store, and in one page of each column of a
+column store ([section 1 of the concept page](l09_concept_row_column_stores.qmd#c1-count)). The department is not a column of
+`sections` or of `courses`: it is the professor's, so (4) reads `sections.emp_id` and `professors.dept_id` as well.
+:::
+
+::: {.error-comun}
+"(5) only reads, so it is analytical."
+
+Incorrect: reading or writing does not decide the kind; the rows and columns it touches do. (5) reads one row, every column of it,
+as a clerk or an app does: transactional. The row store reads 1 page for it, the column store one page of each of the 4 columns.
+:::
+
+#### Exercise 2 (Basic)
+
+The university keeps its sections in
+
+~~~text
+sections(section_id PK, course_code FK -> courses, term,
+         emp_id FK -> professors, capacity)
+~~~
+
+and these are sections 27 to 34, in the table's order:
+
+| `section_id` | `course_code` | `term` | `emp_id` | `capacity` |
+|---|---|---|---|---|
+| 27 | PHYS1101 | 2025-08 | 111 | 20 |
+| 28 | PHYS2101 | 2025-08 | 111 | 24 |
+| 29 | PHYS2101 | 2025-08 | 111 | 16 |
+| 30 | PHYS3101 | 2025-08 | 117 | 16 |
+| 31 | BIOL1101 | 2026-01 | 109 | 24 |
+| 32 | BIOL1101 | 2026-01 | 109 | 24 |
+| 33 | BIOL2101 | 2026-01 | 121 | 30 |
+| 34 | BIOL3101 | 2026-01 | 121 | 24 |
+
+Store these eight rows, five columns, in pages that hold 20 values each.
+
+**(a)** List each page of the row store and of the column store: what it holds.
+
+**(b)** How many pages does each store read or write for each of these: the eight sections' seats in all; the seats by term;
+everything about section 31; section 35 added?
+
+::: {.solucion}
+**Answer:** **(a)** The row store fills 2 pages, the column store 5. **(b)**
+
+| Question | Row store | Column store |
+|---|---|---|
+| the eight sections' seats in all | 2 | 1 |
+| seats by term | 2 | 2 |
+| everything about section 31 | 1 | 5 |
+| section 35 added | 1 | 5 |
+
+**(a)** A row has 5 values, so a page of 20 values holds whole rows:
+
+$$
+\begin{aligned}
+\left\lfloor \frac{20}{5} \right\rfloor &= 4 && \text{rows a page} \\[6pt]
+\left\lceil \frac{8}{4} \right\rceil &= 2 && \text{pages of the row store}
+\end{aligned}
+$$
+
+The row store's page 1 holds sections 27 to 30, all five values of each; page 2 holds sections 31 to 34. The column store gives each
+column its own pages: a column has 8 values, so it fills one page, 8 of its 20 places used. Page 1 of `section_id` holds 27 to 34,
+page 1 of `capacity` holds the eight capacities, and so on: 5 pages.
+
+**(b)** The seats are the column `capacity`: $20 + 24 + 16 + 16 + 24 + 24 + 30 + 24 = 178$.
+
+- *The seats in all* reads `capacity` for every row. The row store has it in both pages, among the other values: 2 pages. The
+  column store reads `capacity`'s page: 1.
+- *Seats by term* reads `term` and `capacity`: the row store's 2 pages again, the column store's 2 pages, one of each column.
+- *Everything about section 31* is one whole row. The row store reads page 2, which holds it all: 1 page. The column store finds its
+  five values in five columns: 5 pages.
+- *Section 35 added* writes one whole row. The row store's page 2 is full (4 rows, 20 values), so section 35 starts page 3: 1 page
+  written. Each column's page has 12 free places, and the new section puts one value in each: 5 pages written.
+:::
+
+::: {.error-comun}
+"A page holds 20 values, so all eight sections fit in one page of the row store."
+
+Incorrect: a page of 20 values holds 20 values, not 20 rows. A section is 5 values, so a page holds 4 sections and the eight fill 2
+pages.
+
+"Section 35 writes no page in the column store: there is room."
+
+Incorrect: there is room in each column's page, and that is where the new values go. A page with room is still a page written: the
+column store writes 5, one a column.
+:::
+
+#### Exercise 3 (Intermediate)
+
+The university keeps its enrollments in
+
+~~~text
+enrollments(student_id PK FK -> students,
+            section_id PK FK -> sections, enrolled_on, grade)
+~~~
+
+with the rows in the order of `enrolled_on`. Lesson 2's files hold 90 sections, 1,388 enrollments and 300 students. Store
+`enrollments` with these widths, in bytes a value: `student_id` 4, `section_id` 4, `enrolled_on` 4, `grade` 1. Pages hold 8,192
+bytes, and the row store keeps whole rows in a page. A missing `grade` (`NULL`; 431 enrollments are not graded yet) still holds its
+place.
+
+**(a)** How many rows does a page of the row store hold? How many values does a page of each column hold?
+
+**(b)** For the 1,388 enrollments, the pages each store reads for: the enrollments by grade; the grades of each section; one
+enrollment, every column.
+
+**(c)** The same three, for a system a thousand times larger: 1,388,000 enrollments.
+
+::: {.solucion}
+**Answer:** **(a)** 630 rows a page; 2,048 values of 4 bytes, or 8,192 values of 1 byte. **(b)** and **(c)**, pages of the row
+store against the column store:
+
+| Question | 1,388 rows | 1,388,000 rows |
+|---|---|---|
+| enrollments by grade | 3 against 1 | 2,204 against 170 |
+| the grades of each section | 3 against 2 | 2,204 against 848 |
+| one enrollment, every column | 1 against 4 | 1 against 4 |
+
+**(a)**
+
+$$
+\begin{aligned}
+4 + 4 + 4 + 1 &= 13 && \text{bytes a row} \\[6pt]
+\left\lfloor \frac{8192}{13} \right\rfloor &= 630 && \text{rows a page} \\[6pt]
+\frac{8192}{4} &= 2048 && \text{values of a 4-byte column} \\[6pt]
+\frac{8192}{1} &= 8192 && \text{values of } \texttt{grade}
+\end{aligned}
+$$
+
+**(b)** The row store fills $\lceil 1388 / 630 \rceil = 3$ pages, and each column fits in one page ($1{,}388 \cdot 4 = 5{,}552$
+bytes). *By grade* reads `grade`: 3 pages against 1. *The grades of each section* reads `grade` and `section_id`: 3 against 2.
+*One enrollment*, its place known as in [section 1 of the concept page](l09_concept_row_column_stores.qmd#c1-count): the page
+that holds its row, 1, against one page of each of the 4 columns.
+
+**(c)**
+
+$$
+\begin{aligned}
+\left\lceil \frac{1388000}{630} \right\rceil &= 2204 && \text{pages of the row store} \\[6pt]
+\left\lceil \frac{1388000 \cdot 4}{8192} \right\rceil &= 678 && \text{pages of a 4-byte column} \\[6pt]
+\left\lceil \frac{1388000 \cdot 1}{8192} \right\rceil &= 170 && \text{pages of } \texttt{grade}
+\end{aligned}
+$$
+
+The stores' pages, the row store's, a 4-byte column's and `grade`'s: 2,204, 678 and 170. *By grade*: 2,204 against 170. *The grades of each section*: 2,204 against $170 + 678 = 848$. *One enrollment*: still 1 against 4.
+At 1,388 rows the column store saves a page or two; a thousand times larger, it reads about thirteen times fewer pages for
+the enrollments by grade. A 4-byte column's 678 pages are also the number of vectors in
+[Exercise 6](#exercise-6-intermediate)(a), because a page of 8,192 bytes holds 2,048 values of 4 bytes, as
+many as a vector: they are still two different things (special case 4).
+:::
+
+::: {.error-comun}
+"The row store of 1,388,000 enrollments is $\lceil 1388000 \cdot 13 / 8192 \rceil = 2203$ pages."
+
+Incorrect: that divides the rows' bytes as if a row could cross from one page to the next. The row store keeps whole rows: 8,192 / 13
+is about 630.15, and the part of a row that does not fit stays out of the page. Round the rows a page down first, to 630, then the
+pages up: 2,204 pages.
+
+The pages for *one enrollment, every column* are not all 2,204 (or 3) pages of the row store: its row is whole in one page, and the
+row store reads that page.
+:::
+
+## Compressing a column
+
+#### Exercise 4 (Intermediate)
+
+Encode with a dictionary, as in [section 2 of the concept page](l09_concept_row_column_stores.qmd#c2-dictionary). Each character
+takes 1 byte.
+
+**(a)** For the eight sections of [Exercise 2](#exercise-2-basic), give the dictionary and each row's code for `term` and for
+`course_code`, and the bytes of each column before and after, with a code of 1 byte.
+
+**(b)** For whole columns, with codes as wide as section 2's rule makes them:
+
+| Column | Rows | Distinct values | Bytes a value |
+|---|---|---|---|
+| `sections.term` | 90 | 3 | 7 |
+| `sections.course_code` | 90 | 22 | 8 |
+| `students.student_id` | 300 | 300 | 4 |
+
+give the bytes of each column as it is and with a dictionary. Which one grows?
+
+::: {.solucion}
+**Answer:** **(a)** `term`: the dictionary 2025-08, 2026-01; the codes 0, 0, 0, 0, 1, 1, 1, 1; 56 bytes before, 22 after.
+`course_code`: the dictionary PHYS1101, PHYS2101, PHYS3101, BIOL1101, BIOL2101, BIOL3101; the codes 0, 1, 1, 2, 3, 3, 4, 5; 64 bytes
+before, 56 after. **(b)**
+
+| Column | As it is | With a dictionary |
+|---|---|---|
+| `sections.term` | 630 | 111 |
+| `sections.course_code` | 720 | 266 |
+| `students.student_id` | 1,200 | 1,800 |
+
+`students.student_id` grows: every value is distinct, and there are more than 256 of them, so a code takes 2 bytes.
+
+**(a)** The dictionary lists each distinct value once, in the order it first appears; a row's code is its value's place in the
+dictionary, counted from 0.
+
+| `term` | code |
+|---|---|
+| 2025-08 | 0 |
+| 2026-01 | 1 |
+
+| `course_code` | code |
+|---|---|
+| PHYS1101 | 0 |
+| PHYS2101 | 1 |
+| PHYS3101 | 2 |
+| BIOL1101 | 3 |
+| BIOL2101 | 4 |
+| BIOL3101 | 5 |
+
+The bytes are the dictionary's values plus one code a row:
+
+$$
+\begin{aligned}
+8 \cdot 7 &= 56 && \text{\texttt{term} as it is} \\[6pt]
+2 \cdot 7 + 8 \cdot 1 &= 22 && \text{\texttt{term} with a dictionary} \\[6pt]
+8 \cdot 8 &= 64 && \text{\texttt{course\_code} as it is} \\[6pt]
+6 \cdot 8 + 8 \cdot 1 &= 56 && \text{\texttt{course\_code} with a dictionary}
+\end{aligned}
+$$
+
+**(b)** A code takes 1 byte while there are at most 256 distinct values, and 2 bytes up to 65,536:
+
+$$
+\begin{aligned}
+90 \cdot 7 &= 630 && \text{\texttt{term} as it is} \\[6pt]
+3 \cdot 7 + 90 \cdot 1 &= 111 && \text{\texttt{term} with a dictionary} \\[6pt]
+90 \cdot 8 &= 720 && \text{\texttt{course\_code} as it is} \\[6pt]
+22 \cdot 8 + 90 \cdot 1 &= 266 && \text{\texttt{course\_code} with a dictionary} \\[6pt]
+300 \cdot 4 &= 1200 && \text{\texttt{student\_id} as it is} \\[6pt]
+300 \cdot 4 + 300 \cdot 2 &= 1800 && \text{\texttt{student\_id} with a dictionary}
+\end{aligned}
+$$
+
+A dictionary pays when a few distinct values, longer than a code, repeat; a key, every value distinct, keeps all its values in the dictionary and
+adds a code to each row.
+:::
+
+::: {.error-comun}
+"`sections.course_code` with a dictionary is $90 \cdot 1 = 90$ bytes."
+
+Incorrect: that counts the codes and leaves the dictionary out. The 22 course codes must be kept once, or the codes mean nothing:
+$22 \cdot 8 + 90 \cdot 1 = 266$ bytes.
+
+"`students.student_id` with a dictionary is $300 \cdot 4 + 300 \cdot 1 = 1500$ bytes."
+
+Incorrect: 1 byte a code is too little for 300 distinct values. A byte holds 256 different codes, 0 to 255; codes 0 to 299 need
+2 bytes: $300 \cdot 4 + 300 \cdot 2 = 1800$.
+:::
+
+#### Exercise 5 (Intermediate)
+
+Runs are as in [section 2 of the concept page](l09_concept_row_column_stores.qmd#c2-runs): a value and the number of rows in a row
+that hold it.
+
+**(a)** Give the runs of `term` and of `course_code` of the eight sections of [Exercise 2](#exercise-2-basic), in their order.
+
+**(b)** `enrollments` ([Exercise 3](#exercise-3-intermediate)) has 180 distinct `enrolled_on` and 90 distinct `section_id`. In
+the file's order, the order of `enrolled_on`, how many runs has `enrolled_on`? With the rows sorted by `section_id`, then
+`student_id`, how many runs has `section_id`?
+
+**(c)** Counted on the file, `section_id` has 1,334 runs in the file's order, and `enrolled_on` has 1,358 with the rows sorted by
+`section_id`, then `student_id`. Explain what sorting by `section_id` did to `enrolled_on`. Which order would you keep for a
+registrar who asks about each section?
+
+::: {.solucion}
+**Answer:** **(a)** `term` has 2 runs and `course_code` 6. **(b)** 180 runs of `enrolled_on` in the file's order, and 90 runs of
+`section_id` sorted by it. **(c)** Sorting by `section_id` took `enrolled_on` from 180 runs to 1,358; for the registrar, keep the
+rows sorted by `section_id`.
+
+| Order | Runs of `enrolled_on` | Runs of `section_id` |
+|---|---|---|
+| the file's (by `enrolled_on`) | 180 | 1,334 |
+| by `section_id`, then `student_id` | 1,358 | 90 |
+
+**(a)** `term`: (2025-08, 4), (2026-01, 4). `course_code`: (PHYS1101, 1), (PHYS2101, 2), (PHYS3101, 1), (BIOL1101, 2),
+(BIOL2101, 1), (BIOL3101, 1).
+
+**(b)** With the rows in the order of a column, each of its values sits in one stretch of rows, so it has one run a distinct value:
+180 for `enrolled_on` in the file's order, 90 for `section_id` sorted by it.
+
+**(c)** Sorting by `section_id` puts each section's enrollments together, but a section's students enrolled on many different days,
+so `enrolled_on` changes on most rows: 1,358 runs in 1,388 rows. The order that gives one column few runs gave another many. A
+registrar who reads section by section wants `section_id` in 90 runs: sort by `section_id`.
+:::
+
+::: {.error-comun}
+"Sorting the rows helps every column."
+
+Incorrect: sorting by `section_id` gave `section_id` 90 runs instead of 1,334, and gave `enrolled_on` 1,358 runs instead of 180. An
+order serves the column it sorts by, and the columns that follow it; the others may lose their runs.
+:::
+
+## A vector at a time
+
+#### Exercise 6 (Intermediate)
+
+Vectors hold 2,048 values, as in [section 3 of the concept page](l09_concept_row_column_stores.qmd#c3-vectors).
+
+**(a)** How many calls does one step make for 1,388 rows, and for 1,388,000, a row at a time and in vectors of 2,048?
+
+**(b)** A query reads a column, then sums it: two steps, each over every row. How many calls in all, each way, for 1,388,000 rows?
+
+**(c)** Ana sums the grade points of the graded enrollments on her laptop, the best of five runs each way: a Python loop over the rows
+takes 0.62 milliseconds, the column summed at once 0.004 milliseconds, and both give the same total. What does this show, what is
+its control, and can she say that DuckDB is that many times faster than PostgreSQL?
+
+::: {.solucion}
+**Answer:** **(a)** For 1,388 rows, 1,388 calls a row at a time and 1 in vectors; for 1,388,000 rows, 1,388,000 against 678.
+**(b)** 1,356 calls vectorized, 2,776,000 a row at a time. **(c)** The loop was 155 times slower on her laptop, for that code and
+those rows; the control is the same total from the same rows. She cannot: neither database ran.
+
+**(a)** A row at a time, a step is called once a row: $n$ calls. Vectorized, once a vector, and the last vector may be part full:
+
+$$
+\begin{aligned}
+\left\lceil \frac{1388}{2048} \right\rceil &= 1 && \text{vectors of 1,388 rows} \\[6pt]
+\left\lceil \frac{1388000}{2048} \right\rceil &= 678 && \text{vectors of 1,388,000 rows}
+\end{aligned}
+$$
+
+**(b)** Each step makes its own calls: $2 \cdot 678 = 1356$ vectorized, $2 \cdot 1388000 = 2776000$ a row at a time.
+
+**(c)** $0.62 / 0.004 = 155$. The measurement compares two ways of computing one sum, on one laptop, with these rows; its control
+is that both gave the same total from the same rows, so they did the same work. It does not show how either way does on another
+machine or with other data, and it says nothing about DuckDB or PostgreSQL: it measured Python code. To compare two databases, both
+must run the same query on the same data, and that is Lesson 16's.
+:::
+
+::: {.error-comun}
+"1,388 rows make $\lfloor 1388 / 2048 \rfloor = 0$ vectors."
+
+Incorrect: with no vector, the 1,388 rows would never be read. A vector holds up to 2,048 values; the 1,388 rows make one vector,
+part full: $\lceil 1388 / 2048 \rceil = 1$.
+:::
+
+## Judging a store
+
+#### Exercise 7 (Advanced)
+
+True or false? Give the reason, with an example from this page.
+
+1. A column store reads fewer pages than a row store for every question.
+2. A dictionary makes every column smaller.
+3. Sorting the rows by one column gives every column fewer runs.
+4. A row store and a column store of one table hold the same values.
+5. Vectorized execution makes a query read fewer pages.
+
+::: {.solucion}
+**Answer:** 1 false, 2 false, 3 false, 4 true, 5 false.
+
+| Claim | Verdict | What decides it | What is true |
+|---|---|---|---|
+| 1 | false | one enrollment, every column ([Exercise 3](#exercise-3-intermediate)): 1 page against 4 | for one whole row, the row store reads fewer |
+| 2 | false | `students.student_id` ([Exercise 4](#exercise-4-intermediate)): 1,200 bytes, 1,800 with a dictionary | it pays when few distinct values, longer than a code, repeat |
+| 3 | false | `enrolled_on` ([Exercise 5](#exercise-5-intermediate)): 180 runs, 1,358 sorted by `section_id` | sorting serves the column it sorts by |
+| 4 | true | the eight sections ([Exercise 2](#exercise-2-basic)): 40 values in 2 pages or in 5 | the layouts differ, not the values |
+| 5 | false | 1,388,000 enrollments ([Exercise 6](#exercise-6-intermediate)): 678 vectors; the pages are still 170 for `grade` | it changes the calls, not the pages |
+
+Claim 5 is about two different things: a vector is a group of values a step works on, and the pages are what the store reads to get
+them. The store decides the pages ([Exercise 3](#exercise-3-intermediate)); vectorized execution, the calls.
+:::
+
+::: {.error-comun}
+"Claim 4 is false, because a column store compresses its columns."
+
+Incorrect: compression changes the bytes, not the values. A dictionary or runs store the same values in fewer bytes, and decoding
+gives each row's value back ([section 2 of the concept page](l09_concept_row_column_stores.qmd#c2-compress)).
+:::
+
+#### Exercise 8 (Advanced)
+
+An electric utility has 1,500,000 meters, which send 96 readings a day each, in 78 towns, with 8 bytes a value. All the meters
+read at the same moments, and the readings go into
+
+`readings(meter_id, read_at, town, kwh, status)`
+
+stored in pages of 8,192 bytes, whole rows in a page. Four jobs use it: (1) an app shows a meter's last day; (2) a
+clerk reads one whole reading; (3) planners sum `kwh` by town and hour; (4) billing totals each meter's month.
+
+**(a)** Sort the jobs into transactional and analytical.
+
+**(b)** How many pages does a day of readings take for (3), in each store?
+
+**(c)** How many runs do `read_at` and `meter_id` have in a day, with the rows sorted by `read_at`, then `meter_id`, and the
+other way around?
+
+**(d)** Which stores, and which order of the rows, would you choose, the planners first? What does billing pay for that choice?
+
+**(e)** In the order you chose in (d), which encoding would you use for `read_at`, and which for `town`? How many bytes does a day's
+`town` take as it is, and with your encoding?
+
+::: {.solucion}
+**Answer:** **(a)** (1) transactional, (2) transactional, (3) analytical, (4) analytical. **(b)** A day is 144,000,000 readings:
+705,883 pages of the row store; one column takes 140,625, so the column store reads 421,875 for the three. **(c)** By `read_at`, then
+`meter_id`: 96 runs of `read_at`, 144,000,000 of `meter_id`. By `meter_id`, then `read_at`: 144,000,000 runs of `read_at`,
+1,500,000 of `meter_id`. **(d)** A row store for (1) and (2); a column store loaded from it for (3) and (4), sorted by `read_at`.
+Billing reads `meter_id` in 144,000,000 runs a day, one a row, where sorting by `meter_id` would give 1,500,000; and the column
+store is only as recent as its last load. **(e)** `read_at` as runs, 96 a day; `town` with a dictionary of its 78 values and codes
+of 1 byte: 1,152,000,000 bytes a day as it is, 144,000,624 encoded.
+
+**(a)** (1) and (2) touch a few rows of one meter, 96 readings or one, all their columns. (3) reads every reading of a day, three of its five columns. (4)
+reads every reading of a month, `meter_id`, `read_at` and `kwh`: it is "per meter", but for every meter at once.
+
+**(b)**
+
+$$
+\begin{aligned}
+5 \cdot 8 &= 40 && \text{bytes a row} \\[6pt]
+\left\lfloor \frac{8192}{40} \right\rfloor &= 204 && \text{rows a page} \\[6pt]
+1500000 \cdot 96 &= 144000000 && \text{readings a day} \\[6pt]
+\left\lceil \frac{144000000}{204} \right\rceil &= 705883 && \text{pages of the row store} \\[6pt]
+\left\lceil \frac{144000000 \cdot 8}{8192} \right\rceil &= 140625 && \text{pages of one column} \\[6pt]
+3 \cdot 140625 &= 421875 && \text{\texttt{town}, \texttt{read\_at}, \texttt{kwh}}
+\end{aligned}
+$$
+
+**(c)** Sorted by `read_at`, every meter's reading of a moment sits together: one run of `read_at` a moment, 96, while `meter_id`
+changes on every row. Sorted by `meter_id`, a meter's 96 readings sit together: one run of `meter_id` a meter, while `read_at`
+changes on every row.
+
+| Order | Runs of `read_at` | Runs of `meter_id` |
+|---|---|---|
+| by `read_at`, then `meter_id` | 96 | 144,000,000 |
+| by `meter_id`, then `read_at` | 144,000,000 | 1,500,000 |
+
+**(d)** The app and the clerk touch a few whole rows: a row store. The planners read three columns of every row: a column store,
+sorted by `read_at`, which gives the hour they group by and has 96 runs a day. Billing reads the same column store, but sorted that way
+`meter_id` has a run a row, the most it can have, where sorting by `meter_id` would have given it 1,500,000. The column store is a
+copy, loaded from the row store: what it shows is as old as its last load.
+
+**(e)** Sorted by `read_at`, then `meter_id`, `read_at` comes in 96 runs a day, one a moment: runs store it as 96 values and their
+counts. `town` has 78 distinct values of 8 bytes, repeated over the day's rows; 78 is at most 256, so a code takes 1 byte:
+
+$$
+\begin{aligned}
+144000000 \cdot 8 &= 1152000000 && \text{\texttt{town} as it is} \\[6pt]
+78 \cdot 8 + 144000000 \cdot 1 &= 144000624 && \text{\texttt{town} with a dictionary}
+\end{aligned}
+$$
+
+About eight times smaller: each 8-byte town becomes a 1-byte code, and the dictionary adds only 624 bytes.
+:::
+
+::: {.error-comun}
+"(4) is transactional: it is per meter."
+
+Incorrect: a job is transactional when it touches a few rows. Billing totals the month of every meter, 1,500,000 of them, from
+`meter_id`, `read_at` and `kwh`: it reads every row and a few columns, and it is analytical.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"`grade` has only 5 distinct values, so a dictionary makes it smaller."
+
+Incorrect: the grades given in `enrollments` (the ungraded rows left out) are 957 letters, 5 distinct, 957 bytes as they are, 962
+with a dictionary: $5 \cdot 1 + 957 \cdot 1 = 962$, 5 bytes more, since each letter is 1 byte. A 1-byte code saves nothing on a 1-byte value,
+and the dictionary is added to it.
+:::
+
+::: {.error-comun}
+"The column store's pages are its bytes divided by the page."
+
+Incorrect: each column rounds up its own last page. The eight sections of [Exercise 2](#exercise-2-basic) are 40 values, which
+would fill $\lceil 40 / 20 \rceil = 2$ pages of 20 together, but each of the 5 columns needs a page of its own:
+$5 \cdot \lceil 8 / 20 \rceil = 5$ pages. So $c$ columns can fill up to $c - 1$ pages more than their bytes together need.
+:::
+
+::: {.error-comun}
+"Sorted by `section_id`, `enrolled_on` has 1,358 runs."
+
+Incorrect as it stands: sorting by `section_id` alone leaves the enrollments of each section in any order, and the runs of the
+other columns depend on that order. [Exercise 5](#exercise-5-intermediate) gave the second key, `student_id`; sorted by
+`section_id`, then `enrolled_on`, the enrollments of a section on one day sit together, and `enrolled_on` has fewer runs than 1,358.
+Say the second key whenever you count runs.
+:::
+
+::: {.error-comun}
+"A 4-byte column of 1,388,000 enrollments has 678 pages, so `grade` makes 170 vectors."
+
+Incorrect: a vector is values in memory, a page is bytes on disk. A vector holds 2,048 values whatever their width, so every column
+of 1,388,000 rows makes $\lceil 1388000 / 2048 \rceil = 678$ vectors; the pages depend on the width: 678 for a 4-byte column, 170
+for `grade` ([Exercise 3](#exercise-3-intermediate)).
+:::
