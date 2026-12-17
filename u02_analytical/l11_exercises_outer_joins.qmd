@@ -1,0 +1,929 @@
+---
+title: "Outer Joins: exercises"
+unit: "II"
+lesson: 11
+type: exercises
+tags: [outer join, LEFT JOIN, RIGHT JOIN, FULL JOIN, IS NULL, count, alias, university, library]
+difficulty: intermediate
+---
+
+# Outer Joins: exercises
+
+> **Concept page:** [Outer Joins: Keeping the Rows with No Partner](l11_concept_outer_joins.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use a small university, kept in seven tables. A table
+is written as a schema line, as in Lesson 6: `PK` on every column of the primary key, `FK ->` before the table a
+foreign key points to.
+
+```text
+departments(dept_id PK, name)
+professors(emp_id PK, name, dept_id FK -> departments)
+courses(course_code PK, title, prereq_code FK -> courses)
+sections(section_id PK, course_code FK -> courses, term,
+         emp_id FK -> professors, capacity)
+students(student_id PK, name)
+enrollments(student_id PK FK -> students, section_id PK FK -> sections, grade)
+student_phones(student_id PK FK -> students, phone_number PK, phone_type)
+```
+
+A section is one course taught in one term by one professor. A course's `prereq_code` points to another course, the one
+a student must pass first. A missing value is shown as `NULL`.
+
+`departments`, 3 rows, and `professors`, 4 rows. Rosa Cruz and Omar Diaz teach no section:
+
+~~~text
+dept_id  name
+10       Computer Science
+20       Mathematics
+30       History
+~~~
+
+~~~text
+emp_id  name       dept_id
+101     Ana Soto   10
+102     Luis Vega  20
+103     Rosa Cruz  20
+104     Omar Diaz  30
+~~~
+
+`courses`, 6 rows:
+
+~~~text
+course_code  title           prereq_code
+COMP1101     Programming I   NULL
+COMP2101     Programming II  COMP1101
+COMP3201     Databases       COMP2101
+MATH1101     Precalculus     NULL
+MATH2101     Calculus I      MATH1101
+HIST1101     World History   NULL
+~~~
+
+`sections`, 7 rows. Section 5 has no professor yet:
+
+~~~text
+section_id  course_code  term     emp_id  capacity
+1           COMP1101     2026-01  101     30
+2           COMP2101     2026-01  101     25
+3           MATH2101     2026-01  102     35
+4           MATH1101     2026-01  102     35
+5           COMP3201     2026-08  NULL    30
+6           MATH2101     2026-08  102     35
+7           COMP1101     2026-08  101     30
+~~~
+
+`students`, 6 rows. Ivan Sola has no enrollment:
+
+~~~text
+student_id  name
+1001        Eva Ruiz
+1002        Juan Paz
+1003        Rita Gil
+1004        Noel Rios
+1005        Lea Mora
+1006        Ivan Sola
+~~~
+
+`enrollments`, 11 rows. The 2026-08 enrollments have no grade yet:
+
+~~~text
+student_id  section_id  grade
+1001        1           A
+1002        1           B
+1003        1           B
+1001        3           A
+1003        4           C
+1004        4           B
+1004        2           A
+1001        5           NULL
+1003        5           NULL
+1002        6           NULL
+1005        7           NULL
+~~~
+
+`student_phones`, 6 rows. Lea Mora and Ivan Sola have no telephone:
+
+~~~text
+student_id  phone_number  phone_type
+1001        787-555-0101  mobile
+1001        787-555-0102  home
+1002        939-555-0103  mobile
+1003        787-555-0104  mobile
+1003        939-555-0105  mobile
+1004        787-555-0106  home
+~~~
+
+Exercises 1, 3, 5 and 6 have a box that runs a database inside this page, with these seven tables: there is nothing to
+install, save or send. **Run** shows your query's rows; **Check** compares them with the answer. The order of the rows
+does not count, nor the names of the columns.
+
+::: {.sql-data name=uni}
+```sql
+CREATE TABLE departments (dept_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO departments VALUES (10, 'Computer Science'), (20, 'Mathematics'), (30, 'History');
+CREATE TABLE professors (emp_id INTEGER PRIMARY KEY, name VARCHAR,
+dept_id INTEGER REFERENCES departments (dept_id));
+INSERT INTO professors VALUES (101, 'Ana Soto', 10), (102, 'Luis Vega', 20), (103, 'Rosa Cruz', 20),
+(104, 'Omar Diaz', 30);
+CREATE TABLE courses (course_code VARCHAR PRIMARY KEY, title VARCHAR, prereq_code VARCHAR);
+INSERT INTO courses VALUES ('COMP1101', 'Programming I', NULL), ('COMP2101', 'Programming II', 'COMP1101'),
+('COMP3201', 'Databases', 'COMP2101'), ('MATH1101', 'Precalculus', NULL),
+('MATH2101', 'Calculus I', 'MATH1101'), ('HIST1101', 'World History', NULL);
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR REFERENCES courses (course_code),
+term VARCHAR, emp_id INTEGER REFERENCES professors (emp_id), capacity INTEGER);
+INSERT INTO sections VALUES (1, 'COMP1101', '2026-01', 101, 30), (2, 'COMP2101', '2026-01', 101, 25),
+(3, 'MATH2101', '2026-01', 102, 35), (4, 'MATH1101', '2026-01', 102, 35), (5, 'COMP3201', '2026-08', NULL, 30),
+(6, 'MATH2101', '2026-08', 102, 35), (7, 'COMP1101', '2026-08', 101, 30);
+CREATE TABLE students (student_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO students VALUES (1001, 'Eva Ruiz'), (1002, 'Juan Paz'), (1003, 'Rita Gil'), (1004, 'Noel Rios'),
+(1005, 'Lea Mora'), (1006, 'Ivan Sola');
+CREATE TABLE enrollments (student_id INTEGER REFERENCES students (student_id),
+section_id INTEGER REFERENCES sections (section_id), grade VARCHAR, PRIMARY KEY (student_id, section_id));
+INSERT INTO enrollments VALUES (1001, 1, 'A'), (1002, 1, 'B'), (1003, 1, 'B'), (1001, 3, 'A'), (1003, 4, 'C'),
+(1004, 4, 'B'), (1004, 2, 'A'), (1001, 5, NULL), (1003, 5, NULL), (1002, 6, NULL), (1005, 7, NULL);
+CREATE TABLE student_phones (student_id INTEGER REFERENCES students (student_id), phone_number VARCHAR,
+phone_type VARCHAR, PRIMARY KEY (student_id, phone_number));
+INSERT INTO student_phones VALUES (1001, '787-555-0101', 'mobile'), (1001, '787-555-0102', 'home'),
+(1002, '939-555-0103', 'mobile'), (1003, '787-555-0104', 'mobile'), (1003, '939-555-0105', 'mobile'),
+(1004, '787-555-0106', 'home');
+```
+:::
+
+## Keeping every row
+
+#### Exercise 1 (Basic)
+
+**(a)** In the box, list each professor's name with the number of sections the professor teaches, a professor with no
+section included, with 0.
+
+**(b)** Which professors would an inner join leave out?
+
+The box starts with every professor and no join yet.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT professors.name FROM professors
+```
+
+```{.sql .wrong}
+SELECT professors.name, count(*) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id
+GROUP BY professors.emp_id, professors.name
+```
+
+```{.sql .wrong}
+SELECT professors.name, count(sections.section_id) AS sections
+FROM professors
+JOIN sections ON professors.emp_id = sections.emp_id
+GROUP BY professors.emp_id, professors.name
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT professors.name, count(sections.section_id) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id
+GROUP BY professors.emp_id, professors.name
+```
+
+~~~text
+name       sections
+Ana Soto   3
+Luis Vega  3
+Omar Diaz  0
+Rosa Cruz  0
+~~~
+
+**(b)** Rosa Cruz and Omar Diaz.
+
+The question keeps every professor, so `professors` is the kept table: it goes first, before `LEFT JOIN`
+([section 1 of the concept page](l11_concept_outer_joins.qmd#c1-left)).
+
+1. The `ON` pairs each professor with the sections that carry the professor's `emp_id`: Ana Soto with sections 1, 2
+   and 7, Luis Vega with sections 3, 4 and 6. Each pair is one row.
+2. Rosa Cruz and Omar Diaz have no partner. The left join keeps each of them once, with `NULL` in every column of
+   `sections`. Section 5 has no professor: it pairs with nobody, and `sections` is not the kept table, so it is not
+   in the result.
+3. `count(sections.section_id)` counts the rows with a value in that column. Rosa Cruz's one row holds `NULL` there,
+   so her count is 0 ([section 2 of the concept page](l11_concept_outer_joins.qmd#c2-zeros)).
+4. The `GROUP BY` names `professors.emp_id` as well as the name: two professors with the same name would stay apart.
+
+The Check refuses two near misses. With `count(*)`, Rosa Cruz and Omar Diaz get 1 each: `count(*)` counts their
+row, `NULL` or not. With an inner join, they are not in the result at all, which is the answer to (b): an inner join
+keeps only the pairs.
+:::
+
+#### Exercise 2 (Basic)
+
+By hand, join `professors` and `sections` on `professors.emp_id = sections.emp_id`, with `professors` written first.
+
+**(a)** How many pairs are there? How many professors have no section, and how many sections have no professor?
+
+**(b)** How many rows do the inner, left, right and full joins give?
+
+**(c)** Which rows of the full join hold a `NULL`? Write each as (`professors.emp_id`, `sections.section_id`).
+
+::: {.solucion}
+**Answer:** **(a)** 6 pairs, 2 professors with no section, 1 section with no professor:
+(pairs, professors with no section, sections with no professor) $= (6, 2, 1)$.
+**(b)** The inner join gives 6 rows, the left join 8, the right join 7 and the full join 9.
+**(c)** (103, `NULL`), (104, `NULL`) and (`NULL`, 5).
+
+**(a)** A pair is a professor and a section with the same `emp_id`. Ana Soto (101) has sections 1, 2 and 7; Luis Vega
+(102) has sections 3, 4 and 6: $p = 6$ pairs. Rosa Cruz (103) and Omar Diaz (104) appear in no section: $u_a = 2$.
+Section 5 has `NULL` in `emp_id`, which equals no key: $u_b = 1$.
+
+**(b)** The inner join gives the pairs. Each outer join adds the rows with no partner of the table or tables it keeps
+([section 1 of the concept page](l11_concept_outer_joins.qmd#c1-right-full)):
+
+$$
+\begin{aligned}
+6 + 2 &= 8 && \text{left: the pairs and the professors with no section} \\
+6 + 1 &= 7 && \text{right: the pairs and the section with no professor} \\
+6 + 2 + 1 &= 9 && \text{full: the pairs and both kinds of row with no partner}
+\end{aligned}
+$$
+
+The right join has as many rows as `sections`, 7: each section points to one professor or to none, so it has at most
+one partner. The left join has more rows than `professors`: Ana Soto has three partners and counts three times.
+
+**(c)** The full join's rows with no partner hold the `NULL`s. The query below lists them:
+
+```sql
+SELECT professors.emp_id, sections.section_id
+FROM professors
+FULL JOIN sections ON professors.emp_id = sections.emp_id
+WHERE professors.emp_id IS NULL OR sections.section_id IS NULL
+```
+
+~~~text
+emp_id  section_id
+103     NULL
+104     NULL
+NULL    5
+~~~
+
+Two counts to avoid. The left join is not 4, the rows of `professors`: a professor with several sections gives several
+rows. The full join is not $4 + 7 = 11$, the two tables added: Ana Soto and Luis Vega add no row of their own, since
+they appear only in their 6 pairs, beside a section. That is 2 rows fewer than 11.
+:::
+
+## No partner, and where a condition goes
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, list the code and title of each course that has no section in term 2026-08.
+
+**(b)** Which course in your answer has no section in any term?
+
+The box starts with the left join, before any condition on the term.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT courses.course_code
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code
+```
+
+```{.sql .wrong}
+SELECT courses.course_code, courses.title
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code
+WHERE sections.term = '2026-08' AND sections.section_id IS NULL
+```
+
+```{.sql .wrong}
+SELECT courses.course_code, courses.title
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code AND sections.term = '2026-08'
+WHERE sections.emp_id IS NULL
+```
+
+```{.sql .wrong}
+SELECT courses.course_code, courses.title
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code
+WHERE sections.section_id IS NULL
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT courses.course_code, courses.title
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code AND sections.term = '2026-08'
+WHERE sections.section_id IS NULL
+```
+
+~~~text
+course_code  title
+COMP2101     Programming II
+HIST1101     World History
+MATH1101     Precalculus
+~~~
+
+**(b)** HIST1101, World History.
+
+The term goes in `ON`: then a course's partners are its 2026-08 sections only, and a course with none of them is kept
+with `NULL` in `sections`. `WHERE sections.section_id IS NULL` keeps those rows: `section_id` is the key of `sections`,
+so a row with a partner never holds `NULL` there ([section 2 of the concept
+page](l11_concept_outer_joins.qmd#c2-anti)). The 2026-08 sections are 5, 6 and 7, of COMP3201, MATH2101 and COMP1101;
+the other three courses remain. Without the term, the same query lists HIST1101 only: (b)'s answer.
+
+Three near misses, all refused by the Check:
+
+- the term in `WHERE`: the result is empty. A row that passes `sections.term = '2026-08'` has a section, so its
+  `section_id` is not `NULL`;
+- `sections.emp_id IS NULL`: it lists COMP3201 too. Its section 5 is in 2026-08, but has no professor yet, so a
+  partner row holds `NULL` in `emp_id`;
+- no term at all: only HIST1101, the course with no section in any term.
+:::
+
+#### Exercise 4 (Intermediate)
+
+To count each professor's sections in 2026-08, zero included, a colleague writes
+
+```sql
+SELECT professors.name, count(sections.section_id) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id
+WHERE sections.term = '2026-08'
+GROUP BY professors.emp_id, professors.name
+```
+
+which returns
+
+~~~text
+name       sections
+Ana Soto   1
+Luis Vega  1
+~~~
+
+**(a)** Why are Rosa Cruz and Omar Diaz missing?
+
+**(b)** Fix the query and give its rows.
+
+**(c)** What would the fixed query give with `count(*)` in place of `count(sections.section_id)`?
+
+**(d)** She wants the professors of Mathematics only, and adds `AND professors.dept_id = 20` to the `ON` of the fixed
+query. She gets
+
+~~~text
+name       sections
+Ana Soto   0
+Luis Vega  1
+Rosa Cruz  0
+Omar Diaz  0
+~~~
+
+Why four rows, and where does that condition go?
+
+::: {.solucion}
+**Answer:** **(a)** The `WHERE` drops their rows: each has `NULL` in `sections.term`. **(b)** The term goes in `ON`;
+Ana Soto 1, Luis Vega 1, Rosa Cruz 0, Omar Diaz 0. **(c)** 1 for every professor. **(d)** A condition on the kept
+table in `ON` removes no professor: it takes partners away. It goes in `WHERE`, which gives Luis Vega 1 and Rosa Cruz 0.
+
+**(a)** The left join keeps Rosa Cruz and Omar Diaz, each on one row with `NULL` in every column of `sections`. The
+`WHERE` runs after the join, on its rows. `NULL = '2026-08'` is not true, so it drops those two rows, as it drops Ana
+Soto's and Luis Vega's 2026-01 sections. The left join did keep every professor; the `WHERE` after it removed two
+([section 3 of the concept page](l11_concept_outer_joins.qmd#c3-on-where)).
+
+**(b)**
+
+```sql
+SELECT professors.name, count(sections.section_id) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id AND sections.term = '2026-08'
+GROUP BY professors.emp_id, professors.name
+```
+
+~~~text
+name       sections
+Ana Soto   1
+Luis Vega  1
+Rosa Cruz  0
+Omar Diaz  0
+~~~
+
+In `ON`, the term chooses the partners: Ana Soto keeps section 7, Luis Vega section 6, and the professors with no
+2026-08 section are kept with `NULL`.
+
+**(c)**
+
+```sql
+SELECT professors.name, count(*) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id AND sections.term = '2026-08'
+GROUP BY professors.emp_id, professors.name
+```
+
+~~~text
+name       sections
+Ana Soto   1
+Luis Vega  1
+Rosa Cruz  1
+Omar Diaz  1
+~~~
+
+`count(*)` counts rows, and Rosa Cruz and Omar Diaz each have one, with `NULL` in `sections`.
+
+**(d)** `ON` decides which rows are partners; it does not filter the kept table. With `professors.dept_id = 20` in it,
+no section is a partner of Ana Soto (department 10) or of Omar Diaz (department 30), and the left join keeps them anyway,
+with 0. Only the Mathematics professors keep their 2026-08 sections: Ana Soto's one is lost. A condition on the kept
+table's own rows goes in `WHERE`:
+
+```sql
+SELECT professors.name, count(sections.section_id) AS sections
+FROM professors
+LEFT JOIN sections ON professors.emp_id = sections.emp_id AND sections.term = '2026-08'
+WHERE professors.dept_id = 20
+GROUP BY professors.emp_id, professors.name
+```
+
+~~~text
+name       sections
+Luis Vega  1
+Rosa Cruz  0
+~~~
+
+Rosa Cruz stays: `professors.dept_id` is a column of the kept table, never `NULL` from the join, so the `WHERE` keeps
+both professors of Mathematics, partner or not.
+:::
+
+## Chains and a table twice
+
+#### Exercise 5 (Intermediate)
+
+**(a)** In the box, list each course's code and title with the title of its prerequisite, the courses with no
+prerequisite included. Read `courses` a second time as `courses AS pre`.
+
+**(b)** How many rows would an inner join give, and which courses would be gone?
+
+**(c)** By hand: write the query that reads `courses` three times and gives the prerequisite of Databases'
+prerequisite. What does it return?
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT courses.course_code, courses.title FROM courses
+```
+
+```{.sql .wrong}
+SELECT courses.course_code, courses.title, pre.title AS prerequisite
+FROM courses
+JOIN courses AS pre ON courses.prereq_code = pre.course_code
+```
+
+```{.sql .wrong}
+SELECT courses.course_code, courses.title, pre.title AS prerequisite
+FROM courses
+LEFT JOIN courses AS pre ON courses.course_code = pre.prereq_code
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT courses.course_code, courses.title, pre.title AS prerequisite
+FROM courses
+LEFT JOIN courses AS pre ON courses.prereq_code = pre.course_code
+```
+
+~~~text
+course_code  title           prerequisite
+COMP1101     Programming I   NULL
+COMP2101     Programming II  Programming I
+COMP3201     Databases       Programming II
+HIST1101     World History   NULL
+MATH1101     Precalculus     NULL
+MATH2101     Calculus I      Precalculus
+~~~
+
+**(b)** 3 rows: COMP1101, MATH1101 and HIST1101 are gone.
+
+**(c)** One row, Databases': (COMP3201, COMP2101, COMP1101).
+
+**(a)** `courses` is read twice, once as each course and once, as `pre`, as its prerequisite. The `ON` follows
+the pointer: a course's `prereq_code` equals `pre.course_code` ([section 4 of the concept
+page](l11_concept_outer_joins.qmd#c4-alias)). The left join keeps every course, a course with no prerequisite with
+`NULL` in `pre.title`. The prerequisite's title is `pre.title`: `courses.title` there would repeat the course's own.
+
+Turned around, `courses.course_code = pre.prereq_code` pairs each course with the course it opens: Programming I with
+Programming II. The Check refuses it.
+
+**(b)** The three courses with `NULL` in `prereq_code` have no partner, and an inner join keeps only the 3 pairs.
+
+**(c)** Each join goes one step back, and `pre2` is the prerequisite of `pre`:
+
+```sql
+SELECT courses.course_code, pre.course_code, pre2.course_code
+FROM courses
+JOIN courses AS pre ON courses.prereq_code = pre.course_code
+JOIN courses AS pre2 ON pre.prereq_code = pre2.course_code
+```
+
+~~~text
+course_code  course_code  course_code
+COMP3201     COMP2101     COMP1101
+~~~
+
+The inner joins keep a course only if it has a prerequisite and that one has its own: Databases is the only such
+course, so the query needs no condition on its name.
+:::
+
+#### Exercise 6 (Advanced)
+
+A dean wants each student's enrollments and telephones from one query, and writes
+
+```sql
+SELECT students.name, count(enrollments.section_id) AS enrollments,
+count(student_phones.phone_number) AS phones
+FROM students
+LEFT JOIN enrollments ON students.student_id = enrollments.student_id
+LEFT JOIN student_phones ON students.student_id = student_phones.student_id
+GROUP BY students.student_id, students.name
+```
+
+which prints
+
+~~~text
+name       enrollments  phones
+Eva Ruiz   6            6
+Ivan Sola  0            0
+Juan Paz   2            2
+Lea Mora   1            0
+Noel Rios  2            2
+Rita Gil   6            6
+~~~
+
+**(a)** From the printed tables, give the right numbers for Eva Ruiz and Juan Paz. Why are some numbers doubled, and
+why is Lea Mora's line right?
+
+**(b)** In the box, write the query that gives every student's right numbers.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT students.name FROM students
+```
+
+```{.sql .wrong}
+SELECT students.name, count(enrollments.section_id) AS enrollments,
+count(student_phones.phone_number) AS phones
+FROM students
+LEFT JOIN enrollments ON students.student_id = enrollments.student_id
+LEFT JOIN student_phones ON students.student_id = student_phones.student_id
+GROUP BY students.student_id, students.name
+```
+
+```{.sql .wrong}
+SELECT students.name, count(DISTINCT enrollments.section_id) AS enrollments,
+count(DISTINCT student_phones.phone_number) AS phones
+FROM students
+JOIN enrollments ON students.student_id = enrollments.student_id
+JOIN student_phones ON students.student_id = student_phones.student_id
+GROUP BY students.student_id, students.name
+```
+:::
+
+::: {.solucion}
+**Answer:** **(b)**
+
+```sql
+SELECT students.name, count(DISTINCT enrollments.section_id) AS enrollments,
+count(DISTINCT student_phones.phone_number) AS phones
+FROM students
+LEFT JOIN enrollments ON students.student_id = enrollments.student_id
+LEFT JOIN student_phones ON students.student_id = student_phones.student_id
+GROUP BY students.student_id, students.name
+```
+
+~~~text
+name       enrollments  phones
+Eva Ruiz   3            2
+Ivan Sola  0            0
+Juan Paz   2            1
+Lea Mora   1            0
+Noel Rios  2            1
+Rita Gil   3            2
+~~~
+
+**(a)** Eva Ruiz has 3 enrollments and 2 telephones; Juan Paz has 2 enrollments and 1 telephone. In the chain, the
+second join takes the rows built so far: each of a student's enrollment rows is paired with each of the student's
+telephones ([section 4 of the concept page](l11_concept_outer_joins.qmd#c4-fanout)). Both counts then count those
+rows. This is fan-out: two one-to-many joins from the same table multiply.
+
+$$
+\begin{aligned}
+3 \cdot 2 &= 6 && \text{Eva Ruiz: 3 enrollments times 2 telephones} \\
+2 \cdot 1 &= 2 && \text{Juan Paz: his 2 enrollments are right, his telephone counted twice} \\
+1 \cdot 1 &= 1 && \text{Lea Mora: no telephone, so the left join keeps one row per enrollment}
+\end{aligned}
+$$
+
+Lea Mora has no telephone, so each of her enrollment rows is kept once, with `NULL` in `student_phones`: nothing
+multiplies, and `count(student_phones.phone_number)` gives 0.
+
+**(b)** `count(DISTINCT enrollments.section_id)` counts each of a student's sections once, however many telephone rows
+repeat it, and `count(DISTINCT student_phones.phone_number)` each telephone once. This is right here because
+(`student_id`, `section_id`) is the key of `enrollments` and (`student_id`, `phone_number`) the key of
+`student_phones`: within one student, no section and no number appears twice in its own table. On a column that may
+repeat for one student, `DISTINCT` would count fewer than the rows.
+
+With inner joins in place of the left joins, the Check refuses the query: Lea Mora has no telephone and Ivan Sola no
+enrollment, so both are gone.
+:::
+
+## Choosing the join
+
+#### Exercise 7 (Advanced)
+
+True or false, on the university's tables, and why?
+
+1. `professors LEFT JOIN sections` has at least as many rows as `professors`.
+2. `sections RIGHT JOIN professors` gives the rows of `professors LEFT JOIN sections`.
+3. A full join of `professors` and `sections` has as many rows as the two tables together.
+4. For the students with no enrollment, `WHERE enrollments.grade IS NULL` works as well as
+   `WHERE enrollments.section_id IS NULL` after `students LEFT JOIN enrollments`.
+5. Moving `sections.term = '2026-08'` from `WHERE` to `ON` changes nothing in an inner join of `professors` and
+   `sections`.
+
+::: {.solucion}
+**Answer:** (1) true; (2) true; (3) false; (4) false; (5) true.
+
+1. **True.** Each professor appears at least once: once for each partner, or once with `NULL` when there is none.
+   Here the left join gives 8 rows, `professors` has 4.
+2. **True.** It is the same join, with the kept table written second: the right join keeps every row of `professors`
+   and pairs them the same way. Only the order of the columns differs: 8 rows both ways.
+3. **False.** The full join gives 9 rows, the two tables together 4 + 7 = 11. Ana Soto and Luis Vega add no row of their
+   own: they appear only in their 6 pairs, beside a section. The full join gives the pairs, plus the professors with no section, plus
+   the sections with no professor: 6 + 2 + 1 = 9 ([Exercise 2](#exercise-2-basic)).
+4. **False.** `WHERE enrollments.grade IS NULL` lists the students 1001, 1002, 1003, 1005 and 1006. The 2026-08
+   enrollments have no grade yet, so four students who do have enrollments pass the test too. Only 1006, Ivan Sola, has
+   no enrollment. Test the other table's key, which a partner row never leaves `NULL`: `enrollments.section_id IS NULL`.
+5. **True.** An inner join keeps only the pairs, either way: in `ON` the term removes pairs, and in `WHERE` it removes the
+   same rows after the join. Both give 2 rows, sections 6 and 7.
+
+The trap in (4) is a converse: a student with no enrollment has no grade, but a row with no grade need not be a student
+with no enrollment.
+:::
+
+#### Exercise 8 (Advanced)
+
+A library keeps three tables. `members(member_id, name)`:
+
+~~~text
+member_id  name
+1          Carmen
+2          Diego
+3          Elsa
+4          Felix
+5          Gloria
+~~~
+
+`books(book_id, title)`:
+
+~~~text
+book_id  title
+11       La guaracha del Macho Camacho
+12       Usmail
+13       Felices días, tío Sergio
+14       El hombre en la calle
+~~~
+
+`loans(loan_id, member_id, book_id, loaned_on, returned_on)`, where `NULL` in `returned_on` means the book is still
+out:
+
+~~~text
+loan_id  member_id  book_id  loaned_on   returned_on
+1        1          11       2026-02-20  2026-03-05
+2        1          12       2026-03-10  NULL
+3        2          11       2026-03-12  2026-03-30
+4        3          13       2026-01-15  2026-02-01
+5        3          11       2026-03-25  NULL
+6        2          13       2026-04-02  NULL
+~~~
+
+For each request, choose the join and the kept table, the place of each condition, give the answer, and say what the
+choice leaves out.
+
+1. Each member's loans made (`loaned_on`) in March 2026, zero included.
+2. The members with a book out now.
+3. The books never lent; then the books not lent in March 2026.
+4. An old system kept `old_members(member_id, name)`. Against `members`, who is in one list only?
+
+~~~text
+member_id  name
+1          Carmen
+2          Diego
+3          Elsa
+4          Felix
+6          Hector
+~~~
+
+::: {.solucion}
+**Answer:** **(1)** `members LEFT JOIN loans`, March in `ON`: Carmen 1, Diego 1, Elsa 1, Felix 0, Gloria 0.
+**(2)** An inner join with `returned_on IS NULL`: Carmen, Diego, Elsa. **(3)** `books LEFT JOIN loans` with `IS NULL`
+on `loan_id`: *El hombre en la calle*; with March in `ON`: *Felices días, tío Sergio* and *El hombre en la calle*.
+**(4)** A full join on `member_id`: member 6 (Hector) is on the old list only, member 5 (Gloria) on the new one only.
+
+**(1)** Zero included: every member stays, so `members` is the kept table. March chooses the partners, so it goes in
+`ON` ([section 5 of the concept page](l11_concept_outer_joins.qmd#c5-choose)):
+
+```sql
+SELECT members.name, count(loans.loan_id) AS loans
+FROM members
+LEFT JOIN loans ON members.member_id = loans.member_id
+AND loans.loaned_on >= '2026-03-01' AND loans.loaned_on < '2026-04-01'
+GROUP BY members.member_id, members.name
+```
+
+~~~text
+name    loans
+Carmen  1
+Diego   1
+Elsa    1
+Felix   0
+Gloria  0
+~~~
+
+It leaves out the loans of other months, 3 of them (loans 1, 4 and 6). With March in `WHERE`, Felix and Gloria are
+gone, and the zeros with them:
+
+```sql
+SELECT members.name, count(loans.loan_id) AS loans
+FROM members
+LEFT JOIN loans ON members.member_id = loans.member_id
+WHERE loans.loaned_on >= '2026-03-01' AND loans.loaned_on < '2026-04-01'
+GROUP BY members.member_id, members.name
+```
+
+~~~text
+name    loans
+Carmen  1
+Diego   1
+Elsa    1
+~~~
+
+**(2)** A member with a book out has a partner: a loan with no return. Only pairs answer the question, so an inner
+join; `DISTINCT` lists a member with two books out once.
+
+```sql
+SELECT DISTINCT members.name
+FROM members
+JOIN loans ON members.member_id = loans.member_id
+WHERE loans.returned_on IS NULL
+```
+
+~~~text
+name
+Carmen
+Diego
+Elsa
+~~~
+
+It leaves out the members with no book out, Felix and Gloria, as the request asks. A left join "to be safe" is wrong
+here: Felix and Gloria have no loan, so their kept rows hold `NULL` in `returned_on` and pass the test.
+
+```sql
+SELECT DISTINCT members.name
+FROM members
+LEFT JOIN loans ON members.member_id = loans.member_id
+WHERE loans.returned_on IS NULL
+```
+
+~~~text
+name
+Carmen
+Diego
+Elsa
+Felix
+Gloria
+~~~
+
+**(3)** The books are what the answer lists, so `books` is the kept table, and `IS NULL` on the key of `loans` keeps
+the books with no partner:
+
+```sql
+SELECT books.title
+FROM books
+LEFT JOIN loans ON books.book_id = loans.book_id
+WHERE loans.loan_id IS NULL
+```
+
+~~~text
+title
+El hombre en la calle
+~~~
+
+It leaves out the books lent at least once: *La guaracha del Macho Camacho*, *Usmail* and *Felices días, tío
+Sergio*. For March, the month goes in `ON`, so a book's partners are its March loans only:
+
+```sql
+SELECT books.title
+FROM books
+LEFT JOIN loans ON books.book_id = loans.book_id
+AND loans.loaned_on >= '2026-03-01' AND loans.loaned_on < '2026-04-01'
+WHERE loans.loan_id IS NULL
+```
+
+~~~text
+title
+Felices días, tío Sergio
+El hombre en la calle
+~~~
+
+It leaves out the books lent in March: *La guaracha del Macho Camacho* and *Usmail*. *Felices días, tío Sergio* was
+lent in January and April, never in March. With the month in `WHERE`, no row could pass both tests.
+
+**(4)** Each list must keep its own rows with no partner, so the full join keeps both tables; a row of one list only
+has `NULL` on the other side:
+
+```sql
+SELECT old_members.member_id AS old_id, members.member_id AS new_id
+FROM old_members
+FULL JOIN members ON old_members.member_id = members.member_id
+WHERE old_members.member_id IS NULL OR members.member_id IS NULL
+```
+
+~~~text
+old_id  new_id
+6       NULL
+NULL    5
+~~~
+
+It leaves out the members on both lists: Carmen, Diego, Elsa and Felix.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**"A `LEFT JOIN` first keeps its table's rows to the end of the chain."**
+
+```sql
+SELECT courses.course_code, sections.section_id, professors.name
+FROM courses
+LEFT JOIN sections ON courses.course_code = sections.course_code
+JOIN professors ON professors.emp_id = sections.emp_id
+```
+
+Incorrect: expecting all six courses. This query lists 4 courses; COMP3201 and HIST1101 are gone. Each join takes the
+rows built so far ([section 4 of the concept page](l11_concept_outer_joins.qmd#c4-chain)). HIST1101 has no section, so
+its kept row holds `NULL` in `sections.emp_id`; COMP3201's section 5 has no professor. Neither row has a partner in
+`professors`, and the inner join drops them.
+
+With `LEFT JOIN professors` in the second join, every course stays: 6 courses listed, on 8 rows.
+:::
+
+::: {.error-comun}
+**"A `NULL` key matches another `NULL`."**
+
+```sql
+SELECT sections.section_id, other.section_id
+FROM sections
+JOIN sections AS other ON sections.emp_id = other.emp_id
+WHERE sections.section_id = 5
+```
+
+Incorrect: expecting section 5 to pair at least with itself. The query returns no row: section 5 has 0 partners, not
+even itself. `NULL = NULL` is not true, so a `NULL` key pairs with nothing.
+
+To find the rows with a missing key, test it with `IS NULL`: `WHERE sections.emp_id IS NULL`.
+:::
+
+::: {.error-comun}
+**"After `AS pre`, `courses.title` still names the table."**
+
+```sql
+SELECT courses.title FROM courses AS pre
+```
+
+Incorrect: once `courses` is read as `pre`, the query knows the table by that name only. DuckDB refuses it:
+
+~~~text
+Binder Error: Referenced table "courses" not found!
+~~~
+
+Write `SELECT pre.title FROM courses AS pre`. In Exercise 5 `courses` is read twice, without an alias for its first
+reading, and `courses.title` names that one.
+:::
+
+::: {.error-comun}
+**"`sections LEFT JOIN professors` lists every professor."**
+
+```sql
+SELECT sections.section_id, professors.name
+FROM sections
+LEFT JOIN professors ON sections.emp_id = professors.emp_id
+```
+
+Incorrect: the kept table is the first one, `sections`. The query gives 7 rows, one per section, and names two
+professors only, Ana Soto and Luis Vega; Rosa Cruz and Omar Diaz are not there.
+
+To keep every professor, write `professors LEFT JOIN sections`, or keep the order and write `sections RIGHT JOIN
+professors`.
+:::

@@ -54,7 +54,7 @@ website:
         href: u01_relational/l08_exercises_dml_transactions.qmd
       - text: <span class="nav-lnum">L08 · </span>Lab
         href: u01_relational/l08_lab_dml_transactions.md
-    - section: Unit II — Analytical SQL & Architecture (L09–L10)
+    - section: Unit II — Analytical SQL & Architecture (L09–L11)
       contents:
       - text: L09 · Row and column stores
         href: u02_analytical/l09_concept_row_column_stores.qmd
@@ -68,3 +68,9 @@ website:
         href: u02_analytical/l10_exercises_duckdb_files.qmd
       - text: <span class="nav-lnum">L10 · </span>Lab
         href: u02_analytical/l10_lab_duckdb_files.md
+      - text: L11 · Outer joins
+        href: u02_analytical/l11_concept_outer_joins.qmd
+      - text: <span class="nav-lnum">L11 · </span>Exercises
+        href: u02_analytical/l11_exercises_outer_joins.qmd
+      - text: <span class="nav-lnum">L11 · </span>Lab
+        href: u02_analytical/l11_lab_outer_joins.md
