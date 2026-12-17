@@ -1,0 +1,1223 @@
+---
+title: "Grouping and Aggregation: exercises"
+unit: "II"
+lesson: 12
+type: exercises
+tags: [GROUP BY, HAVING, count, sum, avg, "NULL", grain, university, bike share]
+difficulty: intermediate
+---
+
+# Grouping and Aggregation: exercises
+
+> **Concept page:** [Grouping and Aggregation: One Row for Each Group](l12_concept_aggregation.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercises 1 to 5 and 7 use a small university, kept in five tables. A
+table is written as a schema line, as in Lesson 6: `PK` on every column of the primary key, `FK ->` before the table a
+foreign key points to.
+
+```text
+departments(dept_id PK, name)
+courses(course_code PK, title, credits, dept_id FK -> departments)
+students(student_id PK, name, major FK -> departments)
+sections(section_id PK, course_code FK -> courses, term, capacity)
+enrollments(student_id PK FK -> students, section_id PK FK -> sections,
+            grade_points)
+```
+
+A section is one course taught in one term. A student's `major` points to a department; a student who has not declared
+one has `NULL` there. An enrollment's `grade_points` go from 0 to 4; the sections of 2026-08 have no grade yet, `NULL`.
+
+`departments`, 3 rows:
+
+~~~text
+dept_id  name
+10       Computer Science
+20       Mathematics
+30       History
+~~~
+
+`courses`, 6 rows:
+
+~~~text
+course_code  title                   credits  dept_id
+COMP1101     Programming I           4        10
+COMP2101     Programming II          3        10
+COMP3201     Databases               3        10
+MATH1101     Precalculus             3        20
+MATH2101     Calculus I              4        20
+HIST1101     History of Puerto Rico  3        30
+~~~
+
+`students`, 7 rows. Paula Mora and Celia Soto have not declared a major, and nobody majors in History:
+
+~~~text
+student_id  name         major
+1001        Sara Rivas   10
+1002        Hector Gil   20
+1003        Paula Mora   NULL
+1004        Ruben Diaz   10
+1005        Celia Soto   NULL
+1006        Andres Vega  20
+1007        Lucia Ortiz  10
+~~~
+
+`sections`, 8 rows. The section with `section_id` 8 has no student:
+
+~~~text
+section_id  course_code  term     capacity
+1           COMP1101     2025-08  3
+2           MATH1101     2025-08  4
+3           COMP2101     2026-01  3
+4           MATH2101     2026-01  2
+5           HIST1101     2026-01  3
+6           COMP3201     2026-08  3
+7           MATH1101     2026-08  2
+8           HIST1101     2026-08  3
+~~~
+
+`enrollments`, 15 rows:
+
+~~~text
+student_id  section_id  grade_points
+1001        1           4
+1004        1           3
+1007        1           2
+1002        2           3
+1003        2           4
+1005        2           1
+1001        3           3
+1004        3           4
+1002        4           2
+1006        4           4
+1006        5           3
+1001        6           NULL
+1007        6           NULL
+1004        6           NULL
+1005        7           NULL
+~~~
+
+Exercises 1 and 3 have a box. The database runs inside this page: there is nothing to install, save or send. Write the
+query in the box, press **Run** to see its rows, then **Check**. The other exercises are worked by hand.
+
+::: {.sql-data name=uni}
+```sql
+CREATE TABLE departments (dept_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO departments VALUES (10, 'Computer Science'), (20, 'Mathematics'), (30, 'History');
+CREATE TABLE courses (course_code VARCHAR PRIMARY KEY, title VARCHAR, credits INTEGER, dept_id INTEGER REFERENCES departments (dept_id));
+INSERT INTO courses VALUES ('COMP1101', 'Programming I', 4, 10), ('COMP2101', 'Programming II', 3, 10), ('COMP3201', 'Databases', 3, 10), ('MATH1101', 'Precalculus', 3, 20), ('MATH2101', 'Calculus I', 4, 20), ('HIST1101', 'History of Puerto Rico', 3, 30);
+CREATE TABLE students (student_id INTEGER PRIMARY KEY, name VARCHAR, major INTEGER REFERENCES departments (dept_id));
+INSERT INTO students VALUES (1001, 'Sara Rivas', 10), (1002, 'Hector Gil', 20), (1003, 'Paula Mora', NULL), (1004, 'Ruben Diaz', 10), (1005, 'Celia Soto', NULL), (1006, 'Andres Vega', 20), (1007, 'Lucia Ortiz', 10);
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR REFERENCES courses (course_code), term VARCHAR, capacity INTEGER);
+INSERT INTO sections VALUES (1, 'COMP1101', '2025-08', 3), (2, 'MATH1101', '2025-08', 4), (3, 'COMP2101', '2026-01', 3), (4, 'MATH2101', '2026-01', 2), (5, 'HIST1101', '2026-01', 3), (6, 'COMP3201', '2026-08', 3), (7, 'MATH1101', '2026-08', 2), (8, 'HIST1101', '2026-08', 3);
+CREATE TABLE enrollments (student_id INTEGER REFERENCES students (student_id), section_id INTEGER REFERENCES sections (section_id), grade_points INTEGER, PRIMARY KEY (student_id, section_id));
+INSERT INTO enrollments VALUES (1001, 1, 4), (1004, 1, 3), (1007, 1, 2), (1002, 2, 3), (1003, 2, 4), (1005, 2, 1), (1001, 3, 3), (1004, 3, 4), (1002, 4, 2), (1006, 4, 4), (1006, 5, 3), (1001, 6, NULL), (1007, 6, NULL), (1004, 6, NULL), (1005, 7, NULL);
+```
+:::
+
+## Groups and aggregates
+
+#### Exercise 1 (Basic)
+
+**(a)** In the box, list each department's name, its number of courses and their total credits.
+
+**(b)** A classmate groups by `departments.dept_id` only:
+
+```sql
+SELECT departments.name, count(*), sum(courses.credits)
+FROM departments
+JOIN courses ON departments.dept_id = courses.dept_id
+GROUP BY departments.dept_id
+```
+
+What does DuckDB answer, and why, when each `dept_id` has one name?
+
+The box starts with the departments and no join yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT departments.name FROM departments
+```
+
+```{.sql .wrong}
+SELECT departments.name, count(*) AS courses, count(courses.credits) AS credits
+FROM departments
+JOIN courses ON departments.dept_id = courses.dept_id
+GROUP BY departments.dept_id, departments.name
+```
+
+```{.sql .wrong}
+SELECT departments.name, count(*) AS courses, sum(DISTINCT courses.credits) AS credits
+FROM departments
+JOIN courses ON departments.dept_id = courses.dept_id
+GROUP BY departments.dept_id, departments.name
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT departments.name, count(*) AS courses, sum(courses.credits) AS credits
+FROM departments
+JOIN courses ON departments.dept_id = courses.dept_id
+GROUP BY departments.dept_id, departments.name
+```
+
+~~~text
+name              courses  credits
+Computer Science  3        10
+History           1        3
+Mathematics       2        7
+~~~
+
+**(b)** DuckDB refuses the query:
+
+~~~text
+Binder Error: column name must appear in the GROUP BY clause
+or must be part of an aggregate function.
+~~~
+
+DuckDB asks for every column the `SELECT` shows to be grouped or aggregated, whatever the keys say. Add
+`departments.name` to the `GROUP BY`, as in (a).
+
+The steps of (a):
+
+1. The join pairs each course with its department: 6 rows, one for each course.
+2. `GROUP BY departments.dept_id, departments.name` splits those rows into one group for each department: 3 groups,
+   so 3 rows in the result ([section 1 of the concept page](l12_concept_aggregation.qmd#c1-groups)).
+3. `count(*)` counts each group's rows, and `sum(courses.credits)` adds the group's credits:
+
+$$
+\begin{aligned}
+4 + 3 + 3 &= 10 && \text{Computer Science} \\
+3 + 4 &= 7 && \text{Mathematics}
+\end{aligned}
+$$
+
+History has one course, with 3 credits.
+
+4. `departments.name` is shown, so it is grouped as well as the key. Two departments with the same name would still stay
+   apart, since each group is also one `dept_id`
+   ([section 1 of the concept page](l12_concept_aggregation.qmd#c1-rule)).
+
+The Check refuses two near misses. `count(courses.credits)` counts the courses again (3, 2 and 1), not their credits.
+`sum(DISTINCT courses.credits)` adds each different value once: Computer Science's credits 4, 3 and 3 give $4 + 3 = 7$,
+not 10.
+:::
+
+#### Exercise 2 (Basic)
+
+By hand, from the printed tables, give the rows of each query.
+
+**(a)**
+
+```sql
+SELECT major, count(*)
+FROM students
+GROUP BY major
+```
+
+**(b)**
+
+```sql
+SELECT section_id, count(*), count(grade_points), round(avg(grade_points), 2)
+FROM enrollments
+WHERE section_id IN (2, 6)
+GROUP BY section_id
+```
+
+**(c)** The query of (b) with no `GROUP BY` and no `section_id` shown, with `round(sum(grade_points) / count(*), 2)`
+added.
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT major, count(*)
+FROM students
+GROUP BY major
+```
+
+~~~text
+major  count(*)
+10     3
+20     2
+NULL   2
+~~~
+
+The last row is the `NULL` group: Paula Mora and Celia Soto, who have not declared a major. `GROUP BY` treats their two
+`NULL`s as equal, so they make one group. It is not a department
+([section 2 of the concept page](l12_concept_aggregation.qmd#c2-null-group)).
+
+**(b)**
+
+```sql
+SELECT section_id, count(*), count(grade_points), round(avg(grade_points), 2)
+FROM enrollments
+WHERE section_id IN (2, 6)
+GROUP BY section_id
+```
+
+~~~text
+section_id  count(*)  count(grade_points)  avg
+2           3         3                    2.67
+6           3         0                    NULL
+~~~
+
+The section with `section_id` 2 has three rows, each with a grade:
+
+$$
+\begin{aligned}
+\frac{3 + 4 + 1}{3} &\approx 2.67
+\end{aligned}
+$$
+
+The section with `section_id` 6 has three rows and no value in `grade_points`. `count(grade_points)` is 0, and `avg` has no value to average,
+so it gives `NULL`, not 0 ([section 2 of the concept page](l12_concept_aggregation.qmd#c2-null)).
+
+**(c)**
+
+```sql
+SELECT count(*), count(grade_points), round(avg(grade_points), 2),
+       round(sum(grade_points) / count(*), 2)
+FROM enrollments
+WHERE section_id IN (2, 6)
+```
+
+~~~text
+count(*)  count(grade_points)  avg   sum / count(*)
+6         3                    2.67  1.33
+~~~
+
+With no `GROUP BY`, the six rows are one group, and the result is one row. The average is section `2`'s: section `6`
+adds rows but no value. Divided by `count(*)`, the sum is halved, since half the rows have no grade:
+
+$$
+\begin{aligned}
+\frac{8}{6} &\approx 1.33
+\end{aligned}
+$$
+:::
+
+## HAVING, and what is refused
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, list each full section, one with as many enrollments as its capacity or more: its id, its course,
+its capacity and its enrollments.
+
+**(b)** By hand, with `HAVING`: which sections have exactly one seat left?
+
+**(c)** Which section would (b) miss with an inner join, and how many seats does it have left?
+
+The box starts with the sections and no join yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT sections.section_id, sections.capacity FROM sections
+```
+
+```{.sql .wrong}
+SELECT sections.section_id, sections.course_code, sections.capacity,
+       count(*) AS enrolled
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.section_id, sections.course_code, sections.capacity
+HAVING count(*) > sections.capacity
+```
+
+```{.sql .wrong}
+SELECT sections.section_id, sections.course_code, sections.capacity,
+       count(*) AS enrolled
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.section_id, sections.course_code, sections.capacity
+HAVING count(*) >= 3
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT sections.section_id, sections.course_code, sections.capacity,
+       count(*) AS enrolled
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.section_id, sections.course_code, sections.capacity
+HAVING count(*) >= sections.capacity
+```
+
+~~~text
+section_id  course_code  capacity  enrolled
+1           COMP1101     3         3
+4           MATH2101     2         2
+6           COMP3201     3         3
+~~~
+
+**(b)** The sections with `section_id` 2, 3 and 7. **(c)** The section with `section_id` 8, with 3 seats left.
+
+`WHERE` chooses rows before the groups are made; `HAVING` chooses groups after
+([section 3 of the concept page](l12_concept_aggregation.qmd#c3-having)). A section's enrollments are a count over its
+group, so the condition goes in `HAVING`. `sections.capacity` is in that condition, so it is grouped: one value for
+each group.
+
+The Check refuses two near misses. With `>`, no section is listed: no section has more enrollments than seats. With
+`>= 3`, the number stands for every capacity: section `2` (3 of 4 seats) comes in and section `4` (2 of 2) is lost.
+
+**(b)** Seats left are the capacity minus the enrollments: section `1` has $3 - 3 = 0$, section `2` $4 - 3 = 1$,
+section `3` $3 - 2 = 1$, section `4` $2 - 2 = 0$, section `5` $3 - 1 = 2$, section `6` $3 - 3 = 0$ and section `7`
+$2 - 1 = 1$.
+
+```sql
+SELECT sections.section_id
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.section_id, sections.capacity
+HAVING sections.capacity - count(*) = 1
+```
+
+~~~text
+section_id
+2
+3
+7
+~~~
+
+**(c)** Section `8` has no enrollment. The inner join gives it no row, so it has no group. With
+`sections LEFT JOIN enrollments` and `count(enrollments.student_id)` (Lesson 11) it has one row and a count of 0, so
+$3 - 0 = 3$ seats left. That is more than one, so (b) is the same either way:
+
+```sql
+SELECT sections.section_id
+FROM sections
+LEFT JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.section_id, sections.capacity
+HAVING sections.capacity - count(enrollments.student_id) = 1
+```
+
+~~~text
+section_id
+2
+3
+7
+~~~
+:::
+
+#### Exercise 4 (Intermediate)
+
+A colleague wrote four queries. Say what went wrong in each.
+
+**(a)** Each course's title, term and sections:
+
+```sql
+SELECT courses.title, sections.term, count(*)
+FROM courses
+JOIN sections ON courses.course_code = sections.course_code
+GROUP BY courses.title
+```
+
+~~~text
+Binder Error: column term must appear in the GROUP BY clause
+or must be part of an aggregate function.
+~~~
+
+Why is it refused? Give two fixes and the rows each returns.
+
+**(b)** Precalculus's average grade points:
+
+```sql
+SELECT sections.course_code, round(sum(enrollments.grade_points) / count(*), 2)
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+WHERE sections.course_code = 'MATH1101'
+GROUP BY sections.course_code
+```
+
+~~~text
+course_code  sum / count(*)
+MATH1101     2.00
+~~~
+
+Why is 2.00 lower than the average of Precalculus's grades, and what is that average?
+
+**(c)** The courses with 4 enrollments or more:
+
+```sql
+SELECT sections.course_code, count(*)
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+WHERE count(*) >= 4
+GROUP BY sections.course_code
+```
+
+~~~text
+Binder Error: WHERE clause cannot contain aggregates!
+~~~
+
+Fix it, and give its rows.
+
+**(d)** The seats of each department:
+
+```sql
+SELECT courses.dept_id, sum(sections.capacity) AS seats
+FROM sections
+JOIN courses ON courses.course_code = sections.course_code
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY courses.dept_id
+ORDER BY courses.dept_id
+```
+
+~~~text
+dept_id  seats
+10       24
+20       18
+30       3
+~~~
+
+Why are there too many seats for two departments and too few for History? Fix it.
+
+::: {.solucion}
+**Answer:** **(a)** A title's group can hold more than one term: Precalculus has sections in 2025-08 and 2026-08,
+History of Puerto Rico in 2026-01 and 2026-08. The group has one row in the result and two terms to show, so DuckDB
+refuses. Any two of three fixes are right: group by the term too (8 rows), leave the term out (6 rows), or aggregate it,
+such as `max(sections.term)` (6 rows). **(b)** `count(*)` counts the 2026-08 enrollment, whose grade is `NULL`, as if it
+were a grade of 0; `avg` gives 2.67. **(c)** The condition goes in `HAVING`: one row, MATH1101 with 4. **(d)** Each
+section's capacity is added once for each of its enrollments, and the section with `section_id` 8, with none, is dropped by the inner join.
+From `sections JOIN courses` alone: 9, 8 and 6 seats.
+
+**(a)** Grouped by the title and the term, the result has a row for each course and term:
+
+```sql
+SELECT courses.title, sections.term, count(*)
+FROM courses
+JOIN sections ON courses.course_code = sections.course_code
+GROUP BY courses.title, sections.term
+```
+
+~~~text
+title                   term     count(*)
+Calculus I              2026-01  1
+Databases               2026-08  1
+History of Puerto Rico  2026-01  1
+History of Puerto Rico  2026-08  1
+Precalculus             2025-08  1
+Precalculus             2026-08  1
+Programming I           2025-08  1
+Programming II          2026-01  1
+~~~
+
+With the term left out, the result has a row for each title:
+
+```sql
+SELECT courses.title, count(*)
+FROM courses
+JOIN sections ON courses.course_code = sections.course_code
+GROUP BY courses.title
+```
+
+~~~text
+title                   count(*)
+Calculus I              1
+Databases               1
+History of Puerto Rico  2
+Precalculus             2
+Programming I           1
+Programming II          1
+~~~
+
+With `max(sections.term)` in place of `sections.term`, it has the same six rows, each with its latest term.
+
+**(b)** Precalculus has two sections, with `section_id` 2 and 7. The join gives four rows: grades 3, 4 and 1, and the 2026-08 enrollment
+with `NULL`. The query divides by every row; `avg` divides by the rows with a value
+([section 2 of the concept page](l12_concept_aggregation.qmd#c2-null)):
+
+$$
+\begin{aligned}
+\frac{3 + 4 + 1}{4} &= 2 && \text{over count(*)}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{3 + 4 + 1}{3} &\approx 2.67 && \text{over count(grade\_points)}
+\end{aligned}
+$$
+
+```sql
+SELECT sections.course_code, round(avg(enrollments.grade_points), 2)
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+WHERE sections.course_code = 'MATH1101'
+GROUP BY sections.course_code
+```
+
+~~~text
+course_code  avg
+MATH1101     2.67
+~~~
+
+**(c)** `WHERE` runs on rows, before there are groups to count, so an aggregate cannot go there:
+
+```sql
+SELECT sections.course_code, count(*)
+FROM sections
+JOIN enrollments ON sections.section_id = enrollments.section_id
+GROUP BY sections.course_code
+HAVING count(*) >= 4
+```
+
+~~~text
+course_code  count(*)
+MATH1101     4
+~~~
+
+The other counts are COMP1101 3, COMP2101 2, COMP3201 3, HIST1101 1 and MATH2101 2.
+
+**(d)** The join with `enrollments` makes one row for each enrollment, and each row copies its section's capacity. A
+section's capacity is then added once for each student in it:
+
+$$
+\begin{aligned}
+3 \cdot 3 + 3 \cdot 2 + 3 \cdot 3 &= 24 && \text{section\_id 1, 3, 6} \\
+4 \cdot 3 + 2 \cdot 2 + 2 \cdot 1 &= 18 && \text{section\_id 2, 4, 7}
+\end{aligned}
+$$
+
+History's section `5` has one student, so its 3 seats are counted once; section `8` has no enrollment and no row, so its 3
+seats are lost. Seats belong to sections, not to enrollments: leave `enrollments` out.
+
+```sql
+SELECT courses.dept_id, sum(sections.capacity) AS seats
+FROM sections
+JOIN courses ON courses.course_code = sections.course_code
+GROUP BY courses.dept_id
+ORDER BY courses.dept_id
+```
+
+~~~text
+dept_id  seats
+10       9
+20       8
+30       6
+~~~
+:::
+
+## What a number is over
+
+#### Exercise 5 (Intermediate)
+
+By hand:
+
+**(a)** Write the two statements that make a table `section_sizes(section_id, students)` from `enrollments` and then
+give the average class size. Give the table's rows and the average.
+
+**(b)** Give the average class size by term, with `section_sizes` joined to `sections`.
+
+**(c)** Average (b)'s three averages, and compare the result with (a): why do they differ?
+
+::: {.solucion}
+**Answer:** **(a)** `section_sizes` has 7 rows, and the average class size is 2.14. **(b)** 2025-08: 2 sections,
+3.00; 2026-01: 3 sections, 1.67; 2026-08: 2 sections, 2.00. **(c)** 2.22: each term weighs the same in it, but
+2026-01 has three sections and the other terms two.
+
+**(a)** A class size is a count over a section's enrollments, and the average is over the sections: two grains. The
+first statement makes the sizes, one row for each section, as a table (Lessons 6 and 11):
+
+```sql
+CREATE TABLE section_sizes AS
+SELECT section_id, count(*) AS students
+FROM enrollments
+GROUP BY section_id
+```
+
+~~~text
+section_id  students
+1           3
+2           3
+3           2
+4           2
+5           1
+6           3
+7           1
+~~~
+
+The second averages its rows:
+
+```sql
+SELECT round(avg(students), 2)
+FROM section_sizes
+```
+
+~~~text
+avg
+2.14
+~~~
+
+$$
+\begin{aligned}
+\frac{3 + 3 + 2 + 2 + 1 + 3 + 1}{7} &\approx 2.14
+\end{aligned}
+$$
+
+In one query, `avg(count(*))` is refused: an aggregate cannot take another aggregate's result. A query inside a query
+comes in Lesson 14; until then, the first total is made as a table. The lab does the same for orders in
+[Step 4 of the lab](l12_lab_aggregation.md).
+
+```sql
+SELECT avg(count(*))
+FROM enrollments
+GROUP BY section_id
+```
+
+~~~text
+Binder Error: aggregate function calls cannot be nested
+~~~
+
+**(b)**
+
+```sql
+SELECT sections.term, count(*) AS n_sections,
+       round(avg(section_sizes.students), 2) AS avg_size
+FROM section_sizes
+JOIN sections ON section_sizes.section_id = sections.section_id
+GROUP BY sections.term
+```
+
+~~~text
+term     n_sections  avg_size
+2025-08  2           3.00
+2026-01  3           1.67
+2026-08  2           2.00
+~~~
+
+$$
+\begin{aligned}
+\frac{3 + 3}{2} &= 3 && \text{2025-08}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{2 + 2 + 1}{3} &\approx 1.67 && \text{2026-01}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{3 + 1}{2} &= 2 && \text{2026-08}
+\end{aligned}
+$$
+
+The section with `section_id` 8, in 2026-08, has no enrollment, so it has no row in `section_sizes`.
+
+**(c)** An average of averages weighs each term alike
+([section 4 of the concept page](l12_concept_aggregation.qmd#c4-avg-of-avg)):
+
+$$
+\begin{aligned}
+\frac{3 + \frac{5}{3} + 2}{3} &\approx 2.22
+\end{aligned}
+$$
+
+The average of (a) weighs each section alike. Weighted by its number of sections, each term's average gives (a) back:
+
+$$
+\begin{aligned}
+\frac{2 \cdot 3 + 3 \cdot \frac{5}{3} + 2 \cdot 2}{7} &\approx 2.14
+\end{aligned}
+$$
+
+2026-01, the term with the smallest average, holds three of the seven sections, so it pulls the average of (a) down
+more than it pulls the average of averages. The terms' averages, averaged,
+answer another question: the average of a typical term, not of a typical section.
+:::
+
+#### Exercise 6 (Advanced)
+
+The earthquakes of Lesson 1 come from the USGS catalog. Its column `felt` is the number of people who reported feeling
+an event. In this query, `floor(mag)` rounds a magnitude down to its whole number, the band: a magnitude from 3 up to,
+not including, 4 is in band 3. The query
+
+```sql
+SELECT floor(mag) AS band, count(*) AS events, count(felt) AS with_felt,
+       sum(felt) AS reports, round(avg(felt), 1) AS per_event_with_felt
+FROM quakes
+GROUP BY floor(mag)
+ORDER BY band
+```
+
+prints
+
+~~~text
+band  events  with_felt  reports  per_event_with_felt
+2     4831    541        1400     2.6
+3     2117    967        6695     6.9
+4     125     121        7950     65.7
+5     14      13         5664     435.7
+6     1       1          1615     1615.0
+~~~
+
+**(a)** A news story gives band 3's `per_event_with_felt` as "the people who felt a magnitude-3 earthquake, on
+average". What is that average over?
+
+**(b)** Give the reports per event of each band, every event counted.
+
+**(c)** The catalog holds 7,088 events: 101 of them have `felt` 0 and 5,445 have `felt` `NULL`. Can the sentence count a
+`NULL` as 0? What must it say?
+
+::: {.solucion}
+**Answer:** **(a)** Over the 967 band-3 events with a value in `felt`, not over its 2,117 events. **(b)** 0.29, 3.16,
+63.60, 404.57 and 1,615.00 reports per event for bands 2 to 6. **(c)** No: the catalog writes 0 for some events, so a
+`NULL` is not simply its 0. The sentence names its rows ("of the events with felt reports") or says it counts the
+missing ones as 0.
+
+**(a)** `avg(felt)` skips the `NULL`s: it divides the reports by `with_felt`, not by `events`. "Per magnitude-3
+earthquake" is the error: 1,150 of band 3's events have no value and are not in the average.
+
+$$
+\begin{aligned}
+\frac{6695}{967} &\approx 6.9
+\end{aligned}
+$$
+
+**(b)** Every event counted, the reports are divided by `events`, as `sum(felt) / count(*)` would:
+
+$$
+\begin{aligned}
+\frac{1400}{4831} &\approx 0.29 && \text{band 2}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{6695}{2117} &\approx 3.16 && \text{band 3}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{7950}{125} &= 63.60 && \text{band 4}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{5664}{14} &\approx 404.57 && \text{band 5}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{1615}{1} &= 1615.00 && \text{band 6}
+\end{aligned}
+$$
+
+Here `avg(coalesce(felt, 0))` gives the same numbers, since every band has an event with a value. It is not "the
+average of the reports" without a word more: it counts each event with no value as 0 reports.
+
+**(c)** The catalog has two ways to say "few reports": 101 events with `felt` 0, where the value is known to be 0, and
+5,445 with `felt` `NULL`, where there is no value. A `NULL` is not one of the 0s, so a sentence cannot treat it as one
+in silence. Either it names its rows, "the magnitude-3 events with felt reports drew 6.9 reports each", or it says how
+it counts the missing ones, "3.16 reports per magnitude-3 event, an event with no value counted as 0". Of the 7,088
+events, $7088 - 5445 = 1643$ have a value.
+:::
+
+## Choosing the summary
+
+#### Exercise 7 (Advanced)
+
+True or false for the university's tables, and why?
+
+1. For each section of 2025-08, `count(*)` and `count(grade_points)` are equal.
+2. `avg(grade_points)` over every enrollment equals the average of the graded sections' averages.
+3. In a query grouped by `sections.term`, the condition `sections.term = '2026-01'` gives the same rows in `WHERE` as in
+   `HAVING`.
+4. `SELECT major, count(*) FROM students WHERE major IS NOT NULL GROUP BY major` has a row for each department.
+5. `section_sizes` (Exercise 5) has a row for each section.
+
+::: {.solucion}
+**Answer:** (1) true; (2) false, the two averages are 3.00 and 3.03; (3) true; (4) false; (5) false.
+
+**(1) True.** The sections with `section_id` 1 and 2 are the sections of 2025-08, and every one of their enrollments has a grade: 3 rows and 3
+grades in each.
+
+**(2) False.** Over every enrollment, `avg` divides the 11 grades by 11. The graded sections are 1 to 5, and the average
+of their averages weighs each section alike:
+
+$$
+\begin{aligned}
+\frac{33}{11} &= 3 && \text{every grade}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{3 + \frac{8}{3} + 3.5 + 3 + 3}{5} &\approx 3.03 && \text{the sections' averages}
+\end{aligned}
+$$
+
+Section `5`'s one grade weighs as much as section `1`'s three. The true statement: the average over every enrollment is the
+sections' averages weighted by their number of grades. "True, since every grade is in both" is the error: the grades
+are the same, their weights are not.
+
+**(3) True.** `sections.term` is grouped, so every row of a group has the same term. `WHERE` keeps the rows of 2026-01,
+which make one group; `HAVING` keeps the group of 2026-01, made of the same rows. The counts and sums are the same.
+
+**(4) False.** It has 2 rows, majors 10 and 20, for 3 departments. Nobody majors in History, so History has no row, and
+no group. The true statement: a row for each department with at least one major. For every department, start from
+`departments`, with `departments LEFT JOIN students` and `count(students.student_id)` (Lesson 11): History gets 0.
+
+**(5) False.** Section `8` has no enrollment, so it has no row in `enrollments`, no group and no row in `section_sizes`:
+7 rows for 8 sections. Its rows and average are 7 and 2.14. "True, since `GROUP BY` lists every section" is the error:
+`GROUP BY` makes groups from the rows it is given, and here they are enrollments. Made from `sections LEFT JOIN
+enrollments` with `count(enrollments.student_id)`, the table has 8 rows, 15 students and an average of 1.88:
+
+$$
+\begin{aligned}
+\frac{15}{8} &\approx 1.88
+\end{aligned}
+$$
+
+which is another question than (a)'s 2.14 in Exercise 5: the sections offered, not the sections that ran.
+:::
+
+#### Exercise 8 (Advanced)
+
+A bike share keeps a month of rides. A `NULL` in `member_id` is a casual rider, with no membership; a `NULL` in `rating`
+is a ride not rated.
+
+`rides(ride_id, station, member_id, minutes, rating)`, 13 rows:
+
+~~~text
+ride_id  station      member_id  minutes  rating
+1        Plaza        501        12       5
+2        Plaza        502        8        NULL
+3        Plaza        NULL       25       3
+4        Plaza        NULL       31       NULL
+5        Plaza        501        10       4
+6        Malecon      503        15       2
+7        Malecon      NULL       40       5
+8        Malecon      503        9        NULL
+9        Malecon      504        14       4
+10       Malecon      503        11       NULL
+11       Universidad  502        6        3
+12       Universidad  NULL       22       NULL
+13       Universidad  NULL       35       NULL
+~~~
+
+`members(member_id, name)`, 5 rows:
+
+~~~text
+member_id  name
+501        Mia
+502        Leo
+503        Noa
+504        Ivo
+505        Ada
+~~~
+
+For each request, give the groups, the rows each number is over, the answer and what it leaves out.
+
+1. How long do the rides from each station last?
+2. At which stations did members take 3 rides or more?
+3. What is each station's average rating?
+4. Which member took the most rides, for a prize?
+5. How many rides per member this month, for the board, which counts every member?
+
+::: {.solucion}
+**Answer:** (1) by station, over every ride: Malecon 17.8 minutes, Plaza 17.2, Universidad 21.0. (2) Malecon and
+Plaza. (3) Malecon 3.67, Plaza 4.00, Universidad 3.00, over the rated rides only. (4) Noa, with 3 rides. (5) 1.60
+rides per member: 8 rides over 5 members, Ada's zero included.
+
+**(1)** Groups: the stations. Rows: every ride.
+
+```sql
+SELECT station, count(*) AS n_rides, round(avg(minutes), 1) AS avg_minutes
+FROM rides
+GROUP BY station
+```
+
+~~~text
+station      n_rides  avg_minutes
+Malecon      5        17.8
+Plaza        5        17.2
+Universidad  3        21.0
+~~~
+
+It mixes members and casual riders, whose rides are longer here. The members' rides alone, with
+`WHERE member_id IS NOT NULL`, answer another question:
+
+```sql
+SELECT station, count(*) AS n_rides, round(avg(minutes), 1) AS avg_minutes
+FROM rides
+WHERE member_id IS NOT NULL
+GROUP BY station
+```
+
+~~~text
+station      n_rides  avg_minutes
+Malecon      4        12.3
+Plaza        3        10.0
+Universidad  1        6.0
+~~~
+
+Malecon's members' average is $\frac{49}{4} = 12.25$, a tie. DuckDB's `round` takes it up, to 12.3; Python's
+`f"{x:.1f}"` takes it to the even digit, 12.2. Round in one place, and say where.
+
+**(2)** Rows: the members' rides only, chosen by `WHERE` before the groups. Groups: the stations, kept by `HAVING`
+after.
+
+```sql
+SELECT station, count(*) AS n_rides
+FROM rides
+WHERE member_id IS NOT NULL
+GROUP BY station
+HAVING count(*) >= 3
+```
+
+~~~text
+station  n_rides
+Malecon  4
+Plaza    3
+~~~
+
+Without the `WHERE`, every ride counts, and Universidad's 3 rides, two of them casual, bring it in: Malecon, Plaza and
+Universidad. It leaves out the casual rides, as the request asks.
+
+**(3)** Groups: the stations. Rows: the rated rides, since `avg(rating)` skips the `NULL`s.
+
+```sql
+SELECT station, count(rating) AS rated, round(avg(rating), 2) AS avg_rating
+FROM rides
+GROUP BY station
+```
+
+~~~text
+station      rated  avg_rating
+Malecon      3      3.67
+Plaza        3      4.00
+Universidad  1      3.00
+~~~
+
+It leaves out the 6 rides not rated, two at each station; Universidad's average rests on one rating. Show `rated`
+beside it.
+
+**(4)** Grouped by `member_id`, the casual rides make the `NULL` group, and it comes first:
+
+```sql
+SELECT member_id, count(*) AS n_rides
+FROM rides
+GROUP BY member_id
+ORDER BY n_rides DESC, member_id
+```
+
+~~~text
+member_id  n_rides
+NULL       5
+503        3
+501        2
+502        2
+504        1
+~~~
+
+The `NULL` group is no member, so it cannot win a prize: it is 5 rides by riders the share does not know. Joined to
+`members`, only the members' rides remain:
+
+```sql
+SELECT members.name, count(*) AS n_rides
+FROM rides
+JOIN members ON rides.member_id = members.member_id
+GROUP BY members.member_id, members.name
+ORDER BY n_rides DESC, members.name
+```
+
+~~~text
+name  n_rides
+Noa   3
+Leo   2
+Mia   2
+Ivo   1
+~~~
+
+It leaves out the casual rides, and Ada, who took none.
+
+**(5)** Groups: none, one number. Rows: the members, every one, with their rides. Starting from `members`, the left
+join keeps Ada, who rode nothing:
+
+```sql
+SELECT count(rides.ride_id) AS member_rides,
+       count(DISTINCT rides.member_id) AS riders,
+       count(DISTINCT members.member_id) AS n_members,
+       round(count(rides.ride_id) / count(DISTINCT rides.member_id), 2) AS per_rider,
+       round(count(rides.ride_id) / count(DISTINCT members.member_id), 2) AS per_member
+FROM members
+LEFT JOIN rides ON members.member_id = rides.member_id
+```
+
+~~~text
+member_rides  riders  n_members  per_rider  per_member
+8             4       5          2.00       1.60
+~~~
+
+$$
+\begin{aligned}
+\frac{8}{4} &= 2 && \text{over the members who rode} \\[6pt]
+\frac{8}{5} &= 1.6 && \text{over every member}
+\end{aligned}
+$$
+
+The board's number is the last, 1.60: its rows are every member, Ada's zero included. Dividing by the members who rode
+is the error: it answers "how many rides per active member". Both leave out the 5 casual rides.
+:::
+
+## Special cases and common errors
+
+The concept page's common errors are not repeated here
+([Common errors of the concept page](l12_concept_aggregation.qmd#common-errors)).
+
+::: {.error-comun}
+**"Credits by department: `sum(courses.credits)` over `courses JOIN sections`."**
+
+```sql
+SELECT courses.dept_id, sum(courses.credits) AS credits
+FROM courses
+JOIN sections ON courses.course_code = sections.course_code
+GROUP BY courses.dept_id
+ORDER BY courses.dept_id
+```
+
+~~~text
+dept_id  credits
+10       10
+20       10
+30       6
+~~~
+
+Incorrect: Mathematics has 7 credits and History 3, as `courses` alone gives them in Exercise 1. The join makes one row
+for each section, and each row copies its course's credits, so a course's credits are added once for each of its
+sections. A credit belongs to a course, a coarser row than a section: summed at the finer grain, it is counted again
+(Lesson 6; [section 4 of the concept page](l12_concept_aggregation.qmd#c4-grain)). These are the rows that cause it:
+
+```sql
+SELECT courses.course_code, courses.credits,
+       count(*) AS n_sections, sum(courses.credits) AS added
+FROM courses
+JOIN sections ON courses.course_code = sections.course_code
+GROUP BY courses.course_code, courses.credits
+HAVING count(*) > 1
+```
+
+~~~text
+course_code  credits  n_sections  added
+HIST1101     3        2           6
+MATH1101     3        2           6
+~~~
+
+Every course has a section, so the join loses no row; Computer Science comes out right only because each of its courses
+has one section. Sum the credits from `courses` alone:
+
+```sql
+SELECT dept_id, sum(credits) AS credits
+FROM courses
+GROUP BY dept_id
+ORDER BY dept_id
+```
+
+~~~text
+dept_id  credits
+10       10
+20       7
+30       3
+~~~
+:::
+
+::: {.error-comun}
+**"A group with no value averages 0."**
+
+```sql
+SELECT enrollments.section_id, avg(enrollments.grade_points)
+FROM enrollments
+JOIN sections ON sections.section_id = enrollments.section_id
+WHERE sections.term = '2026-08'
+GROUP BY enrollments.section_id
+ORDER BY enrollments.section_id
+```
+
+~~~text
+section_id  avg
+6           NULL
+7           NULL
+~~~
+
+Incorrect: expecting 0. The sections of 2026-08 have rows and no grade yet. `avg` skips the `NULL`s, and with none left
+it has nothing to average: `NULL`, not 0. A 0 would read as a section that failed. Show the count of grades beside the
+average, so a reader sees why there is none:
+
+```sql
+SELECT enrollments.section_id, count(enrollments.grade_points) AS graded,
+       avg(enrollments.grade_points) AS avg_grade
+FROM enrollments
+JOIN sections ON sections.section_id = enrollments.section_id
+WHERE sections.term = '2026-08'
+GROUP BY enrollments.section_id
+ORDER BY enrollments.section_id
+```
+
+~~~text
+section_id  graded  avg_grade
+6           0       NULL
+7           0       NULL
+~~~
+:::
+
+::: {.error-comun}
+**"With no row, there is no result."**
+
+```sql
+SELECT count(*), sum(grade_points)
+FROM enrollments
+WHERE section_id = 8
+```
+
+~~~text
+count(*)  sum(grade_points)
+0         NULL
+~~~
+
+Incorrect: expecting no row. The section with `section_id` 8 has no enrollment, so `WHERE` keeps no row. With no `GROUP BY`, what `WHERE`
+kept is one group, here an empty one, and the query returns one row: `count(*)` is 0, and `sum` has no value to add,
+so it is `NULL`. With `GROUP BY section_id` added, the result has no row at all: no row, no group. To count section `8`
+as 0 in a list of sections, start from `sections` with a left join, as in Exercise 3 (c).
+:::
+
+::: {.error-comun}
+**"`count(DISTINCT major)` counts the groups of `GROUP BY major`."**
+
+```sql
+SELECT count(DISTINCT major)
+FROM students
+```
+
+~~~text
+count(DISTINCT major)
+2
+~~~
+
+Incorrect: `GROUP BY major` makes 3 groups, as in Exercise 2 (a). `count(DISTINCT major)` skips the `NULL`s, like every
+`count` of a column; `GROUP BY` makes them a group. The `NULL` group is a group, not a value. Its 3 is not the number of
+departments either, though there are 3: one of the groups is the `NULL` group, and History, with no major, has none.
+
+```sql
+SELECT major, count(*)
+FROM students
+GROUP BY major
+```
+
+~~~text
+major  count(*)
+10     3
+20     2
+NULL   2
+~~~
+:::
