@@ -54,7 +54,7 @@ website:
         href: u01_relational/l08_exercises_dml_transactions.qmd
       - text: <span class="nav-lnum">L08 · </span>Lab
         href: u01_relational/l08_lab_dml_transactions.md
-    - section: Unit II — Analytical SQL & Architecture (L09–L13)
+    - section: Unit II — Analytical SQL & Architecture (L09–L14)
       contents:
       - text: L09 · Row and column stores
         href: u02_analytical/l09_concept_row_column_stores.qmd
@@ -86,3 +86,9 @@ website:
         href: u02_analytical/l13_exercises_window_functions.qmd
       - text: <span class="nav-lnum">L13 · </span>Lab
         href: u02_analytical/l13_lab_window_functions.md
+      - text: L14 · CTEs, lag and lead
+        href: u02_analytical/l14_concept_cte_lag_lead.qmd
+      - text: <span class="nav-lnum">L14 · </span>Exercises
+        href: u02_analytical/l14_exercises_cte_lag_lead.qmd
+      - text: <span class="nav-lnum">L14 · </span>Lab
+        href: u02_analytical/l14_lab_cte_lag_lead.md

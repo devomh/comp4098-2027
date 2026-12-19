@@ -1,0 +1,838 @@
+---
+title: "CTEs, lag and lead: exercises"
+unit: "II"
+lesson: 14
+type: exercises
+tags: [CTE, WITH, lag, lead, change, percent growth, moving average, frame, shop, blood donors]
+difficulty: intermediate
+---
+
+# CTEs, lag and lead: exercises
+
+> **Concept page:** [CTEs, lag and lead: Growth and Moving Averages](l14_concept_cte_lag_lead.qmd). Read it first. The
+> [lab](l14_lab_cte_lag_lead.md) runs the same queries on the earthquake catalog.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use a small shop, kept in two tables. A table is
+written as a schema line, as in Lesson 12: `PK` on the columns of the primary key.
+
+```text
+quarter_sales(year PK, quarter PK, units)
+category_sales(category PK, year PK, units)
+```
+
+`quarter_sales` has the units the shop sold in each quarter of 2024 and 2025. The third quarter, back to school, is
+each year's busiest. 8 rows:
+
+~~~text
+year  quarter  units
+2024  1        50
+2024  2        40
+2024  3        120
+2024  4        60
+2025  1        55
+2025  2        46
+2025  3        132
+2025  4        54
+~~~
+
+`category_sales` has the units sold each year in each category. Art has no 2023 row: the shop did not sell it that
+year. 11 rows:
+
+~~~text
+category  year  units
+Paper     2022  100
+Paper     2023  120
+Paper     2024  90
+Paper     2025  135
+Writing   2022  80
+Writing   2023  80
+Writing   2024  100
+Writing   2025  60
+Art       2022  20
+Art       2024  30
+Art       2025  42
+~~~
+
+Exercises 1, 3, 4 and 5 have a box. The database runs inside this page: there is nothing to install, save or send.
+Write the query in the box, press **Run** to see its rows, then **Check**. A statement with CTEs runs in the box as
+one statement. The other exercises are worked by hand; their solutions print the queries that check them.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE quarter_sales (year INTEGER, quarter INTEGER, units INTEGER, PRIMARY KEY (year, quarter));
+INSERT INTO quarter_sales VALUES (2024, 1, 50), (2024, 2, 40), (2024, 3, 120), (2024, 4, 60), (2025, 1, 55), (2025, 2, 46), (2025, 3, 132), (2025, 4, 54);
+CREATE TABLE category_sales (category VARCHAR, year INTEGER, units INTEGER, PRIMARY KEY (category, year));
+INSERT INTO category_sales VALUES ('Paper', 2022, 100), ('Paper', 2023, 120), ('Paper', 2024, 90), ('Paper', 2025, 135), ('Writing', 2022, 80), ('Writing', 2023, 80), ('Writing', 2024, 100), ('Writing', 2025, 60), ('Art', 2022, 20), ('Art', 2024, 30), ('Art', 2025, 42);
+```
+:::
+
+## The row before, by hand and in SQL
+
+#### Exercise 1 (Basic)
+
+**(a)** In the box, list each quarter's year, quarter and units, the units of the quarter before, as `before`, and the
+change on it, as `change`.
+
+**(b)** By hand: what is 2025's first quarter's percent growth on the quarter before? Give one decimal.
+
+**(c)** What are the first row's `before` and `change`, and why?
+
+The box starts with the quarters and no window yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT year, quarter, units FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lead(units) OVER (ORDER BY year, quarter) AS before,
+       units - lead(units) OVER (ORDER BY year, quarter) AS change
+FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lag(units) OVER (ORDER BY quarter, year) AS before,
+       units - lag(units) OVER (ORDER BY quarter, year) AS change
+FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lag(units) OVER (PARTITION BY year ORDER BY quarter) AS before,
+       units - lag(units) OVER (PARTITION BY year ORDER BY quarter) AS change
+FROM quarter_sales
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT year, quarter, units,
+       lag(units) OVER (ORDER BY year, quarter) AS before,
+       units - lag(units) OVER (ORDER BY year, quarter) AS change
+FROM quarter_sales
+```
+
+~~~text
+year  quarter  units  before  change
+2024  1        50     NULL    NULL
+2024  2        40     50      -10
+2024  3        120    40      80
+2024  4        60     120     -60
+2025  1        55     60      -5
+2025  2        46     55      -9
+2025  3        132    46      86
+2025  4        54     132     -78
+~~~
+
+**(b)** $-8.3\%$. **(c)** `NULL` and `NULL`: the table has no quarter before 2024's first.
+
+`ORDER BY year, quarter` puts the eight quarters in the order of time, and `lag(units)` gives each row the units of the
+row before it in that order ([section 2 of the concept page](l14_concept_cte_lag_lead.qmd#c2-lag)). 2025's first
+quarter comes right after 2024's fourth, so its `before` is $60$ and its change is $55 - 60 = -5$.
+
+Three wrong queries the check refuses. `lead` takes the quarter after, not the one before: the first row gets 2024's
+second quarter, and the last row gets `NULL`. `ORDER BY quarter, year` puts the two first quarters together, then the
+two second quarters: the row before 2024's second quarter becomes 2025's first. `PARTITION BY year` starts again each
+year, so 2025's first quarter gets `NULL`, although 2024's fourth quarter came right before it.
+
+**(b)** The percent growth is the change relative to the earlier value, here 2024's fourth quarter, $60$
+([section 3 of the concept page](l14_concept_cte_lag_lead.qmd#c3-growth)):
+
+$$
+\begin{aligned}
+100 \cdot \frac{55 - 60}{60} &= \frac{-500}{60} \\[6pt]
+&\approx -8.3
+\end{aligned}
+$$
+
+Dividing by $55$, the later value, measures the fall from the wrong end: the base of a growth is the earlier
+value. In SQL, the growth is `round(100 * (units - lag(units) OVER (...)) / lag(units) OVER (...), 1)`, with this
+exercise's window in both `OVER`.
+
+**(c)** `lag` gives `NULL` where there is no row before, and the first row has none. The change is `50 - NULL`, and
+arithmetic with `NULL` gives `NULL`. It is not 0: a change of 0 would say the units stayed the same, and the table says
+nothing about the quarter before 2024's first.
+:::
+
+#### Exercise 2 (Basic)
+
+By hand, from `category_sales`, for Paper and Writing, with the window `PARTITION BY category ORDER BY year`:
+
+**(a)** each row's `lag(units)` and `lead(units)`;
+
+**(b)** each row's `avg(units)` over `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW`, as `avg2`, to two decimals;
+
+**(c)** Writing's percent growth in 2023 and in 2024, to one decimal.
+
+::: {.solucion}
+**Answer:** **(a)**, **(b)** In the columns `before` (`lag`), `after` (`lead`) and `avg2`:
+
+~~~text
+category  year  units  before  after  avg2
+Paper     2022  100    NULL    120    100.00
+Paper     2023  120    100     90     110.00
+Paper     2024  90     120     135    105.00
+Paper     2025  135    90      NULL   112.50
+Writing   2022  80     NULL    80     80.00
+Writing   2023  80     80      100    80.00
+Writing   2024  100    80      60     90.00
+Writing   2025  60     100     NULL   80.00
+~~~
+
+**(c)** $0.0\%$ in 2023 and $25.0\%$ in 2024.
+
+`PARTITION BY category` makes Paper's four rows one window and Writing's four another, each in the order of its years.
+Each window's first row has no row before it, so its `lag` is `NULL`; each window's last row has no row after it, so
+its `lead` is `NULL`.
+
+The frame `ROWS BETWEEN 1 PRECEDING AND CURRENT ROW` is the row and the one before it in its window
+([section 4 of the concept page](l14_concept_cte_lag_lead.qmd#c4-frame)). A 2022 row has no row before it, so its
+frame is the row alone, and its `avg2` is its own units. The other rows average two years:
+
+$$
+\begin{aligned}
+\frac{100 + 120}{2} &= 110 && \text{Paper, 2023} \\[6pt]
+\frac{90 + 135}{2} &= 112.5 && \text{Paper, 2025} \\[6pt]
+\frac{80 + 100}{2} &= 90 && \text{Writing, 2024}
+\end{aligned}
+$$
+
+**(c)** Each growth is on the year before:
+
+$$
+\begin{aligned}
+100 \cdot \frac{80 - 80}{80} &= 0 && \text{2023} \\[6pt]
+100 \cdot \frac{100 - 80}{80} &= 25 && \text{2024}
+\end{aligned}
+$$
+
+Writing sold as much in 2023 as in 2022: no change is a growth of $0.0\%$, not `NULL`. `NULL` is 2022's growth, which
+has no year before it.
+
+Two mistakes to avoid. Halving Paper's 2022 average to $50$ counts a year that is not in the table as 0 units: the
+frame averages the rows there are. And without `PARTITION BY category`, Writing's 2022 would take as its `lag` the
+units of Paper's last year, the row before it in the whole table (Exercise 6 (b)).
+:::
+
+## A year before, and one statement
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, list each row's year, quarter and units, the same quarter's units a year before, as `year_before`,
+and the percent growth on it, as `pct`, to one decimal.
+
+**(b)** By hand: what is 2025's third quarter's growth on the quarter before (the `before` of Exercise 1), and on the
+same quarter a year before? Which of the two says whether the shop grew?
+
+The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT year, quarter, units FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lag(units) OVER (ORDER BY year, quarter) AS year_before,
+       round(100 * (units - lag(units) OVER (ORDER BY year, quarter))
+             / lag(units) OVER (ORDER BY year, quarter), 1) AS pct
+FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lag(units) OVER (PARTITION BY quarter ORDER BY year) AS year_before,
+       round(100 * (units - lag(units) OVER (PARTITION BY quarter ORDER BY year))
+             / units, 1) AS pct
+FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       lag(units) OVER (PARTITION BY year ORDER BY quarter) AS year_before,
+       round(100 * (units - lag(units) OVER (PARTITION BY year ORDER BY quarter))
+             / lag(units) OVER (PARTITION BY year ORDER BY quarter), 1) AS pct
+FROM quarter_sales
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT year, quarter, units,
+       lag(units) OVER (PARTITION BY quarter ORDER BY year) AS year_before,
+       round(100 * (units - lag(units) OVER (PARTITION BY quarter ORDER BY year))
+             / lag(units) OVER (PARTITION BY quarter ORDER BY year), 1) AS pct
+FROM quarter_sales
+```
+
+~~~text
+year  quarter  units  year_before  pct
+2024  1        50     NULL         NULL
+2024  2        40     NULL         NULL
+2024  3        120    NULL         NULL
+2024  4        60     NULL         NULL
+2025  1        55     50           10.0
+2025  2        46     40           15.0
+2025  3        132    120          10.0
+2025  4        54     60           -10.0
+~~~
+
+**(b)** $187.0\%$ on the quarter before and $10.0\%$ on the same quarter a year before. The second says whether the
+shop grew.
+
+`PARTITION BY quarter` makes one window for each quarter, holding that quarter's 2024 row and its 2025 row; ordered by
+year, a row's row before is the same quarter a year before
+([section 3 of the concept page](l14_concept_cte_lag_lead.qmd#c3-same-period)). 2024's rows have no year before them
+in the table, so their `year_before` and `pct` are `NULL`.
+
+**(b)** The quarter before 2025's third is 2025's second, $46$ units; the same quarter a year before is 2024's third,
+$120$:
+
+$$
+\begin{aligned}
+100 \cdot \frac{132 - 46}{46} &= \frac{8600}{46} && \text{on the quarter before} \\[6pt]
+&\approx 187.0 \\[6pt]
+100 \cdot \frac{132 - 120}{120} &= 10.0 && \text{on a year before}
+\end{aligned}
+$$
+
+The $187.0\%$ is the season: in both years the third quarter sells far more than the second, a jump that comes back
+every year, whether the shop grows or not. The $10.0\%$ compares the busy quarter with the busy quarter, so the season cancels:
+the shop sold $10.0\%$ more than a year before.
+
+The wrong queries in the box: without `PARTITION BY quarter`, the row before is the quarter before, and `pct` is the
+seasonal figure of part (b). Divided by `units`, the later year's value, the base is wrong. `PARTITION BY year` gives,
+again, the quarter before, within one year.
+:::
+
+#### Exercise 4 (Intermediate)
+
+In the box, write one statement with two CTEs: `changes`, each category's change on its row before, and `ranked`, the
+`rank()` of each change within its category, largest first. Then list each category's year with the largest change,
+and the change. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT category, year, units FROM category_sales
+```
+
+```{.sql .wrong}
+WITH changes AS (
+    SELECT category, year,
+           units - lag(units) OVER (ORDER BY category, year) AS change
+    FROM category_sales
+),
+ranked AS (
+    SELECT category, year, change,
+           rank() OVER (PARTITION BY category ORDER BY change DESC) AS rk
+    FROM changes
+)
+SELECT category, year, change
+FROM ranked
+WHERE rk = 1
+```
+
+```{.sql .wrong}
+WITH changes AS (
+    SELECT category, year,
+           units - lag(units) OVER (PARTITION BY category ORDER BY year) AS change
+    FROM category_sales
+),
+ranked AS (
+    SELECT category, year, change,
+           rank() OVER (PARTITION BY category ORDER BY change) AS rk
+    FROM changes
+)
+SELECT category, year, change
+FROM ranked
+WHERE rk = 1
+```
+:::
+
+::: {.solucion}
+**Answer:**
+
+```sql
+WITH changes AS (
+    SELECT category, year,
+           units - lag(units) OVER (PARTITION BY category ORDER BY year)
+               AS change
+    FROM category_sales
+),
+ranked AS (
+    SELECT category, year, change,
+           rank() OVER (PARTITION BY category ORDER BY change DESC) AS rk
+    FROM changes
+)
+SELECT category, year, change
+FROM ranked
+WHERE rk = 1
+```
+
+~~~text
+category  year  change
+Art       2025  12
+Paper     2025  45
+Writing   2024  20
+~~~
+
+`changes` gives each row its change on the row before in its category; `ranked` reads `changes` as a table, and the
+last `SELECT` reads `ranked` ([section 1 of the concept page](l14_concept_cte_lag_lead.qmd#c1-chain)). These are
+`changes`' rows:
+
+~~~text
+category  year  change
+Art       2022  NULL
+Art       2024  10
+Art       2025  12
+Paper     2022  NULL
+Paper     2023  20
+Paper     2024  -30
+Paper     2025  45
+Writing   2022  NULL
+Writing   2023  0
+Writing   2024  20
+Writing   2025  -40
+~~~
+
+In each category, the largest change ranks 1. The first years' `NULL` changes rank last, as in Lesson 13, so here none
+of them is a 1. Art's 2024 change is on 2022, since Art has no 2023 row: Exercise 6 (c)
+comes back to it.
+
+The filter `rk = 1` goes in the query that reads `ranked`: in the query that computes `rank()`, `WHERE` runs before the
+window functions and is refused. Two statements, a `WITH` in one and the `SELECT` in the next, do not work either: a
+CTE lasts one statement.
+
+The wrong queries in the box: without `PARTITION BY category` in `lag`, Paper's 2022 takes Art's 2025 as its row
+before, and its change $100 - 42 = 58$ becomes Paper's largest. With `ORDER BY change` and no `DESC`, the smallest
+change ranks 1: each category's worst year.
+:::
+
+## Moving averages, and what goes wrong
+
+#### Exercise 5 (Intermediate)
+
+**(a)** In the box, list each row's year, quarter and units, and the average of its four quarters so far, the row
+included, as `year_avg`, to two decimals.
+
+**(b)** By hand: what are the first three rows' `year_avg`, and how many quarters does each average?
+
+**(c)** From 2025's second quarter to its third, how much do `units` and `year_avg` move, and why so differently?
+
+The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT year, quarter, units FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       round(avg(units) OVER (ORDER BY year, quarter
+                              ROWS BETWEEN 4 PRECEDING AND CURRENT ROW), 2) AS year_avg
+FROM quarter_sales
+```
+
+```{.sql .wrong}
+SELECT year, quarter, units,
+       round(avg(units) OVER (ORDER BY year, quarter), 2) AS year_avg
+FROM quarter_sales
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT year, quarter, units,
+       round(avg(units) OVER (ORDER BY year, quarter
+                              ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 2)
+           AS year_avg
+FROM quarter_sales
+```
+
+~~~text
+year  quarter  units  year_avg
+2024  1        50     50.00
+2024  2        40     45.00
+2024  3        120    70.00
+2024  4        60     67.50
+2025  1        55     68.75
+2025  2        46     70.25
+2025  3        132    73.25
+2025  4        54     71.75
+~~~
+
+**(b)** $50.00$, $45.00$ and $70.00$: one, two and three quarters. **(c)** `units` goes from $46$ to $132$, and
+`year_avg` from $70.25$ to $73.25$.
+
+Four quarters are the row and the three before it: `3 PRECEDING`, not 4
+([section 4 of the concept page](l14_concept_cte_lag_lead.qmd#c4-frame)). The first three rows have fewer rows before
+them, and their averages are over the rows there are:
+
+$$
+\begin{aligned}
+\frac{50}{1} &= 50 && \text{one quarter} \\[6pt]
+\frac{50 + 40}{2} &= 45 && \text{two quarters} \\[6pt]
+\frac{50 + 40 + 120}{3} &= 70 && \text{three quarters}
+\end{aligned}
+$$
+
+**(c)** 2025's second quarter averages 2024's third and fourth and 2025's first and second; its third quarter drops
+2024's third and takes 2025's third:
+
+$$
+\begin{aligned}
+\frac{120 + 60 + 55 + 46}{4} &= 70.25 && \text{2025, second quarter} \\[6pt]
+\frac{60 + 55 + 46 + 132}{4} &= 73.25 && \text{2025, third quarter} \\[6pt]
+\frac{132 - 120}{4} &= 3 && \text{the move of } \texttt{year\_avg}
+\end{aligned}
+$$
+
+`units` jumps by $132 - 46 = 86$, the season. A frame of four quarters holds one of each season, so moving it one
+quarter swaps a busy quarter for the busy quarter a year later: `year_avg` moves by a quarter of their difference.
+
+The wrong queries in the box: `4 PRECEDING` averages, from the fifth row on, five quarters, one season twice. With no frame written,
+the frame runs from the first row to the current one, so the average is of every quarter so far: it agrees with
+`year_avg` on the first four rows and not after.
+:::
+
+#### Exercise 6 (Intermediate)
+
+A colleague made five attempts on the small shop.
+
+**(a)** "The quarters whose units fell":
+
+```sql
+SELECT year, quarter
+FROM quarter_sales
+WHERE units < lag(units) OVER (ORDER BY year, quarter)
+```
+
+gets "Binder Error: WHERE clause cannot contain window functions!". Why? Fix it, and give its rows.
+
+**(b)** "Each category's units the year before":
+
+```sql
+SELECT category, year, units,
+       lag(units) OVER (ORDER BY category, year) AS before
+FROM category_sales
+```
+
+shows a `before` of $42$ for Paper's 2022 and of $135$ for Writing's 2022. What went wrong?
+
+**(c)** A report reads the 2024 row of this query as Art's growth on 2023:
+
+```sql
+SELECT category, year, units,
+       round(100 * (units - lag(units) OVER (PARTITION BY category ORDER BY year))
+             / lag(units) OVER (PARTITION BY category ORDER BY year), 1) AS pct
+FROM category_sales
+WHERE category = 'Art'
+```
+
+What did the query compare?
+
+**(d)** A `WITH changes AS (...)` in one cell, then `SELECT * FROM changes` in the next, gets "Catalog Error: Table
+with name changes does not exist!". Why?
+
+**(e)** "Each category's growth in 2025":
+
+```sql
+SELECT category, units,
+       lag(units) OVER (PARTITION BY category ORDER BY year) AS before
+FROM category_sales
+WHERE year = 2025
+```
+
+gives every `before` as `NULL`. Why? Fix it.
+
+::: {.solucion}
+**Answer:** **(a)** `WHERE` runs before the window functions, so it cannot read `lag`'s value; the fix computes `lag` in
+a CTE and filters in the query that reads it:
+
+```sql
+WITH prev AS (
+    SELECT year, quarter, units,
+           lag(units) OVER (ORDER BY year, quarter) AS before
+    FROM quarter_sales
+)
+SELECT year, quarter
+FROM prev
+WHERE units < before
+```
+
+~~~text
+year  quarter
+2024  2
+2024  4
+2025  1
+2025  2
+2025  4
+~~~
+
+**(b)** The window has no `PARTITION BY category`, so the row before each category's first year is the last year of the
+category before it in the order: Art's 2025 ($42$) for Paper, Paper's 2025 ($135$) for Writing.
+
+**(c)** It compared 2024 with 2022: Art has no 2023 row. **(d)** A CTE lasts one statement. **(e)** The `WHERE` left one
+row in each partition; the fix is below.
+
+**(a)** In one statement, `WHERE` keeps the rows before the window functions are computed
+([section 2 of the concept page](l14_concept_cte_lag_lead.qmd#c2-where)), so a window function's value is not there to
+compare. In `prev`, `before` is a column like any other, and the outer `WHERE` reads it. The first row's `before` is
+`NULL`, and `50 < NULL` is not true, so the first quarter is not kept: it did not fall, it has nothing to fall from.
+
+**(b)** `ORDER BY category, year` puts the three categories one after another, in a single window: Art, then Paper,
+then Writing. The query looks right on most rows, since a category's later years do take their own year before; only
+the first year of each category after the first crosses into another category. `PARTITION BY category` starts each
+category with `NULL`.
+
+**(c)** `lag` counts rows, not years ([section 3 of the concept page](l14_concept_cte_lag_lead.qmd#c3-same-period)). Adding
+`lag(year) OVER (PARTITION BY category ORDER BY year) AS before` to the query shows which year each row was compared
+with:
+
+~~~text
+year  before  pct
+2022  NULL    NULL
+2024  2022    50.0
+2025  2024    40.0
+~~~
+
+The $50.0\%$ is Art's growth over two years, on 2022. The report should say "on 2022", or give no figure for 2023: the
+table has none.
+
+**(d)** A CTE is a name for one statement, and it is gone when that statement ends
+([section 1 of the concept page](l14_concept_cte_lag_lead.qmd#c1-chain)). The next statement finds no table called
+`changes`. Write the `WITH` and the `SELECT` that reads it as one statement, in one cell.
+
+**(e)** `lag` runs after `WHERE`, so `WHERE year = 2025` leaves one row in each category's window, and a window of one
+row has no row before. Compute `lag` on every year in a CTE, then keep 2025 in the query that reads it:
+
+```sql
+WITH prev AS (
+    SELECT category, year, units,
+           lag(units) OVER (PARTITION BY category ORDER BY year) AS before
+    FROM category_sales
+)
+SELECT category, units, before,
+       round(100 * (units - before) / before, 1) AS pct
+FROM prev
+WHERE year = 2025
+```
+
+~~~text
+category  units  before  pct
+Art       42     30      40.0
+Paper     135    90      50.0
+Writing   60     100     -40.0
+~~~
+
+Art's $40.0\%$ is on 2024, the row before; that year is there, so this one is a growth on the year before.
+:::
+
+## Judging and choosing
+
+#### Exercise 7 (Advanced)
+
+True or false here, and why?
+
+1. On `quarter_sales`, `lag(units, 4) OVER (ORDER BY year, quarter)` gives the same values as Exercise 3's
+   `year_before`.
+2. In Exercise 5's result, the `year_avg` of 2024's second quarter is an average of four quarters.
+3. `lead(units) OVER (ORDER BY year, quarter)` on 2025's fourth quarter is 0.
+4. `avg(units)` and `sum(units) / 4` over Exercise 5's frame agree on every row.
+5. On `category_sales`, `sum(units) OVER (PARTITION BY category ORDER BY year)` and the same with
+   `ROWS UNBOUNDED PRECEDING` agree.
+
+::: {.solucion}
+**Answer:** **(1)** true; **(2)** false; **(3)** false; **(4)** false; **(5)** true.
+
+**(1)** True here. `lag(units, 4)` goes four rows back: `NULL` on 2024's four rows, then $50$, $40$, $120$ and $60$, as
+`year_before`. No quarter is missing from `quarter_sales`, so four rows back is a year back. With a missing quarter it
+would not be: the rows after the gap would reach five quarters back, as in the bookshop of
+[section 3 of the concept page](l14_concept_cte_lag_lead.qmd#c3-same-period).
+
+**(2)** False. Its frame holds two rows, 2024's first and second quarters: $\frac{50 + 40}{2} = 45.00$. An average of
+four quarters starts on the fourth row.
+
+**(3)** False. It is `NULL`: there is no row after the last one. A 0 would say the shop sold nothing in a quarter that is
+not in the table.
+
+**(4)** False. On the first three rows the frame holds fewer than four rows:
+
+~~~text
+year  quarter  avg    sum / 4
+2024  1        50.00  12.50
+2024  2        45.00  22.50
+2024  3        70.00  52.50
+~~~
+
+`avg` divides by the rows in the frame, `sum(units) / 4` always by 4. They agree on every row whose frame holds four
+rows, from the fourth row on.
+
+**(5)** True. With `ORDER BY` and no frame written, the frame runs to the current row and the rows tied with it; `ROWS
+UNBOUNDED PRECEDING` stops at the current row. The primary key is `(category, year)`, so no year repeats within a
+category, no rows tie, and both frames are the same rows: Paper's running totals are $100$, $220$, $310$ and $445$ either
+way.
+:::
+
+#### Exercise 8 (Advanced)
+
+A blood center keeps its donations in `donations(donor, day)`:
+
+~~~text
+donor   day
+Ana     2025-01-10
+Ana     2025-03-01
+Ana     2025-05-10
+Beto    2025-01-15
+Beto    2025-03-12
+Carmen  2025-02-01
+Dalia   2025-01-05
+Dalia   2025-02-20
+Dalia   2025-04-20
+~~~
+
+Its rule: at least 56 days between two donations of one donor.
+
+**(1)** Give each donation's days since the donor's previous one, as `gap`, and the donations that broke the rule.
+
+**(2)** A colleague's query takes `lag(day)` with `OVER (ORDER BY day, donor)`, no `PARTITION BY`, then keeps
+`WHERE gap < 56`. How many donations does it flag, and why?
+
+**(3)** The center reports the percent of donations that broke the rule. Of every donation, or of those that had a
+previous one? Give both, to one decimal, and choose.
+
+**(4)** Give each donor's first day to give again.
+
+::: {.solucion}
+**Answer:** **(1)** The gaps below; Ana's donation of 2025-03-01 and Dalia's of 2025-02-20 broke the rule. **(2)** $8$.
+**(3)** $22.2\%$ of every donation, $40.0\%$ of those with a previous one: report the second. **(4)** Ana 2025-07-05,
+Beto 2025-05-07, Carmen 2025-03-29, Dalia 2025-06-15.
+
+**(1)** A date minus a date is a whole number of days, and `PARTITION BY donor` makes each donor's row before that
+donor's previous donation:
+
+```sql
+SELECT donor, day,
+       day - lag(day) OVER (PARTITION BY donor ORDER BY day) AS gap
+FROM donations
+```
+
+~~~text
+donor   day         gap
+Ana     2025-01-10  NULL
+Ana     2025-03-01  50
+Ana     2025-05-10  70
+Beto    2025-01-15  NULL
+Beto    2025-03-12  56
+Carmen  2025-02-01  NULL
+Dalia   2025-01-05  NULL
+Dalia   2025-02-20  46
+Dalia   2025-04-20  59
+~~~
+
+The donations that broke the rule have a `gap` under 56, a filter in the query that reads a CTE:
+
+```sql
+WITH prev AS (
+    SELECT donor, day,
+           day - lag(day) OVER (PARTITION BY donor ORDER BY day) AS gap
+    FROM donations
+)
+SELECT donor, day
+FROM prev
+WHERE gap < 56
+```
+
+~~~text
+donor  day
+Ana    2025-03-01
+Dalia  2025-02-20
+~~~
+
+Beto's 56 days is exactly the rule's minimum, so it is allowed. A first donation's `gap` is `NULL`: it breaks nothing,
+and `gap < 56` is not true on it, so the filter leaves it out.
+
+**(2)** Ordered by `day` across all donors, with no partition, each donation's row before is another donor's donation: Ana's of
+2025-01-10 follows Dalia's of 2025-01-05, five days before. In that order, every gap
+between neighbours is under 56 days, and every row but the first, whose `gap` is `NULL`, is flagged. It is the missing
+`PARTITION BY` of Exercise 6 (b), on days.
+
+**(3)** Two donations broke the rule. Nine donations in all; five have a previous one, the rows whose `gap` is not
+`NULL`:
+
+$$
+\begin{aligned}
+100 \cdot \frac{2}{9} &= \frac{200}{9} && \text{of every donation} \\[6pt]
+&\approx 22.2 \\[6pt]
+100 \cdot \frac{2}{5} &= 40 && \text{of those with a previous one}
+\end{aligned}
+$$
+
+A first donation cannot break the rule, so counting the four of them as kept rules makes the rule look better kept than
+it is. The second figure answers the question; whichever the center gives, the report says which base it used.
+
+**(4)** A donor may give again 56 days after the last donation, and a date plus a number is a date that many days later:
+
+```sql
+SELECT donor, max(day) + 56 AS next_day
+FROM donations
+GROUP BY donor
+```
+
+~~~text
+donor   next_day
+Ana     2025-07-05
+Beto    2025-05-07
+Carmen  2025-03-29
+Dalia   2025-06-15
+~~~
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"A growth from 0 is `NULL`."
+
+Had Art a 2023 row with 0 units, its 2024 growth would divide the change by that 0, and DuckDB 1.3 prints `inf`.
+
+**Incorrect:** it is not `NULL`, and `inf` is no growth either: from 0 there is no percent.
+
+Give the change: 30 units more than 2023's 0.
+:::
+
+::: {.error-comun}
+"The first year's growth is 0."
+
+**Incorrect:** it is `NULL`. The first row of a window has no row before it, and a growth of 0 would say the units did
+not move. Of `category_sales`' 11 rows, 8 have a growth: the three categories' first years have none.
+
+So a count of the years that fell, or an `avg` of the growths, leaves the first years out, since `count(x)` and `avg(x)`
+skip `NULL` (Lesson 12). Writing a 0 for them would pull the average toward 0.
+:::
+
+::: {.error-comun}
+"Art's two-year average for 2024 is of 2023 and 2024."
+
+`avg(units) OVER (PARTITION BY category ORDER BY year ROWS BETWEEN 1 PRECEDING AND CURRENT ROW)` on Art's rows:
+
+~~~text
+year  avg2
+2022  20.00
+2024  25.00
+2025  36.00
+~~~
+
+**Incorrect:** a frame counts rows, not years. Art has no 2023 row, so 2024's frame holds 2022 and 2024,
+$\frac{20 + 30}{2} = 25.00$, the rows there are.
+
+A frame of years needs a row for each year, as the calendar of
+[section 4 of the concept page](l14_concept_cte_lag_lead.qmd#c4-calendar) gives each day its row.
+:::
