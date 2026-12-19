@@ -1,0 +1,890 @@
+---
+title: "Window Functions and Rankings: exercises"
+unit: "II"
+lesson: 13
+type: exercises
+tags: [window functions, OVER, PARTITION BY, row_number, rank, dense_rank, running total, top N, shop, swim meet]
+difficulty: intermediate
+---
+
+# Window Functions and Rankings: exercises
+
+> **Concept page:** [Window Functions and Rankings: Every Row Kept](l13_concept_window_functions.qmd). Read it first.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use a small shop, kept in two tables. A table is
+written as a schema line, as in Lesson 12: `PK` on the column of the primary key.
+
+```text
+product_sales(product_id PK, name, category, units)
+monthly_sales(year, month PK, units)
+```
+
+`product_sales` has one row for each product: its units sold from January to March 2025, a summary made with
+`GROUP BY` as Lesson 12 made `order_totals`. Two products are not categorized yet: their `category` is `NULL`.
+
+`product_sales`, 10 rows:
+
+~~~text
+product_id  name          category  units
+1           Notebook      Paper     80
+2           Copy paper    Paper     80
+3           Index cards   Paper     25
+4           Sticky notes  Paper     25
+5           Pen           Writing   50
+6           Pencil        Writing   25
+7           Marker        Writing   25
+8           Paint set     Art       15
+9           Gift card     NULL      10
+10          Tote bag      NULL      5
+~~~
+
+`monthly_sales` has one row for each month, 6 rows:
+
+~~~text
+year  month    units
+2024  2024-10  100
+2024  2024-11  140
+2024  2024-12  180
+2025  2025-01  90
+2025  2025-02  130
+2025  2025-03  120
+~~~
+
+Exercises 1, 3 and 5 have a box. The database runs inside this page: there is nothing to install, save or send. Write
+the query in the box, press **Run** to see its rows, then **Check**. The other exercises are worked by hand; their
+solutions print the queries that check them.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE product_sales (product_id INTEGER PRIMARY KEY, name VARCHAR, category VARCHAR, units INTEGER);
+INSERT INTO product_sales VALUES (1, 'Notebook', 'Paper', 80), (2, 'Copy paper', 'Paper', 80), (3, 'Index cards', 'Paper', 25), (4, 'Sticky notes', 'Paper', 25), (5, 'Pen', 'Writing', 50), (6, 'Pencil', 'Writing', 25), (7, 'Marker', 'Writing', 25), (8, 'Paint set', 'Art', 15), (9, 'Gift card', NULL, 10), (10, 'Tote bag', NULL, 5);
+CREATE TABLE monthly_sales (year INTEGER, month VARCHAR PRIMARY KEY, units INTEGER);
+INSERT INTO monthly_sales VALUES (2024, '2024-10', 100), (2024, '2024-11', 140), (2024, '2024-12', 180), (2025, '2025-01', 90), (2025, '2025-02', 130), (2025, '2025-03', 120);
+```
+:::
+
+## Windows, and rankings by hand
+
+#### Exercise 1 (Basic)
+
+**(a)** In the box, list each product's name, category and units, and its category's total units, as `category_units`.
+
+**(b)** By hand: what percent of its category's units is the Pen's? And of the whole shop's, the window `OVER ()`? Give
+one decimal.
+
+**(c)** Which rows are in the Gift card's window, and what is its category total?
+
+The box starts with the products and no window yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT name, category, units FROM product_sales
+```
+
+```{.sql .wrong}
+SELECT name, category, units,
+       sum(units) OVER () AS category_units
+FROM product_sales
+```
+
+```{.sql .wrong}
+SELECT category, sum(units) AS category_units
+FROM product_sales
+GROUP BY category
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT name, category, units,
+       sum(units) OVER (PARTITION BY category) AS category_units
+FROM product_sales
+```
+
+~~~text
+name          category  units  category_units
+Copy paper    Paper     80     210
+Gift card     NULL      10     15
+Index cards   Paper     25     210
+Marker        Writing   25     100
+Notebook      Paper     80     210
+Paint set     Art       15     15
+Pen           Writing   50     100
+Pencil        Writing   25     100
+Sticky notes  Paper     25     210
+Tote bag      NULL      5      15
+~~~
+
+**(b)** $50.0\%$ of Writing's units, and $14.7\%$ of the shop's. **(c)** The Gift card's and the Tote bag's: its
+category total is $15$.
+
+`PARTITION BY category` makes each row's window the rows with its category, and `sum(units)` adds that window's units on
+every row of it: 10 rows in, 10 rows out
+([section 1 of the concept page](l13_concept_window_functions.qmd#c1-partition)). Paper's four products add
+$80 + 80 + 25 + 25 = 210$, and each of the four shows it.
+
+Two wrong queries the check rejects. `OVER ()` makes every row's window every row the query kept, here the whole table, so each row shows the shop's
+340 units, not its category's. `GROUP BY category` gives one row for each category, and the products are gone: 4 rows
+in place of 10.
+
+**(b)** The Pen's window is Writing's three rows, $50 + 25 + 25 = 100$ units; the shop's window is all ten rows,
+$340$ units.
+
+$$
+\begin{aligned}
+\frac{100 \cdot 50}{100} &= 50.0 && \text{of Writing's units} \\[6pt]
+\frac{100 \cdot 50}{340} &\approx 14.7 && \text{of the shop's units}
+\end{aligned}
+$$
+
+In SQL, the first is `round(100 * units / sum(units) OVER (PARTITION BY category), 1)` on the Pen's row, the second the
+same with `OVER ()`.
+
+**(c)** `PARTITION BY` puts the rows whose `category` is `NULL` in one partition, as `GROUP BY` puts them in one group
+in Lesson 12. The Gift card's window is the two uncategorized products:
+
+~~~text
+name       units  category_units
+Gift card  10     15
+Tote bag   5      15
+~~~
+
+$10 + 5 = 15$ is the total of the uncategorized products, not of a category: they have none. The Paint set's row also
+shows 15, Art's total, which is its own 15 units: equal by chance, in another window.
+:::
+
+#### Exercise 2 (Basic)
+
+By hand, from `product_sales`:
+
+**(a)** For Paper and Writing, give each product's `row_number()`, `rank()` and `dense_rank()`
+`OVER (PARTITION BY category ORDER BY units DESC)`; for `row_number()`, break the ties by `product_id`.
+
+**(b)** Give `rank()` and `dense_rank()` `OVER (ORDER BY units DESC)` for every product.
+
+**(c)** With no tiebreaker, which products of (a) could get another `row_number()`?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+~~~text
+category  name          units  rn  rk  dr
+Paper     Notebook      80     1   1   1
+Paper     Copy paper    80     2   1   1
+Paper     Index cards   25     3   3   2
+Paper     Sticky notes  25     4   3   2
+Writing   Pen           50     1   1   1
+Writing   Pencil        25     2   2   2
+Writing   Marker        25     3   2   2
+~~~
+
+**(b)**
+
+~~~text
+name          units  rk  dr
+Notebook      80     1   1
+Copy paper    80     1   1
+Pen           50     3   2
+Index cards   25     4   3
+Sticky notes  25     4   3
+Pencil        25     4   3
+Marker        25     4   3
+Paint set     15     8   4
+Gift card     10     9   5
+Tote bag      5      10  6
+~~~
+
+**(c)** The tied ones: the Notebook and the Copy paper, the Index cards and the Sticky notes, the Pencil and the
+Marker. The query does not say which of a pair comes first.
+
+**(a)** Each category is ranked on its own, its rows ordered by units, most first
+([section 2 of the concept page](l13_concept_window_functions.qmd#c2-ranking)):
+
+- `row_number()` numbers the rows 1, 2, 3, ... in that order; between the Notebook and the Copy paper, tied at 80,
+  `product_id` puts the Notebook (1) first.
+- `rank()` is 1 plus the number of rows of the window before the row. The Index cards have two rows before them in
+  Paper, the two with 80 units: rank $1 + 2 = 3$. Tied rows share a rank, and the next rank is skipped: Paper has no 2.
+- `dense_rank()` is 1 plus the number of different values before the row. Before the Index cards there is one value,
+  80: dense rank $1 + 1 = 2$.
+
+In Writing, the tie is after the Pen, and no row comes after it: there `rank()` and `dense_rank()` agree.
+
+**(b)** With no `PARTITION BY`, the window is the whole shop, and products of two categories now tie: the four with
+25 units, two of Paper and two of Writing. Each has 3 rows before it (the two with 80 units and the Pen), so its rank
+is $1 + 3 = 4$, and 2 values before it (80 and 50), so its dense rank is $1 + 2 = 3$. The Paint set has 7 rows before
+it, rank $1 + 7 = 8$, and 3 values, dense rank $1 + 3 = 4$.
+
+Two errors to avoid. A `rank()` with no skip after a tie gives the Pen 2, which is its `dense_rank()`. And the shop's
+ranks are not the categories': the four products with 25 units all get 4 in the shop, and 3 (Paper) or 2 (Writing) in
+their categories.
+
+The query that checks (a), sorted by its last `ORDER BY`:
+
+```sql
+SELECT category, name, units,
+       row_number() OVER (PARTITION BY category
+                          ORDER BY units DESC, product_id) AS rn,
+       rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk,
+       dense_rank() OVER (PARTITION BY category ORDER BY units DESC) AS dr
+FROM product_sales
+WHERE category IN ('Paper', 'Writing')
+ORDER BY category, rn
+```
+
+~~~text
+category  name          units  rn  rk  dr
+Paper     Notebook      80     1   1   1
+Paper     Copy paper    80     2   1   1
+Paper     Index cards   25     3   3   2
+Paper     Sticky notes  25     4   3   2
+Writing   Pen           50     1   1   1
+Writing   Pencil        25     2   2   2
+Writing   Marker        25     3   2   2
+~~~
+
+The `WHERE` keeps whole categories, so each window is the same as on the whole table. And (b), sorted by units, then
+`product_id`:
+
+```sql
+SELECT name, units,
+       rank() OVER (ORDER BY units DESC) AS rk,
+       dense_rank() OVER (ORDER BY units DESC) AS dr
+FROM product_sales
+ORDER BY units DESC, product_id
+```
+
+~~~text
+name          units  rk  dr
+Notebook      80     1   1
+Copy paper    80     1   1
+Pen           50     3   2
+Index cards   25     4   3
+Sticky notes  25     4   3
+Pencil        25     4   3
+Marker        25     4   3
+Paint set     15     8   4
+Gift card     10     9   5
+Tote bag      5      10  6
+~~~
+
+**(c)** `row_number()` gives tied rows different numbers, and with only `units` in the order, the query does not say
+which of two tied rows comes first ([section 2 of the concept page](l13_concept_window_functions.qmd#c2-ties)). The
+Pen ties with no one in Writing: it is 1 either way.
+:::
+
+## Rankings and the top N
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box, list each product's name, category and units, and its place within its category by units, as
+`rk`: most units first, tied products sharing a place and the next place skipped. The uncategorized products are placed
+together, as one group.
+
+**(b)** By hand: which products get another number with `dense_rank()`?
+
+The box starts with the products. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT name, category, units FROM product_sales
+```
+
+```{.sql .wrong}
+SELECT name, category, units,
+       rank() OVER (ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+```{.sql .wrong}
+SELECT name, category, units,
+       dense_rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+```{.sql .wrong}
+SELECT name, category, units,
+       rank() OVER (PARTITION BY category ORDER BY units) AS rk
+FROM product_sales
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT name, category, units,
+       rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+~~~text
+name          category  units  rk
+Copy paper    Paper     80     1
+Gift card     NULL      10     1
+Index cards   Paper     25     3
+Marker        Writing   25     2
+Notebook      Paper     80     1
+Paint set     Art       15     1
+Pen           Writing   50     1
+Pencil        Writing   25     2
+Sticky notes  Paper     25     3
+Tote bag      NULL      5      2
+~~~
+
+**(b)** The Index cards and the Sticky notes, from rank 3 to dense rank 2: the two after Paper's tie.
+
+Sharing a place and skipping the next is `rank()`; "within its category" is `PARTITION BY category`; "most first" is
+`DESC`. The wrong queries the check rejects each miss one of these: with no `PARTITION BY`, the places are the shop's (the Pen would be
+3); `dense_rank()` skips nothing after a tie (the Index cards would be 2); `ORDER BY units` with no `DESC` puts the
+smallest first (the Index cards would be 1).
+:::
+
+#### Exercise 4 (Intermediate)
+
+By hand:
+
+**(a)** Write the two statements that list each category's two best sellers, every product tied with the second
+included. The first makes the table `ranked`: each product with `rn`, `rk` and `dr` within its category by units, most
+first, `rn`'s tiebreaker `product_id`, the uncategorized products ranked together, as one group. The second lists the
+name, category and units of the products asked for. Give its rows.
+
+**(b)** With `rn <= 2` in place of your condition: how many rows, and which product of (a) is missing?
+
+**(c)** With `dr <= 2`: how many rows, and which products are new?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+CREATE TABLE ranked AS
+SELECT product_id, name, category, units,
+       row_number() OVER (PARTITION BY category
+                          ORDER BY units DESC, product_id) AS rn,
+       rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk,
+       dense_rank() OVER (PARTITION BY category ORDER BY units DESC) AS dr
+FROM product_sales
+```
+
+```sql
+SELECT name, category, units FROM ranked WHERE rk <= 2
+```
+
+~~~text
+name        category  units
+Paint set   Art       15
+Notebook    Paper     80
+Copy paper  Paper     80
+Pen         Writing   50
+Pencil      Writing   25
+Marker      Writing   25
+Gift card   NULL      10
+Tote bag    NULL      5
+~~~
+
+These are 8 rows; they may come in any order. **(b)** 7 rows: the Marker is missing. **(c)** 10 rows, every product of the shop: the
+Index cards and the Sticky notes are new.
+
+**(a)** A window function runs after `WHERE`, so `WHERE rk <= 2` cannot go in the statement that computes `rk`: DuckDB
+refuses it. The ranks are made first, as a table, and the second statement filters that table
+([section 3 of the concept page](l13_concept_window_functions.qmd#c3-top-n)). "Every product tied with the second" is
+`rk`: Writing's Pencil and Marker tie at 2, and both stay.
+
+**(b)** With `product_id` as tiebreaker, the Pencil (6) is 2 and the Marker (7) is 3: $8 - 1 = 7$ rows.
+
+**(c)** In Paper, `dr` is 2 for the Index cards and the Sticky notes, the value after 80, where `rk` is 3: $8 + 2 = 10$
+rows.
+:::
+
+## Running totals, and what goes wrong
+
+#### Exercise 5 (Intermediate)
+
+**(a)** In the box, from `monthly_sales`: list each month's year, month and units, and the units sold so far in its
+year, that month included, as `so_far`.
+
+**(b)** By hand, from `product_sales`: give `sum(units) OVER (ORDER BY units DESC)` for every product. Which rows show a
+total that is not theirs alone?
+
+**(c)** How many best sellers does it take to reach half of the shop's units?
+
+The box starts with the months. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT year, month, units FROM monthly_sales
+```
+
+```{.sql .wrong}
+SELECT year, month, units,
+       sum(units) OVER (ORDER BY month) AS so_far
+FROM monthly_sales
+```
+
+```{.sql .wrong}
+SELECT year, month, units,
+       sum(units) OVER (PARTITION BY year) AS so_far
+FROM monthly_sales
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT year, month, units,
+       sum(units) OVER (PARTITION BY year ORDER BY month) AS so_far
+FROM monthly_sales
+```
+
+~~~text
+year  month    units  so_far
+2024  2024-10  100    100
+2024  2024-11  140    240
+2024  2024-12  180    420
+2025  2025-01  90     90
+2025  2025-02  130    220
+2025  2025-03  120    340
+~~~
+
+**(b)**
+
+~~~text
+name          units  so_far
+Notebook      80     160
+Copy paper    80     160
+Pen           50     210
+Index cards   25     310
+Sticky notes  25     310
+Pencil        25     310
+Marker        25     310
+Paint set     15     325
+Gift card     10     335
+Tote bag      5      340
+~~~
+
+The tied rows: the Notebook and the Copy paper, and the four products with 25 units. Tied products share the total of
+the last of them. **(c)** Three: half of the shop's units is 170, and the Pen, the third, brings the total to 210.
+
+**(a)** `ORDER BY month` inside `OVER` makes `sum` add, on each row, the rows of its window up to that row
+([section 4 of the concept page](l13_concept_window_functions.qmd#c4-running)); `PARTITION BY year` starts again in
+January. The wrong queries the check rejects: with no `PARTITION BY`, 2025 goes on from 2024's 420 (January would show 510); with no
+`ORDER BY`, every row shows its year's total (420 and 340).
+
+**(b)** On a row, the total adds every row not after it in the order, and the rows tied with it are not after it. On
+the Notebook's row the Copy paper is in: $80 + 80 = 160$, the same on both rows. On the Index cards' row, the four
+products with 25 units are all in: $210 + 4 \cdot 25 = 310$.
+
+**(c)**
+
+$$
+\begin{aligned}
+\frac{340}{2} &= 170 && \text{half of the shop's units} \\[6pt]
+80 + 80 &= 160 && \text{two best sellers: short of 170} \\
+160 + 50 &= 210 && \text{with the Pen: past 170}
+\end{aligned}
+$$
+
+The column shows 160 on the Notebook's row, not 80: read the first row whose total reaches 170, the Pen's.
+:::
+
+#### Exercise 6 (Intermediate)
+
+A colleague wrote five queries on `product_sales`.
+
+**(a)** For the shop's three best sellers:
+
+```sql
+SELECT name, units
+FROM product_sales
+WHERE rank() OVER (ORDER BY units DESC) <= 3
+```
+
+DuckDB answers:
+
+~~~text
+Binder Error: WHERE clause cannot contain window functions!
+~~~
+
+Why? Fix it, and give its rows.
+
+**(b)** For "the best seller of each category, Paper, Writing and Art; a product with no category is not on the list":
+
+```sql
+SELECT name, category, units
+FROM product_sales
+ORDER BY units DESC
+LIMIT 3
+```
+
+It returns:
+
+~~~text
+name        category  units
+Copy paper  Paper     80
+Notebook    Paper     80
+Pen         Writing   50
+~~~
+
+What is wrong? Fix it, and give its rows.
+
+**(c)** For "the Writing products' places in the shop":
+
+```sql
+SELECT name, units,
+       rank() OVER (ORDER BY units DESC) AS rk
+FROM product_sales
+WHERE category = 'Writing'
+```
+
+It returns:
+
+~~~text
+name    units  rk
+Pen     50     1
+Pencil  25     2
+Marker  25     2
+~~~
+
+What do these numbers rank? Give the places in the shop.
+
+**(d)** This query gives every product the same `rk`:
+
+```sql
+SELECT name, category,
+       rank() OVER (PARTITION BY category) AS rk
+FROM product_sales
+```
+
+Which one, and why?
+
+**(e)** For "each product's place in its category":
+
+```sql
+SELECT name, category, units,
+       rank() OVER (ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+It gives the Pen `rk` 3 and the Paint set `rk` 8. What do these numbers rank? Fix it, and give the two products'
+places.
+
+::: {.solucion}
+**Answer:** **(a)** `WHERE` runs before the window functions. Rank first, in a table, then filter it:
+
+```sql
+CREATE TABLE shop_ranked AS
+SELECT product_id, name, category, units,
+       rank() OVER (ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+```sql
+SELECT name, units FROM shop_ranked WHERE rk <= 3
+```
+
+~~~text
+name        units
+Notebook    80
+Copy paper  80
+Pen         50
+~~~
+
+**(b)** `LIMIT` cuts the whole table, not each category: two of Paper, none of Art.
+
+```sql
+CREATE TABLE category_ranked AS
+SELECT product_id, name, category, units,
+       rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk
+FROM product_sales
+WHERE category IS NOT NULL
+```
+
+```sql
+SELECT name, category, units FROM category_ranked WHERE rk = 1
+```
+
+~~~text
+name        category  units
+Notebook    Paper     80
+Copy paper  Paper     80
+Pen         Writing   50
+Paint set   Art       15
+~~~
+
+**(c)** The `WHERE` left only Writing's rows to rank: these are places among the Writing products. The places in the
+shop come from `shop_ranked`, ranked on every row:
+
+```sql
+SELECT name, units, rk FROM shop_ranked WHERE category = 'Writing'
+```
+
+~~~text
+name    units  rk
+Pen     50     3
+Pencil  25     4
+Marker  25     4
+~~~
+
+**(d)** Every product gets 1: the window has no `ORDER BY`, so all rows of a partition tie.
+
+**(e)** With no `PARTITION BY`, the whole shop is ranked: these are places in the shop. Rank each product within its
+category:
+
+```sql
+SELECT name, category, units,
+       rank() OVER (PARTITION BY category ORDER BY units DESC) AS rk
+FROM product_sales
+```
+
+The Pen and the Paint set both get 1, each first in its own category.
+
+**(a)** A query works in this order: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, where the window functions
+are computed, then `ORDER BY` and `LIMIT` ([section 3 of the concept page](l13_concept_window_functions.qmd#c3-where)).
+When `WHERE` runs, no rank exists yet. The fix keeps every row of the tie at 80, and the Pen, rank 3.
+
+**(b)** `LIMIT 3` keeps the first three rows of the whole sorted table. The fix asks each category for its rank 1, and
+Paper's two products tied at 80 both have it: listing one of them would hide the tie. `WHERE category IS NOT NULL`
+leaves the two uncategorized products out before ranking; within each category, their ranks are the same with or
+without it.
+
+**(c)** In the colleague's query the rank is taken over the three Writing rows only. The places in the whole shop need
+a window of every row, so the filter goes after the ranking: `shop_ranked` was made from every product.
+
+**(d)** Tied rows share a rank, and with no `ORDER BY` in the window nothing tells the rows of a partition apart.
+
+**(e)** With no `PARTITION BY`, a row's window is every product of the shop. The Pen has two products before it there,
+the Notebook and the Copy paper, so its rank is $1 + 2 = 3$; the Paint set has seven, rank $1 + 7 = 8$. In its own
+category the Pen has no product before it, and the Paint set is Art's only product: rank 1 each. The fix is
+Exercise 3's query.
+:::
+
+## Judging and choosing
+
+#### Exercise 7 (Advanced)
+
+True or false, and why? "Ranked by units" means most units first.
+
+1. Within Writing, `rank()` and `dense_rank()` ranked by units give the same numbers, although two products tie.
+2. `rk <= 2`, on Exercise 4's table `ranked`, keeps two rows of each category.
+3. With no tiebreaker, the rows that `rn <= 2` keeps for Paper are the same whichever product each tie puts first.
+4. Ranked by units, no product's `rank()` within its category is larger than its `rank()` in the shop.
+5. `sum(units) OVER (PARTITION BY category ORDER BY units DESC)` on the Pencil's row is the Pen's units plus the
+   Pencil's.
+
+::: {.solucion}
+**Answer:** 1 true, 2 false, 3 true, 4 true, 5 false.
+
+1. **True.** Writing's `rk` and `dr`, from the Pen down: $(1, 1)$, $(2, 2)$, $(2, 2)$. A tie makes the two functions
+   differ only on the rows after it, and no row of Writing comes after the tie. In Paper they differ: the Index cards
+   and the Sticky notes are 3 and 2.
+2. **False.** Art keeps 1 row, Paper 2, Writing 3, and the uncategorized products 2. A partition gives what it has
+   (Art has one product), and a tie at 2 keeps every row of it (Writing).
+3. **True.** Paper's ties are at places 1 and 2 and at 3 and 4: neither is across the cut after 2. Whichever of the
+   Notebook and the Copy paper comes first, both are kept, and neither of the other two. Writing's tie is across the cut:
+   there `rn <= 2` keeps the Pen, then the Pencil or the Marker, and the query does not say which.
+4. **True.** A row's rank is 1 plus the number of rows of its window before it. The rows before a product in its
+   category are among those before it in the shop, so its count in the category is no larger.
+5. **False.** The value is 100, not $50 + 25 = 75$: the Marker ties with the Pencil, so its 25 units are in the
+   Pencil's total too.
+
+$$
+\begin{aligned}
+50 + 25 + 25 &= 100 && \text{the Pen, the Pencil and the Marker}
+\end{aligned}
+$$
+
+The typical slips are in 2 and 3: "the top two is two rows" forgets ties and small partitions; "no tiebreaker, so never
+one answer" forgets that a tie inside the kept rows, or inside the dropped ones, changes no row of the answer.
+:::
+
+#### Exercise 8 (Advanced)
+
+A swim meet keeps its results in `results(swimmer, event, seconds)`. The smallest time wins; `seconds` is `NULL` for a
+swimmer who was disqualified and has no time.
+
+~~~text
+swimmer  event     seconds
+Ana      50 free   27.4
+Bea      50 free   27.4
+Carla    50 free   28.0
+Dana     50 free   28.6
+Eva      50 free   28.6
+Flor     50 free   NULL
+Gina     100 back  68.2
+Hilda    100 back  69.5
+Iris     100 back  69.5
+Julia    100 back  71.0
+~~~
+
+For each request, give the partition, the order, the function, the answer, and what it does with ties.
+
+1. Each event's medals, places 1 to 3. The meet's rule: tied swimmers share a medal, and the next one is not given.
+2. The two lanes of each event's final. The meet has no rule, and `results` no column, that breaks a tie for a lane.
+3. Each swimmer's seconds behind her event's best.
+4. The results sheet ranked every row of an event by the rule of request 1. What place does it print for Flor, and what
+   is wrong with it?
+
+::: {.solucion}
+**Answer:**
+
+1. Partition by event, order by `seconds` (smallest first), `rank()`, on the swimmers with a time; the medals are
+   `rk <= 3`:
+
+   ~~~text
+   event     swimmer  rk
+   100 back  Gina     1
+   100 back  Hilda    2
+   100 back  Iris     2
+   50 free   Ana      1
+   50 free   Bea      1
+   50 free   Carla    3
+   ~~~
+
+   Tied swimmers share a medal, and the one after them is skipped: the 100 back has no bronze, the 50 free no silver.
+   `dense_rank()` hands out more medals than the rule gives, 9 in place of 6:
+
+   ~~~text
+   event     swimmer  dr
+   100 back  Gina     1
+   100 back  Hilda    2
+   100 back  Iris     2
+   100 back  Julia    3
+   50 free   Ana      1
+   50 free   Bea      1
+   50 free   Carla    2
+   50 free   Dana     3
+   50 free   Eva      3
+   ~~~
+
+2. The same partition, order and `rank()`, with `rk <= 2`: Gina, Hilda and Iris in the 100 back, Ana and Bea in the 50
+   free. That is one swimmer too many in the 100 back: Hilda and Iris tie for the second lane. The data cannot choose
+   between them, so the answer names the tie for the meet to settle. `row_number()` would give one of them the lane by
+   its tiebreaker, a choice no time supports.
+3. Partition by event, no order, `min(seconds)`: `round(seconds - min(seconds) OVER (PARTITION BY event), 1)`. Ana and
+   Bea are both 0.0 behind; Hilda and Iris both 1.3; Julia 2.8; Carla 0.6; Dana and Eva both 1.2; Flor `NULL`. Ties do
+   not matter here: tied swimmers get the same number.
+4. Ranked with the rest, DuckDB puts her `NULL` last
+   ([Four more things, on the concept page](l13_concept_window_functions.qmd#to-read-later)): Flor gets 6, a place she
+   did not swim. `WHERE seconds IS NOT NULL` before ranking, and no place for her.
+
+The queries. The table `swim_ranked` holds each swimmer with a time and her two ranks in her event:
+
+```sql
+CREATE TABLE swim_ranked AS
+SELECT swimmer, event, seconds,
+       rank() OVER (PARTITION BY event ORDER BY seconds) AS rk,
+       dense_rank() OVER (PARTITION BY event ORDER BY seconds) AS dr
+FROM results
+WHERE seconds IS NOT NULL
+```
+
+The medals of request 1 are `SELECT event, swimmer, rk FROM swim_ranked WHERE rk <= 3`, the `dense_rank()` count
+`... WHERE dr <= 3`, the lanes of request 2 `... WHERE rk <= 2`:
+
+```sql
+SELECT event, swimmer FROM swim_ranked WHERE rk <= 2
+```
+
+~~~text
+event     swimmer
+100 back  Gina
+100 back  Hilda
+100 back  Iris
+50 free   Ana
+50 free   Bea
+~~~
+
+Request 3 keeps every row, Flor's too: `min` passes over her `NULL`, and her `NULL` minus a number is `NULL`.
+
+```sql
+SELECT swimmer,
+       round(seconds - min(seconds) OVER (PARTITION BY event), 1) AS behind
+FROM results
+```
+
+~~~text
+swimmer  behind
+Gina     0.0
+Hilda    1.3
+Iris     1.3
+Julia    2.8
+Ana      0.0
+Bea      0.0
+Carla    0.6
+Dana     1.2
+Eva      1.2
+Flor     NULL
+~~~
+
+Request 4, the results sheet's ranking, with no `WHERE seconds IS NOT NULL`, shown for the 50 free:
+
+```sql
+SELECT swimmer, seconds,
+       rank() OVER (PARTITION BY event ORDER BY seconds) AS rk
+FROM results
+WHERE event = '50 free'
+```
+
+~~~text
+swimmer  seconds  rk
+Ana      27.4     1
+Bea      27.4     1
+Carla    28.0     3
+Dana     28.6     4
+Eva      28.6     4
+Flor     NULL     6
+~~~
+
+Choosing came down to what a tie must do ([section 5 of the concept page](l13_concept_window_functions.qmd#c5-choose)):
+everyone tied keeps the medal, so `rank()`; two lanes, with nothing to break a tie, so `rank()` with the tie named, not
+`row_number()`'s choice.
+:::
+
+## Special cases and common errors
+
+Four more errors on the shop, beside the concept page's.
+
+::: {.error-comun}
+"The Gift card is its category's best seller."
+
+`rank() OVER (PARTITION BY category ORDER BY units DESC)` gives the Gift card 1 and the Tote bag 2.
+
+**Incorrect:** the Gift card has no category. The two uncategorized products are one partition, as the `NULL` group
+of `GROUP BY` is one group; the Gift card is first of the uncategorized products.
+
+Where the question is about categories, as in Exercise 6 (b), write `WHERE category IS NOT NULL` before ranking. Where
+it asks for them ranked together, as one group, as in Exercises 3 and 4, they stay, and the answer names the group.
+:::
+
+::: {.error-comun}
+"The top two of each category is two rows for each."
+
+**Incorrect:** Art's `rn <= 2` is the Paint set alone. A partition gives what it has, and Art has one product.
+
+Count the rows that a top N keeps from the partitions, not as N times their number.
+:::
+
+::: {.error-comun}
+"A percent over `OVER ()` is of the shop."
+
+```sql
+SELECT name, round(100 * units / sum(units) OVER (), 1) AS pct
+FROM product_sales
+WHERE category = 'Paper'
+```
+
+**Incorrect:** this gives the Notebook 38.1, a percent of Paper's 210 units, not of the shop's 340: `WHERE` chose the
+rows before the window was computed, and the window `OVER ()` is the rows the query kept.
+
+With no `WHERE`, the same column gives the Notebook 23.5, its percent of the shop's units.
+:::
+
+::: {.error-comun}
+"`rank() OVER (ORDER BY units)` puts the best seller first."
+
+**Incorrect:** the order is ascending unless it says `DESC`. First comes the Tote bag, with 5 units.
+
+`rank() OVER (ORDER BY units DESC)` puts the Notebook and the Copy paper first, tied at 80.
+:::
