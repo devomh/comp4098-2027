@@ -1,0 +1,756 @@
+---
+title: "Data at Scale: exercises"
+unit: "II"
+lesson: 15
+type: exercises
+tags: [generated data, scale factor, copies, CROSS JOIN, range, resampling, seed, loading, checks, shop, ferry]
+difficulty: intermediate
+---
+
+# Data at Scale: exercises
+
+> **Concept page:** [Data at Scale: Generating and Loading Ten Million Rows](l15_concept_data_at_scale.qmd). Read it
+> first. The [lab](l15_lab_data_at_scale.md) makes the shop of Lesson 6 $180$ times larger with the same generators.
+
+Try each exercise before you open its solution. Exercises 1 to 7 use a small shop. A table is written as a schema line,
+as in Lesson 12: `PK` on the columns of the primary key, `FK ->` on a foreign key and the table it points to.
+`gen_orders` and `gen_items` are a colleague's generated tables: nothing declares a key on them.
+
+```text
+products(product_id PK, name, price)
+orders(order_id PK, customer_id, ordered_on)
+order_items(order_id PK FK -> orders, line PK,
+  product_id FK -> products, quantity, price_paid)
+gen_orders(order_id, customer_id, ordered_on)
+gen_items(order_id, line, product_id, quantity, price_paid)
+picks(order_id PK, pick FK -> orders)
+```
+
+`products`, 4 rows:
+
+~~~text
+product_id  name        price
+1           Eraser      0.80
+2           Binder      6.00
+3           Calculator  18.00
+4           Marker      2.50
+~~~
+
+`orders`, 5 rows. Order 3 is a guest's: its `customer_id` is `NULL`. The order ids grow with `ordered_on`.
+
+~~~text
+order_id  customer_id  ordered_on
+1         21           2025-01-08
+2         22           2025-01-20
+3         NULL         2025-02-03
+4         21           2025-02-17
+5         23           2025-03-02
+~~~
+
+`order_items`, 8 rows. A line's revenue is `quantity * price_paid`; the shop's revenue is the sum over all its lines,
+and the revenue an order is that sum divided by the number of orders.
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+1         1     1           6         0.80
+1         2     4           3         2.50
+2         1     3           1         18.00
+3         1     2           2         6.00
+3         2     1           4         0.80
+3         3     4           2         2.50
+4         1     3           1         18.00
+5         1     2           1         6.00
+~~~
+
+`gen_orders`, 6 rows, and `gen_items`, 6 rows, the colleague's:
+
+~~~text
+order_id  customer_id  ordered_on
+1         21           2025-04-01
+2         22           2025-04-03
+3         21           2025-04-03
+4         23           2025-04-07
+4         24           2025-04-08
+5         NULL         2025-04-09
+~~~
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+1         1     2           1         6.00
+1         2     4           2         2.50
+2         1     1           3         0.80
+2         2     4           1         NULL
+4         1     3           1         18.00
+6         1     2           2         6.00
+~~~
+
+`picks`, 6 rows: for each new order, the real order it picks. Its `pick` column was drawn with a seed, by
+`np.random.default_rng(11).integers(1, 6, size=6)`; the high end, $6$, is left out, so each pick is a real order from
+$1$ to $5$.
+
+~~~text
+order_id  pick
+1         1
+2         1
+3         4
+4         3
+5         3
+6         4
+~~~
+
+Exercises 2, 4 and 5 have a box. The database runs inside this page: there is nothing to install, save or send. Write
+the query in the box, press **Run** to see its rows, then **Check**. The other exercises are worked by hand.
+
+::: {.sql-data name=shop}
+```sql
+CREATE TABLE products (product_id INTEGER, name VARCHAR, price DECIMAL(8, 2));
+INSERT INTO products VALUES (1, 'Eraser', 0.80), (2, 'Binder', 6.00), (3, 'Calculator', 18.00), (4, 'Marker', 2.50);
+CREATE TABLE orders (order_id INTEGER, customer_id INTEGER, ordered_on DATE);
+INSERT INTO orders VALUES (1, 21, '2025-01-08'), (2, 22, '2025-01-20'), (3, NULL, '2025-02-03'), (4, 21, '2025-02-17'), (5, 23, '2025-03-02');
+CREATE TABLE order_items (order_id INTEGER, line INTEGER, product_id INTEGER, quantity INTEGER, price_paid DECIMAL(8, 2));
+INSERT INTO order_items VALUES (1, 1, 1, 6, 0.80), (1, 2, 4, 3, 2.50), (2, 1, 3, 1, 18.00), (3, 1, 2, 2, 6.00), (3, 2, 1, 4, 0.80), (3, 3, 4, 2, 2.50), (4, 1, 3, 1, 18.00), (5, 1, 2, 1, 6.00);
+CREATE TABLE gen_orders (order_id INTEGER, customer_id INTEGER, ordered_on DATE);
+INSERT INTO gen_orders VALUES (1, 21, '2025-04-01'), (2, 22, '2025-04-03'), (3, 21, '2025-04-03'), (4, 23, '2025-04-07'), (4, 24, '2025-04-08'), (5, NULL, '2025-04-09');
+CREATE TABLE gen_items (order_id INTEGER, line INTEGER, product_id INTEGER, quantity INTEGER, price_paid DECIMAL(8, 2));
+INSERT INTO gen_items VALUES (1, 1, 2, 1, 6.00), (1, 2, 4, 2, 2.50), (2, 1, 1, 3, 0.80), (2, 2, 4, 1, NULL), (4, 1, 3, 1, 18.00), (6, 1, 2, 2, 6.00);
+CREATE TABLE picks (order_id INTEGER, pick INTEGER);
+INSERT INTO picks VALUES (1, 1), (2, 1), (3, 4), (4, 3), (5, 3), (6, 4);
+```
+:::
+
+## Copies, by hand and in SQL
+
+#### Exercise 1 (Basic)
+
+Make four copies of the small shop: copy $i$ of the order whose key is $j$ gets the id $(j - 1) \cdot 4 + i$, and each
+line takes its order's new id by the same formula. `customer_id` is kept as it is.
+
+**(a)** What are the ids of order 3's copies?
+
+**(b)** Which order, and which copy of it, is the id $14$?
+
+**(c)** How many orders and lines do the copies have? What are their revenue and their revenue an order? How many
+different `customer_id` do they have, and how many guests' orders?
+
+**(d)** How many different `customer_id` would the copies have if the customers were renumbered too, by the same
+formula?
+
+::: {.solucion}
+**Answer:** **(a)** $9$, $10$, $11$ and $12$. **(b)** Copy $2$ of order $4$. **(c)** $20$ orders and $32$ lines; a
+revenue of $298.00$ and $14.90$ an order; $3$ different `customer_id` and $4$ guests' orders. **(d)** $12$.
+
+**(a)** Order 3 has $j = 3$, and $i$ goes from $1$ to $4$:
+
+$$
+\begin{aligned}
+(3 - 1) \cdot 4 + 1 &= 9 && \text{copy 1} \\
+(3 - 1) \cdot 4 + 2 &= 10 && \text{copy 2} \\
+(3 - 1) \cdot 4 + 3 &= 11 && \text{copy 3} \\
+(3 - 1) \cdot 4 + 4 &= 12 && \text{copy 4}
+\end{aligned}
+$$
+
+Each order's four copies are together: order 1's are $1$ to $4$, order 2's $5$ to $8$, and so on
+([section 2 of the concept page](l15_concept_data_at_scale.qmd#c2-copies)).
+
+**(b)** Order 4's copies are the ids $13$ to $16$, since $(4 - 1) \cdot 4 = 12$. The id $14$ is the second of them:
+
+$$
+\begin{aligned}
+(4 - 1) \cdot 4 + 2 &= 14 && j = 4,\ i = 2
+\end{aligned}
+$$
+
+Reading it the other way round, as copy 4 of order 2, gives another id: $(2 - 1) \cdot 4 + 4 = 8$.
+
+**(c)** Each copy has all the rows of the small shop:
+
+$$
+\begin{aligned}
+5 \cdot 4 &= 20 && \text{orders} \\
+8 \cdot 4 &= 32 && \text{lines}
+\end{aligned}
+$$
+
+The small shop's orders have the revenues $12.30$, $18.00$, $20.20$, $18.00$ and $6.00$:
+
+$$
+\begin{aligned}
+12.30 + 18.00 + 20.20 + 18.00 + 6.00 &= 74.50 && \text{the small shop's revenue} \\
+4 \cdot 74.50 &= 298 && \text{the copies' revenue} \\[6pt]
+\frac{298}{20} &= 14.9 && \text{an order, as in the small shop}
+\end{aligned}
+$$
+
+A column the copies do not renumber keeps its values: `customer_id` still holds $21$, $22$ and $23$, so $3$ different
+values. Order 3 is a guest's, and its four copies keep its `NULL`: $4$ guests' orders.
+
+**(d)** Renumbered by the same formula, each customer gets four ids, one in each copy, and the three customers give
+$3 \cdot 4 = 12$ different ids. A guest's `NULL` stays `NULL`, and `count(DISTINCT customer_id)` does not count a
+`NULL`, so the guests add no value to that count.
+
+The four copies hold four times the rows and four times the sum, and the same average. Multiplying the revenue an order
+by $4$, to $59.60$, counts the copies twice: the revenue grew four times, and so did the number of orders.
+:::
+
+#### Exercise 2 (Basic)
+
+In the box, list the lines of Exercise 1's four copies: each line's `order_id` renumbered as its order's, by
+$(j - 1) \cdot 4 + i$, and its `line`, `product_id`, `quantity` and `price_paid` as they are.
+
+The box starts with the real lines and no copies yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT it.order_id, it.line, it.product_id, it.quantity, it.price_paid
+FROM order_items AS it
+```
+
+```{.sql .wrong}
+SELECT it.order_id, it.line, it.product_id, it.quantity, it.price_paid
+FROM order_items AS it
+CROSS JOIN range(1, 5) AS c(i)
+```
+
+```{.sql .wrong}
+SELECT (it.order_id - 1) * 4 + c.i AS order_id,
+       it.line, it.product_id, it.quantity, it.price_paid
+FROM order_items AS it
+CROSS JOIN range(1, 4) AS c(i)
+```
+
+```{.sql .wrong}
+SELECT it.order_id * c.i AS order_id,
+       it.line, it.product_id, it.quantity, it.price_paid
+FROM order_items AS it
+CROSS JOIN range(1, 5) AS c(i)
+```
+:::
+
+::: {.solucion}
+**Answer:** $32$ rows. Any order of the rows is right.
+
+```sql
+SELECT (it.order_id - 1) * 4 + c.i AS order_id,
+       it.line, it.product_id, it.quantity, it.price_paid
+FROM order_items AS it
+CROSS JOIN range(1, 5) AS c(i)
+```
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+1         1     1           6         0.80
+1         2     4           3         2.50
+2         1     1           6         0.80
+2         2     4           3         2.50
+3         1     1           6         0.80
+3         2     4           3         2.50
+4         1     1           6         0.80
+4         2     4           3         2.50
+5         1     3           1         18.00
+6         1     3           1         18.00
+7         1     3           1         18.00
+8         1     3           1         18.00
+9         1     2           2         6.00
+9         2     1           4         0.80
+9         3     4           2         2.50
+10        1     2           2         6.00
+10        2     1           4         0.80
+10        3     4           2         2.50
+11        1     2           2         6.00
+11        2     1           4         0.80
+11        3     4           2         2.50
+12        1     2           2         6.00
+12        2     1           4         0.80
+12        3     4           2         2.50
+13        1     3           1         18.00
+14        1     3           1         18.00
+15        1     3           1         18.00
+16        1     3           1         18.00
+17        1     2           1         6.00
+18        1     2           1         6.00
+19        1     2           1         6.00
+20        1     2           1         6.00
+~~~
+
+`range(1, 5)` gives the numbers $1$ to $4$: it stops before $5$, so four copies take `range(1, k + 1)` with $k = 4$.
+The cross join pairs each of the $8$ lines with each copy, $8 \cdot 4 = 32$ rows. A line takes its order's formula
+with its own copy's `c.i`, so it points to its own order's copy: order 3's lines become those of orders $9$ to $12$,
+the ids of Exercise 1 (a). `line` is not renumbered: within a new order, the lines are numbered as in the real one.
+
+Two mistakes the box refuses. `range(1, 4)` stops before $4$ and makes three copies, $24$ rows. And
+`it.order_id * c.i` gives the same id twice: copy 2 of order 1 and copy 1 of order 2 are both $2$, so the lines of two
+different orders share an `order_id`.
+:::
+
+## Loading, and checking a generated table
+
+#### Exercise 3 (Intermediate)
+
+A table of $12{,}000{,}000$ rows is to be loaded into DuckDB.
+
+**(a)** How many statements does the load take a row at a time, one `INSERT` for each row? How many in `INSERT`s of
+$1{,}000$ rows each? How many by one statement? How many vectors of $2{,}048$ rows does that one statement work
+through?
+
+**(b)** Ana loaded $4{,}000$ of the rows into an empty table, a row at a time and by one statement, the best of three
+runs each: $0.92$ seconds a row at a time, $0.0011$ seconds by one statement. How many times longer did a row take a
+row at a time? At that rate, how many minutes would the whole table take a row at a time?
+
+**(c)** What is her control, and what may she claim?
+
+::: {.solucion}
+**Answer:** **(a)** $12{,}000{,}000$ statements a row at a time, $12{,}000$ in batches of $1{,}000$ rows, $1$ by one
+statement, which works through $5{,}860$ vectors. **(b)** About $836$ times longer; about $46$ minutes. **(c)** The
+other load of the same measurement; a claim about DuckDB on her laptop, for those rows.
+
+**(a)** A row at a time, each row is a statement of its own, parsed and run alone: $12{,}000{,}000$ statements.
+In batches:
+
+$$
+\begin{aligned}
+\frac{12{,}000{,}000}{1{,}000} &= 12{,}000 && \text{statements of } 1{,}000 \text{ rows} \\[6pt]
+\frac{12{,}000{,}000}{2{,}048} &\approx 5{,}859.4 && \text{vectors}
+\end{aligned}
+$$
+
+One statement is parsed and planned once, and each step is called once a vector
+([section 4 of the concept page](l15_concept_data_at_scale.qmd#c4-bulk)). $5{,}859$ full vectors hold
+$5{,}859 \cdot 2{,}048 = 11{,}999{,}232$ rows, and the $768$ rows left take one more vector: $5{,}860$. Rounding
+down to $5{,}859$ leaves those rows out.
+
+**(b)** Both loads put the same $4{,}000$ rows in, so the ratio of the times is the ratio per row:
+
+$$
+\begin{aligned}
+\frac{0.92}{0.0011} &\approx 836.4 && \text{times longer per row} \\[6pt]
+\frac{12{,}000{,}000}{4{,}000} &= 3{,}000 && \text{times the rows} \\[6pt]
+\frac{3{,}000 \cdot 0.92}{60} &= 46 && \text{minutes}
+\end{aligned}
+$$
+
+The rate comes from the best of three runs, as in Lesson 9: a single run may include the time to start, and a second
+run of the same load may give another time.
+
+**(c)** Her control is the load she compares it with: the same $4{,}000$ rows, into the same empty table, in the same
+DuckDB on the same laptop, each the best of three runs, with the same number of rows in the table after each load. So
+the two times differ only by the way the rows were sent. She may claim that on her laptop, in DuckDB, a row took about
+$836$ times longer a row at a time than by one statement, for these rows. Her measurement says nothing about another
+engine, another machine or another table, and the $46$ minutes assume that the rate of $4{,}000$ rows holds for
+$12{,}000{,}000$, which she did not measure.
+:::
+
+#### Exercise 4 (Intermediate)
+
+A colleague generated `gen_orders` and `gen_items` and asks you to check them.
+
+**(a)** In the box, list the orders of `gen_orders` that have no line in `gen_items`.
+
+**(b)** By hand: is `order_id` a key of `gen_orders`? Give its rows and its different values.
+
+**(c)** By hand: what rows does order 4 have in `gen_orders JOIN gen_items` on `order_id`, and what is its revenue
+through that join?
+
+**(d)** Which line of `gen_items` points to no order of `gen_orders`?
+
+The box starts with the orders and no join yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT o.order_id
+FROM gen_orders AS o
+```
+
+```{.sql .wrong}
+SELECT o.order_id
+FROM gen_orders AS o
+LEFT JOIN gen_items AS it ON it.order_id = o.order_id
+WHERE it.price_paid IS NULL
+```
+
+```{.sql .wrong}
+SELECT it.order_id
+FROM gen_items AS it
+LEFT JOIN gen_orders AS o ON o.order_id = it.order_id
+WHERE o.order_id IS NULL
+```
+
+```{.sql .wrong}
+SELECT o.order_id
+FROM gen_orders AS o
+JOIN gen_items AS it ON it.order_id = o.order_id
+WHERE it.order_id IS NULL
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)** Orders $3$ and $5$. **(b)** No: $6$ rows and $5$ different `order_id`. **(c)** $2$ rows, and a
+revenue of $36.00$: its one line counted twice. **(d)** The line of order $6$.
+
+**(a)** Any order of the rows is right:
+
+```sql
+SELECT o.order_id
+FROM gen_orders AS o
+LEFT JOIN gen_items AS it ON it.order_id = o.order_id
+WHERE it.order_id IS NULL
+```
+
+~~~text
+order_id
+3
+5
+~~~
+
+The `LEFT JOIN` keeps every order, and an order with no line gets `NULL` in every column of `gen_items`
+(Lesson 11). `it.order_id` is the column of the join: it is `NULL` only on such a row.
+
+Testing another column of `gen_items` lists order $2$ too, since its second line has a `NULL` `price_paid`: `WHERE
+it.price_paid IS NULL` gives $2$, $3$ and $5$. Joining the other way, from `gen_items` to `gen_orders`, lists the lines
+with no order, which give $6$, the answer to (d), not to (a). And an inner join keeps only the orders that have a
+line, so no row is left with a `NULL` `it.order_id`.
+
+**(b)** The key test of Lesson 2 compares the rows with the different values:
+
+```sql
+SELECT count(*) AS n_rows, count(DISTINCT order_id) AS n_ids
+FROM gen_orders
+```
+
+~~~text
+n_rows  n_ids
+6       5
+~~~
+
+Order $4$ is there twice, once for customer $23$ and once for $24$, so `order_id` is not a key of `gen_orders`.
+
+**(c)** Order 4's one line, of $18.00$, joins both of its rows:
+
+$$
+\begin{aligned}
+2 \cdot 1 \cdot 18.00 &= 36 && \text{two rows, each with the line}
+\end{aligned}
+$$
+
+A repeated key counts its order's lines once for each repeat: here, order 4's line twice.
+
+**(d)** The line `(6, 1, 2, 2, 6.00)`: `gen_orders` has no order $6$. It is what the other direction of (a) finds.
+:::
+
+## Picks, and what goes wrong
+
+#### Exercise 5 (Intermediate)
+
+Each row of `picks` is a new order: `order_id` is its new key and `pick` the real order it takes whole, with all of
+its lines.
+
+**(a)** In the box, list the lines of this resampled shop: each with its new `order_id`, and its `line`,
+`product_id`, `quantity` and `price_paid` as in the real line.
+
+**(b)** By hand: how many lines does the resampled shop have? What are its revenue and its revenue an order? What
+percent of its orders are guests' orders, to one decimal? Which real orders were never picked?
+
+The box starts with the picks and no lines yet. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=shop}
+```sql
+SELECT p.order_id, p.pick
+FROM picks AS p
+```
+
+```{.sql .wrong}
+SELECT p.order_id, it.line, it.product_id, it.quantity, it.price_paid
+FROM picks AS p
+JOIN order_items AS it ON it.order_id = p.order_id
+```
+
+```{.sql .wrong}
+SELECT it.order_id, it.line, it.product_id, it.quantity, it.price_paid
+FROM picks AS p
+JOIN order_items AS it ON it.order_id = p.pick
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)** $12$ rows. **(b)** $12$ lines; a revenue of $101.00$ and $16.83$ an order; $33.3\%$ guests'
+orders; orders $2$ and $5$ were never picked.
+
+**(a)** Any order of the rows is right:
+
+```sql
+SELECT p.order_id, it.line, it.product_id, it.quantity, it.price_paid
+FROM picks AS p
+JOIN order_items AS it ON it.order_id = p.pick
+```
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+1         1     1           6         0.80
+1         2     4           3         2.50
+2         1     1           6         0.80
+2         2     4           3         2.50
+3         1     3           1         18.00
+4         1     2           2         6.00
+4         2     1           4         0.80
+4         3     4           2         2.50
+5         1     2           2         6.00
+5         2     1           4         0.80
+5         3     4           2         2.50
+6         1     3           1         18.00
+~~~
+
+The join is on the pick: a new order takes the lines of the real order it picked
+([section 3 of the concept page](l15_concept_data_at_scale.qmd#c3-resample)). Joined on the new `order_id`, each new
+order would take the lines of the real order with its number, the real lines again under their own ids. Keeping the
+real `it.order_id` puts the lines of new orders 1 and 2 both under order $1$.
+
+**(b)** The picks are $1$, $1$, $4$, $3$, $3$ and $4$, and the real orders have $2$, $1$ and $3$ lines for orders 1,
+4 and 3:
+
+$$
+\begin{aligned}
+2 + 2 + 1 + 3 + 3 + 1 &= 12 && \text{lines} \\
+12.30 + 12.30 + 18.00 + 20.20 + 20.20 + 18.00 &= 101 && \text{revenue} \\[6pt]
+\frac{101}{6} &\approx 16.83 && \text{an order} \\[6pt]
+100 \cdot \frac{2}{6} &\approx 33.3 && \text{percent guests}
+\end{aligned}
+$$
+
+Order 3 is a guest's, and it was picked twice, so new orders 4 and 5 are guests' orders. Orders 2 and 5 were never
+picked.
+
+Each new order is a whole real order, so its lines go with it and every value is a real one. The shares are not the
+real ones: the small shop has $14.90$ an order and $20.0\%$ guests' orders, and six picks among five orders repeat some
+and miss others. Another seed would in general give other picks, and other shares.
+:::
+
+#### Exercise 6 (Intermediate)
+
+A colleague tried four times to make three copies of the small shop.
+
+**(a)** With `CROSS JOIN range(1, 3) AS c(i)`, the copies have $10$ orders. Why?
+
+**(b)** With `o.order_id * c.i AS order_id`, the copies have $15$ orders but only $11$ different ids. Why?
+
+**(c)** Orders renumbered by `(o.order_id - 1) * 3 + c.i`, `customer_id` kept, and lines renumbered by
+`(c.i - 1) * 5 + it.order_id`. The copies have $15$ different order ids, no line with no order, no order with no line,
+and a revenue of $223.50$, three times the small shop's. Are the copies right? What is customer 21's revenue in them?
+
+**(d)** Without new keys, joining the copies' orders to their lines on `order_id` gives a revenue of $670.50$. Why?
+
+::: {.solucion}
+**Answer:** **(a)** `range(1, 3)` stops before $3$: two copies. **(b)** Some ids repeat: copy 2 of order 1 and copy 1
+of order 2 are both $2$. **(c)** No: lines join another copy's order. Customer 21 has $86.80$ in the copies, not three
+times its real $30.30$, which is $90.90$. **(d)** Each line joins $3$ orders: the revenue counted $9$ times, not the
+$223.50$ of three copies.
+
+**(a)** Three copies take `range(1, 4)`: the stop is left out. `range(1, 3)` gives $1$ and $2$, and $5 \cdot 2 = 10$
+orders.
+
+**(b)** The product of an order and a copy number is not one id for each pair:
+
+$$
+\begin{aligned}
+2 \cdot 1 &= 2 && \text{order 2, copy 1} \\
+1 \cdot 2 &= 2 && \text{order 1, copy 2}
+\end{aligned}
+$$
+
+The $15$ products $j \cdot i$ for $j$ from $1$ to $5$ and $i$ from $1$ to $3$ take only $11$ different values.
+
+**(c)** The orders use one formula and the lines another, so a line's new `order_id` is a copy of another order.
+Copy 2 of order 1's line:
+
+$$
+\begin{aligned}
+(1 - 1) \cdot 3 + 2 &= 2 && \text{copy 2 of order 1} \\
+(2 - 1) \cdot 5 + 1 &= 6 && \text{its line's new order\_id} \\
+(2 - 1) \cdot 3 + 3 &= 6 && \text{copy 3 of order 2}
+\end{aligned}
+$$
+
+Both formulas give the ids $1$ to $15$, so every check of rows with no partner passes, and the revenue counts every
+line three times. What goes wrong shows in a sum by customer. Customer 21's real orders are 1 and 4, with
+$12.30 + 18.00 = 30.30$; its copies are the orders $1$, $2$, $3$ and $10$, $11$, $12$. The lines that point to
+them: the ids 1 to 3 hold copy 1 of the lines of orders 1, 2 and 3, and the ids 10 to 12 copy 2 of order 5's line and
+copy 3 of the lines of orders 1 and 2. With their real orders' revenues:
+
+$$
+\begin{aligned}
+12.30 + 18.00 + 20.20 &= 50.5 && \text{ids 1 to 3} \\
+6.00 + 12.30 + 18.00 &= 36.3 && \text{ids 10 to 12} \\
+50.50 + 36.30 &= 86.8 && \text{customer 21 in the copies} \\
+3 \cdot 30.30 &= 90.9 && \text{three times the real}
+\end{aligned}
+$$
+
+Every check passed, and the data are still wrong: a check passed shows only that it finds nothing wrong
+([section 2 of the concept page](l15_concept_data_at_scale.qmd#c2-check)).
+
+**(d)** Without new keys, each real order is in the copies three times and each real line three times. Each copy of a
+line joins the three orders with its `order_id`, so each real line is counted $3 \cdot 3 = 9$ times:
+
+$$
+\begin{aligned}
+9 \cdot 74.50 &= 670.5 && \text{the join's revenue} \\
+3 \cdot 74.50 &= 223.5 && \text{three copies}
+\end{aligned}
+$$
+:::
+
+## Judging and choosing
+
+#### Exercise 7 (Intermediate)
+
+True or false, here, and why?
+
+1. Exercise 1's copies have the small shop's revenue an order.
+2. Exercise 5's resampled shop has the small shop's percent of guests' orders.
+3. Exercise 6 (c)'s copies pass the key test and both checks of rows with no partner, so each line is with its own
+   order's copy.
+4. An `INSERT INTO` a table keyed by `order_id`, of three copies of `orders` with no new keys, is refused; it leaves in
+   the table the rows before the first repeated key.
+5. Ten copies of `orders` with the ids `(o.order_id - 1) * 10 + c.i`, ordered by `order_id`, are in the order of
+   `ordered_on`.
+
+::: {.solucion}
+**Answer:** (1) true, (2) false, (3) false, (4) false, (5) true.
+
+1. **True.** Each row is there four times: the revenue is $4 \cdot 74.50 = 298.00$ over $4 \cdot 5 = 20$ orders,
+   $14.90$ an order, as in the small shop (Exercise 1 (c)).
+
+2. **False.** It has $33.3\%$ guests' orders, the small shop $20.0\%$ (Exercise 5 (b)). Picks with replacement
+   repeat some orders and miss others, so a share changes.
+
+3. **False.** Customer 21 has $86.80$ in those copies, not the $90.90$ three copies of its $30.30$ give
+   (Exercise 6 (c)): lines point to another copy's order. The checks found nothing wrong, which does not prove the
+   copies right.
+
+4. **False.** One statement is one transaction: refused, it leaves none of its rows, and the table is as it was before
+   ([section 4 of the concept page](l15_concept_data_at_scale.qmd#c4-bulk)). Rows before a refusal stay only when each
+   row is a statement of its own, in autocommit.
+
+5. **True.** The small shop's ids grow with its days, and $(j - 1) \cdot 10 + i$ keeps each order's ten copies
+   together, in the order of $j$: ordered by `order_id`, the dates never go back.
+:::
+
+#### Exercise 8 (Advanced)
+
+A ferry keeps its trips and its tickets. Each trip has $6$ seats, and the booking program sells no trip past its
+`capacity`.
+
+~~~text
+trip_id  day         route          capacity
+1        2025-07-04  Ceiba-Culebra  6
+2        2025-07-04  Ceiba-Vieques  6
+3        2025-07-05  Ceiba-Culebra  6
+~~~
+
+~~~text
+ticket_id  trip_id  fare
+1          1        2.00
+2          1        4.50
+3          1        4.50
+4          1        2.00
+5          2        2.00
+6          2        2.00
+7          2        4.50
+8          2        4.50
+9          2        4.50
+10         3        4.50
+11         3        4.50
+12         3        2.00
+~~~
+
+Two ways to make three copies:
+
+- **A:** the tickets copied and renumbered, each keeping its `trip_id`; the $3$ trips unchanged.
+- **B:** trips and tickets copied, each table renumbered by $(j - 1) \cdot 3 + i$, the tickets' `trip_id` too.
+
+**(a)** How many tickets a trip, and how many trips over capacity, does each way have?
+
+**(b)** What are the fares by route, each way?
+
+**(c)** Which way would you use for a benchmark of the report of fares by route, and which for a load test of the
+booking program? Why?
+
+**(d)** How many of A's $36$ tickets would the booking program refuse?
+
+::: {.solucion}
+**Answer:** **(a)** A: $12.0$ tickets a trip and $3$ trips over capacity. B: $4.0$ tickets a trip, as the real
+ferry, and $0$ trips over capacity. **(b)** Both ways: Ceiba-Culebra $72.00$, Ceiba-Vieques $52.50$. **(c)** Either
+for the report; B for the load test. **(d)** $18$.
+
+**(a)** The real ferry has $12$ tickets on $3$ trips, $4.0$ a trip: trip 1 has $4$, trip 2 has $5$, trip 3 has $3$.
+
+$$
+\begin{aligned}
+\frac{36}{3} &= 12 && \text{A: 36 tickets on the same 3 trips} \\[6pt]
+\frac{36}{9} &= 4 && \text{B: 36 tickets on 9 trips}
+\end{aligned}
+$$
+
+In A, the trips have $12$, $15$ and $9$ tickets for $6$ seats: all $3$ are over capacity. In B, each copy of a trip
+has the tickets of its real trip, at most $5$: none is over.
+
+**(b)** Ceiba-Culebra is trips 1 and 3, Ceiba-Vieques trip 2:
+
+$$
+\begin{aligned}
+3 \cdot (2.00 + 4.50 + 4.50 + 2.00 + 4.50 + 4.50 + 2.00) &= 72 && \text{Ceiba-Culebra} \\
+3 \cdot (2.00 + 2.00 + 4.50 + 4.50 + 4.50) &= 52.5 && \text{Ceiba-Vieques}
+\end{aligned}
+$$
+
+A keeps each ticket on its real trip, and B on a copy of it with the same route, so each way has three times each
+route's real fares.
+
+**(c)** For the report by route, either way: its answers are the same, three times the real ones. For the load test, B.
+The booking program keeps a rule that counts rows, the tickets of a trip against its seats (Lesson 8), and A breaks it
+on every trip. In a load test of the program on A, half of A's tickets, 18 of 36 (d), would be refusals that the
+copying made, not the bookings of a larger ferry. B keeps the rule on each trip, as the real data do. Judged by its fares alone, A looks as good as B.
+
+**(d)** The program sells $6$ tickets of each trip and refuses the rest:
+
+$$
+\begin{aligned}
+(12 - 6) + (15 - 6) + (9 - 6) &= 18 && \text{tickets refused}
+\end{aligned}
+$$
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**A guest's copy gets a customer.** Renumbering `customer_id` too, by `(o.customer_id - 1) * 4 + c.i`:
+
+Incorrect: "order 3's four copies get customer ids, so the copies have no guests' orders." Arithmetic with a `NULL`
+gives `NULL`: `(NULL - 1) * 4 + c.i` is `NULL` for every copy.
+
+The copies of a guest's order stay guests' orders: the $4$ guests' orders of Exercise 1 (c) are still $4$ with the customers
+renumbered.
+:::
+
+::: {.error-comun}
+**Copy after copy needs no $n$.** The formula $(i - 1) \cdot n + j$ puts one copy after another, and $n$ must be at
+least the largest key. With $3$, the number of copies, in place of $n$, on the small shop:
+
+$$
+\begin{aligned}
+(2 - 1) \cdot 3 + 1 &= 4 && \text{Incorrect: copy 2 of order 1, with 3 for } n \\
+(1 - 1) \cdot 3 + 4 &= 4 && \text{copy 1 of order 4: the same id}
+\end{aligned}
+$$
+
+The largest key of `orders` is $5$, so $n = 5$: copy 2 of order 1 is $(2 - 1) \cdot 5 + 1 = 6$, and copy 1 of order 4
+stays $4$.
+:::
+
+::: {.error-comun}
+**No line with no order, so every order has a line.** Each direction is a check of its own.
+
+Incorrect: "Exercise 4 (d) found one line with no order; without it, every order of `gen_orders` would have a line."
+Without order 6's line, `gen_items` has no line with no order, and orders $3$ and $5$ of `gen_orders` still have no line.
+
+Run both: the lines with no order (Exercise 4 (d)) and the orders with no line (Exercise 4 (a)).
+:::
