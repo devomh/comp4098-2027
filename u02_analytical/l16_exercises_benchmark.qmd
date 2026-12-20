@@ -1,0 +1,522 @@
+---
+title: "The Performance Benchmark: exercises"
+unit: "II"
+lesson: 16
+type: exercises
+tags: [benchmark, query plan, EXPLAIN, EXPLAIN ANALYZE, Seq Scan, index, pages, timing, best of three, PostgreSQL, DuckDB, NULLS FIRST]
+difficulty: intermediate
+---
+
+# The Performance Benchmark: exercises
+
+> **Concept page:** [The Performance Benchmark: PostgreSQL and DuckDB on Ten Million Rows](l16_concept_benchmark.qmd). Read
+> it first. The [lab](l16_lab_benchmark.md) runs the benchmark on the shop's ten million lines.
+
+Try each exercise before you open its solution. Exercises 1, 3, 4 and 6 use a small shop, written as schema lines, as in
+Lesson 12: `PK` on each column of the primary key.
+
+```text
+orders(order_id PK, customer_id, ordered_on)
+order_items(order_id PK, line PK, product_id, quantity, price_paid)
+```
+
+`orders`, 6 rows. Order 3 is a guest's: its `customer_id` is `NULL`.
+
+~~~text
+order_id  customer_id  ordered_on
+1         21           2025-03-03
+2         22           2025-03-10
+3         NULL         2025-03-18
+4         21           2025-04-02
+5         23           2025-04-11
+6         22           2025-04-25
+~~~
+
+`order_items`, 9 rows. Its primary key is `(order_id, line)`. A line's revenue is `quantity * price_paid`.
+
+~~~text
+order_id  line  product_id  quantity  price_paid
+1         1     201         4         1.25
+1         2     202         1         18.00
+2         1     203         2         6.50
+3         1     201         3         1.25
+4         1     202         1         18.00
+4         2     204         5         0.80
+5         1     203         1         6.50
+6         1     201         2         1.25
+6         2     204         1         0.80
+~~~
+
+## Reading plans by hand
+
+#### Exercise 1 (Basic)
+
+A colleague asks PostgreSQL, on the small shop, for each customer's revenue from the orders placed since April 2025:
+
+```sql
+SELECT o.customer_id, sum(it.quantity * it.price_paid) AS revenue
+FROM orders AS o
+JOIN order_items AS it ON it.order_id = o.order_id
+WHERE o.ordered_on >= '2025-04-01'
+GROUP BY o.customer_id
+ORDER BY revenue DESC
+```
+
+`EXPLAIN` gives this plan, printed as the lab's `pg_plan` prints it (no rows):
+
+~~~text
+Sort
+  ->  HashAggregate
+      ->  Hash Join
+          Hash Cond: (it.order_id = o.order_id)
+          ->  Seq Scan on order_items it
+          ->  Hash
+              ->  Seq Scan on orders o
+                  Filter: (ordered_on >= '2025-04-01'::date)
+~~~
+
+**(a)** List the steps in the order they run.
+
+**(b)** From the tables, work out by hand the rows each step passes to the step above it.
+
+**(c)** How many orders did the filter remove, and why is `orders` read whole?
+
+**(d)** What rows does the question return?
+
+::: {.solucion}
+**Answer:** **(a)** the scan of `orders` with its filter, into `Hash`; then the scan of `order_items`, each line probing the
+hash; then `Hash Join`, `HashAggregate` and `Sort`. **(b)** `Seq Scan on orders o` $3$, `Hash` $3$,
+`Seq Scan on order_items it` $9$, `Hash Join` $5$, `HashAggregate` $3$, `Sort` $3$. **(c)** $3$ orders removed; with no
+index on `ordered_on`, every row is read and the filter tests each. **(d)** customer 21 $22.00$, customer 23 $6.50$,
+customer 22 $3.30$.
+
+**(a)** A plan is read from the most indented step up ([section 4 of the concept page](l16_concept_benchmark.qmd#c4-plan)).
+The most indented step is `Seq Scan on orders o`, under `Hash`: at a hash join, the side the hash is built from runs
+first. So the order is:
+
+1. `Seq Scan on orders o` reads `orders` and keeps the rows that pass its `Filter`;
+2. `Hash` builds a hash table of those orders, by `order_id`;
+3. `Seq Scan on order_items it` reads every line and passes each to the join;
+4. `Hash Join` looks each line's `order_id` up in the hash and keeps the lines that find their order;
+5. `HashAggregate` makes one group a `customer_id` and sums each group's revenue;
+6. `Sort` orders the groups by `revenue`, largest first.
+
+**(b)** Each step's rows, from the printed tables:
+
+| Step | Rows it passes | Which |
+|:--|--:|:--|
+| `Seq Scan on orders o` | 3 | orders 4, 5 and 6, placed on or after 2025-04-01 |
+| `Hash` | 3 | the same three orders |
+| `Seq Scan on order_items it` | 9 | every line: this scan has no filter |
+| `Hash Join` | 5 | the lines of orders 4, 5 and 6: two, one and two |
+| `HashAggregate` | 3 | one row a customer: 21, 23 and 22 |
+| `Sort` | 3 | the same rows, largest revenue first |
+
+: {tbl-colwidths="[40,12,48]"}
+
+`EXPLAIN ANALYZE` runs the question and prints each step's rows beside it (indented here as `pg_plan` indents); it agrees
+with every count by hand:
+
+~~~text
+Sort (actual rows=3 loops=1)
+  Sort Key: (sum(((it.quantity)::numeric * it.price_paid))) DESC
+  ->  HashAggregate (actual rows=3 loops=1)
+      Group Key: o.customer_id
+      ->  Hash Join (actual rows=5 loops=1)
+          Hash Cond: (it.order_id = o.order_id)
+          ->  Seq Scan on order_items it (actual rows=9 loops=1)
+          ->  Hash (actual rows=3 loops=1)
+              ->  Seq Scan on orders o (actual rows=3 loops=1)
+                  Filter: (ordered_on >= '2025-04-01'::date)
+                  Rows Removed by Filter: 3
+~~~
+
+**(c)** The filter removed orders 1, 2 and 3: `Rows Removed by Filter: 3`. The only index on `orders` is its primary key's,
+on `order_id`; none leads to the rows of a date. So the whole-table scan reads every row of `orders`, $3$ kept and
+$3$ removed, and tests the filter on each.
+
+**(d)** Each customer's revenue, from the five joined lines:
+
+$$
+\begin{aligned}
+1 \cdot 18.00 + 5 \cdot 0.80 &= 22.00 && \text{customer 21, order 4} \\
+1 \cdot 6.50 &= 6.50 && \text{customer 23, order 5} \\
+2 \cdot 1.25 + 1 \cdot 0.80 &= 3.30 && \text{customer 22, order 6}
+\end{aligned}
+$$
+
+~~~text
+customer_id  revenue
+21           22.00
+23           6.50
+22           3.30
+~~~
+:::
+
+#### Exercise 2 (Intermediate)
+
+A library's `loans` table has $2{,}000{,}000$ rows of $5$ columns, $10$ bytes a value, in pages of $8{,}192$ bytes. It has an
+index on `member_id` and one on `genre`, $3$ levels each. One member has $12$ loans, whose entries lie on one leaf page of
+the index. One genre has $400{,}000$ loans; in the index's order, each lies on another table page than the one before it.
+
+**(a)** With Lesson 9's formula, how many rows fit in a page, and how many pages does `loans` take?
+
+**(b)** How many pages does a `Seq Scan` of `loans` read?
+
+**(c)** Up to how many pages does an index scan read for one member's loans? At least how many for one genre's? A page
+read again counts again.
+
+**(d)** Which plan would you want for each question, and why?
+
+::: {.solucion}
+**Answer:** **(a)** $163$ rows a page, $P_t = 12{,}270$ pages. **(b)** all $P_t = 12{,}270$. **(c)** up to $15$ for one
+member; at least $400{,}003$ for one genre. **(d)** the index for one member; the whole-table scan for one genre.
+
+**(a)** A row takes $5 \cdot 10 = 50$ bytes; rows a page round down, since a row does not split across pages; pages round
+up, to the table's $P_t$:
+
+$$
+\begin{aligned}
+\left\lfloor \frac{8{,}192}{5 \cdot 10} \right\rfloor &= 163 && \text{rows a page} \\[6pt]
+\left\lceil \frac{2{,}000{,}000}{163} \right\rceil &= 12{,}270 && P_t\text{, the pages of loans}
+\end{aligned}
+$$
+
+**(b)** A whole-table scan reads every page of the table, whole rows: all $P_t = 12{,}270$
+([section 4 of the concept page](l16_concept_benchmark.qmd#c4-scan)).
+
+**(c)** An index scan walks the index from the top, a page a level, then reads up to one table page a row. With $L = 3$
+levels and $r$ rows, a key on one leaf page reads at most $L + r$ pages; a key whose rows each lie on another table page
+reads at least $L + r$, its further leaf pages on top:
+
+$$
+\begin{aligned}
+3 + 12 &= 15 && L + r\text{, one member: levels, then up to a page a loan} \\
+3 + 400{,}000 &= 400{,}003 && L + r\text{, one genre: levels, then a page a loan}
+\end{aligned}
+$$
+
+For the member, $15$ is a ceiling: two loans on one table page need one read. For the genre, $400{,}003$ is a floor: each
+loan's page differs from the one before, so every loan costs a read, and the genre's entries fill many leaf pages, read
+on top.
+
+**(d)** For one member, the index: about $15$ pages against $12{,}270$. For one genre, the whole-table scan: the index scan
+reads at least $400{,}003$ pages, more reads than the $12{,}270$ pages of the whole table. An index pays when a key's rows
+are few, or lie together on few pages: in the lab's copies, product 17's lines lie close together (each order's copies
+side by side), on $758$ of the $64{,}048$ pages, and an index on `product_id` reads them on under a tenth of the table's
+pages
+([Three more things, on the concept page](l16_concept_benchmark.qmd#to-read-later)).
+:::
+
+## The same answer in both engines
+
+The boxes below run a database inside this page: nothing to install, save or send. Each holds the small shop. A box
+compares the rows your query returns with the right ones, not the column names.
+
+::: {.sql-data name=smallshop}
+```sql
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, ordered_on DATE);
+CREATE TABLE order_items (order_id INTEGER, line INTEGER, product_id INTEGER, quantity INTEGER,
+  price_paid NUMERIC(8, 2), PRIMARY KEY (order_id, line));
+INSERT INTO orders VALUES (1, 21, '2025-03-03'), (2, 22, '2025-03-10'), (3, NULL, '2025-03-18'),
+  (4, 21, '2025-04-02'), (5, 23, '2025-04-11'), (6, 22, '2025-04-25');
+INSERT INTO order_items VALUES (1, 1, 201, 4, 1.25), (1, 2, 202, 1, 18.00), (2, 1, 203, 2, 6.50),
+  (3, 1, 201, 3, 1.25), (4, 1, 202, 1, 18.00), (4, 2, 204, 5, 0.80), (5, 1, 203, 1, 6.50),
+  (6, 1, 201, 2, 1.25), (6, 2, 204, 1, 0.80);
+```
+:::
+
+#### Exercise 3 (Basic)
+
+**This box is PostgreSQL.** DuckDB answered the query the box starts with by $2.22$, the mean quantity a line. Write a
+query that gives the same answer in PostgreSQL.
+
+::: {.sql-box engine=postgres data=smallshop}
+```sql
+SELECT round(sum(quantity) / count(*), 2) AS per_line
+FROM order_items
+```
+
+```{.sql .wrong}
+SELECT round(sum(quantity) / count(*), 2) AS per_line
+FROM order_items
+```
+
+```{.sql .wrong}
+SELECT CAST(sum(quantity) / count(*) AS NUMERIC(8, 2)) AS per_line
+FROM order_items
+```
+
+```{.sql .wrong}
+SELECT round(sum(quantity) / count(*)) AS per_line
+FROM order_items
+```
+:::
+
+::: {.solucion}
+**Answer:** $2.22$.
+
+```sql
+SELECT round(avg(quantity), 2) AS per_line
+FROM order_items
+```
+
+~~~text
+per_line
+2.22
+~~~
+
+The quantities add up to $20$ over $9$ lines. In PostgreSQL, `sum(quantity)` and `count(*)` are both integers, and `/`
+between integers keeps the whole part: $20 / 9$ gives $2$, and the starting text returns $2.00$. DuckDB's `/` divides:
+$20 / 9 \approx 2.222$, rounded $2.22$ ([section 2 of the concept page](l16_concept_benchmark.qmd#c2-answers)).
+
+`avg` of integers is a decimal in PostgreSQL, so it keeps the fraction. Making one side a decimal before the division
+works too: `round(sum(quantity) * 1.0 / count(*), 2)` also returns $2.22$.
+
+Two mistakes the box refuses. The cast after the division, `CAST(sum(quantity) / count(*) AS NUMERIC(8, 2))`, casts the
+$2$ the division already made: $2.00$. And `round(...)` with no second argument rounds to the unit, $2$.
+:::
+
+#### Exercise 4 (Intermediate)
+
+**This box is DuckDB.** The query the box starts with counts each customer's orders, `ORDER BY customer_id DESC`. Change
+it so that DuckDB returns the rows in the order PostgreSQL gives them, which is:
+
+~~~text
+customer_id  orders
+NULL         1
+23           1
+22           2
+21           2
+~~~
+
+The order of the rows counts.
+
+::: {.sql-box engine=duckdb data=smallshop ordered=yes}
+```sql
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id DESC
+```
+
+```{.sql .wrong}
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id DESC
+```
+
+```{.sql .wrong}
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id NULLS FIRST
+```
+
+```{.sql .wrong}
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id DESC NULLS LAST
+```
+:::
+
+::: {.solucion}
+**Answer:** the guest's group first, then 23, 22 and 21.
+
+```sql
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+ORDER BY customer_id DESC NULLS FIRST
+```
+
+~~~text
+customer_id  orders
+NULL         1
+23           1
+22           2
+21           2
+~~~
+
+With `DESC`, PostgreSQL puts `NULL` first and DuckDB puts it last. To the starting text, DuckDB returns
+the guest's group at the end:
+
+~~~text
+customer_id  orders
+23           1
+22           2
+21           2
+NULL         1
+~~~
+
+`NULLS FIRST` says where `NULL` goes, so both engines give the same order. Keep the `DESC`: `ORDER BY customer_id NULLS FIRST`
+sorts 21, 22, 23 upward.
+:::
+
+## Timing, and what misleads
+
+#### Exercise 5 (Intermediate)
+
+Ana timed two questions on a library's data, four runs in each engine, in seconds. The first run of each is the answer
+check.
+
+| Question | PostgreSQL's four runs | DuckDB's four runs |
+|:--|:--|:--|
+| summary | 3.92, 2.71, 2.64, 2.69 | 0.61, 0.22, 0.21, 0.23 |
+| one loan | 0.0021, 0.0004, 0.0004, 0.0005 | 0.0019, 0.0011, 0.0012, 0.0011 |
+
+Give each ratio as the slower engine's time over the faster's, and name the faster engine.
+
+**(a)** For each question, each engine's best of the three timed runs, and the ratio.
+
+**(b)** The ratio from the first runs alone, and from the means of all four runs.
+
+**(c)** What may Ana claim, and what not?
+
+::: {.solucion}
+**Answer:** **(a)** summary: $2.64$ and $0.21$, ratio $12.57$, DuckDB faster; one loan: $0.0004$ and $0.0011$, ratio
+$2.75$, PostgreSQL faster. **(b)** first runs: $6.43$, DuckDB, and $1.11$, DuckDB; means: $9.42$, DuckDB, and $1.56$,
+PostgreSQL. **(c)** the two verdicts of (a), on her machine, data and versions; nothing about writes, many clients or
+another machine.
+
+**(a)** The answer check is left out; the best of the other three is the shortest
+([section 3 of the concept page](l16_concept_benchmark.qmd#c3-timer)). Summary: PostgreSQL's best is $2.64$, DuckDB's
+$0.21$. One loan: PostgreSQL's $0.0004$, DuckDB's $0.0011$. The slower over the faster:
+
+$$
+\begin{aligned}
+\frac{2.64}{0.21} &\approx 12.57 && \text{summary: DuckDB faster} \\[6pt]
+\frac{0.0011}{0.0004} &= 2.75 && \text{one loan: PostgreSQL faster}
+\end{aligned}
+$$
+
+**(b)** The first runs alone:
+
+$$
+\begin{aligned}
+\frac{3.92}{0.61} &\approx 6.43 && \text{summary: DuckDB} \\[6pt]
+\frac{0.0021}{0.0019} &\approx 1.11 && \text{one loan: DuckDB}
+\end{aligned}
+$$
+
+The first runs reverse the lookup's verdict: they name DuckDB, where the timed runs name PostgreSQL. The means of all
+four runs:
+
+$$
+\begin{aligned}
+\frac{3.92 + 2.71 + 2.64 + 2.69}{4} &= 2.99 && \text{summary, PostgreSQL} \\[6pt]
+\frac{0.61 + 0.22 + 0.21 + 0.23}{4} &= 0.3175 && \text{summary, DuckDB} \\[6pt]
+\frac{2.99}{0.3175} &\approx 9.42 && \text{DuckDB faster} \\[6pt]
+\frac{0.0021 + 0.0004 + 0.0004 + 0.0005}{4} &= 0.00085 && \text{one loan, PostgreSQL} \\[6pt]
+\frac{0.0019 + 0.0011 + 0.0012 + 0.0011}{4} &= 0.001325 && \text{one loan, DuckDB} \\[6pt]
+\frac{0.001325}{0.00085} &\approx 1.56 && \text{PostgreSQL faster}
+\end{aligned}
+$$
+
+The means take the answer check in: here they keep both verdicts, but move both ratios ($9.42$ and $1.56$, against
+$12.57$ and $2.75$).
+
+**(c)** Ana may claim that, on her machine, with her data and her versions, DuckDB answered the
+summary about $12.57$ times faster and PostgreSQL the one-loan lookup about $2.75$ times faster. She may not claim
+anything about writes, many clients at once, another machine or other questions.
+
+Two slips to avoid: keeping the first run, which in (b) names the wrong engine for the lookup; and the ratio inverted,
+the faster's time over the slower's, $0.21 / 2.64 \approx 0.08$, a number under $1$, which reads as if DuckDB were the
+slower engine.
+:::
+
+#### Exercise 6 (Intermediate)
+
+True or false? Give the reason.
+
+**(1)** On the small shop, `SELECT sum(quantity) / count(*) FROM order_items` gives the same number in both engines.
+
+**(2)** For a `SELECT`, `con.sql(sql)` returns after DuckDB has run the question.
+
+**(3)** The `Seq Scan` of `loans` in Exercise 2 reads every page of `loans`.
+
+**(4)** The index on `items_x`'s key read $4$ pages for one order's lines, so an index on `product_id` reads about $4$ for
+one product's lines.
+
+**(5)** The benchmark showed DuckDB faster than PostgreSQL.
+
+::: {.solucion}
+**Answer:** (1) false; (2) false; (3) true; (4) false; (5) false.
+
+**(1)** False. PostgreSQL's `/` between integers keeps the whole part, $20 / 9$ gives $2$; DuckDB's divides, about $2.22$
+(Exercise 3). `avg(quantity)`, or `sum(quantity) * 1.0 / count(*)`, gives the same number in both.
+
+**(2)** False. `con.sql(sql)` returns a relation, a `DuckDBPyRelation`, and runs nothing yet; the question runs when its
+rows are fetched, by `.fetchall()` for one. That is why a timer around `con.sql(sql)` alone measures almost nothing.
+
+**(3)** True. A whole-table scan reads all the table's $P_t$ pages, the $P_t = 12{,}270$ of Exercise 2 (b).
+
+**(4)** False. The $4$ pages are the index's $3$ levels and $1$ table page: an order's two lines share one table page. A
+product's lines are spread over hundreds of pages, so an index on `product_id` reads hundreds of pages for one product
+([Three more things, on the concept page](l16_concept_benchmark.qmd#to-read-later)).
+
+**(5)** False as stated. DuckDB answered three of the four questions faster, and PostgreSQL the fourth, one order's
+lines, a few rows by key ([Step 3 of the lab](l16_lab_benchmark.md)). And those verdicts hold for one machine, its versions
+and settings, and one client reading.
+:::
+
+## Choosing
+
+#### Exercise 7 (Advanced)
+
+A city runs its bus cards on a database. A benchmark on one machine, one client, with the same answers in both engines,
+gave: "one card's balance by its key: PostgreSQL faster; riders by route and hour over two years of taps: DuckDB over
+10 times faster". Three jobs:
+
+1. $300$ gates, each reading and debiting a card at each tap, all at once at rush hour;
+2. the planners' monthly totals;
+3. a researcher's one question over five years of taps.
+
+**(a)** Choose an engine for each job, and give the verdict or the rule the choice rests on.
+
+**(b)** What must be measured before job 1 is decided by a time, and why is the given verdict not enough?
+
+::: {.solucion}
+**Answer:** **(a)** (1) PostgreSQL, by its rules for many clients writing; (2) DuckDB, on a copy of the cards' tables, by
+the route-and-hour verdict; (3) DuckDB on Parquet files, no server needed. **(b)** many gates debiting at once, in both:
+the benchmark ran no write.
+
+**(a)** Job by job ([section 5 of the concept page](l16_concept_benchmark.qmd#c5-choose)):
+
+- **Gates.** PostgreSQL. Many clients change rows at once, and each debit must be checked against the balance: Lesson 8's
+  locks make two debits of one card wait for each other, and Lesson 10 gives a DuckDB file one writing program at a
+  time. The lookup verdict does not decide it: it timed one client reading one card.
+- **Monthly totals.** DuckDB, on a copy of the cards' tables: a summary over many rows, the kind of question the benchmark
+  found DuckDB over 10 times faster on.
+- **One research question.** DuckDB on Parquet files (Lesson 10): one program reads them, with no server to install or run.
+
+**(b)** Job 1 is $300$ clients reading and writing at once. The benchmark ran one client and no write, so its verdict says
+nothing about it. Before a time decides job 1, measure in both engines many gates debiting cards at once: the debits
+each second, and whether every balance is right at the end.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**Incorrect:** "`ORDER BY customer_id DESC` sorts alike in both engines." With `DESC`, PostgreSQL puts the guest's `NULL`
+first and DuckDB puts it last (Exercise 4).
+
+Say where `NULL` goes: `ORDER BY customer_id DESC NULLS FIRST`, or `NULLS LAST`, gives one order in both.
+:::
+
+::: {.error-comun}
+**Incorrect:** "The plan's top line runs first." The top line runs last: it receives the rows of every step below it.
+
+The most indented step runs first, and at a hash join the side the hash is built from runs before the other. In
+Exercise 1, `Seq Scan on orders o` runs first and `Sort` last.
+:::
+
+::: {.error-comun}
+**Incorrect:** "A primary key makes every filter fast." Its index leads from a key's value to its rows: it serves a filter
+on the key's first column, `order_id` for `items_x`'s key `(order_id, line)`.
+
+A filter on a column outside the key gets no help from it: in Exercise 1, the filter on `ordered_on` reads `orders` whole,
+though `orders` has a primary key.
+:::
