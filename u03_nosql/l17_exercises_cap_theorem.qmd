@@ -1,0 +1,327 @@
+---
+title: "Replicas and the CAP Theorem: exercises"
+unit: "III"
+lesson: 17
+type: exercises
+tags: [replica set, primary, secondary, election, majority, cut, CAP theorem, read preference, write concern, MongoDB]
+difficulty: intermediate
+---
+
+# Replicas and the CAP Theorem: exercises
+
+> **Concept page:** [Replicas and the CAP Theorem: The Last Seat on Three Servers](l17_concept_cap_theorem.qmd). Read it first.
+
+Try each exercise before you open its solution. All of them are worked by hand: MongoDB does not run in this page. A set's
+servers follow the rules of the concept page: a primary needs a majority of the set's $n$ servers, $m = \lfloor n/2 \rfloor + 1$,
+itself included; a write goes to the primary with the default write concern, `w: "majority"`; a read follows its read preference,
+`primary` (the default) or `secondaryPreferred`. A write is **taken** (acknowledged) or **refused**; a read gives a value or is
+**refused**. Where an exercise says "a minute later", the elections are over and any primary that lost its majority has stepped
+down.
+
+## Majorities and elections
+
+#### Exercise 1 (Basic)
+
+**(a)** For replica sets of $7$, $9$ and $10$ servers, give the majority, and how many servers may stop with writes still taken.
+
+**(b)** In a set of seven servers, three stop. Then a fourth stops. Are writes taken after the first three stop? After the fourth?
+
+**(c)** A tenth server is added to a set of nine. Does it let more servers stop with writes still taken?
+
+::: {.solucion}
+**Answer:** **(a)**
+
+| $n$ | majority $m$ | may stop, $n - m$ |
+|---|---|---|
+| 7 | 4 | 3 |
+| 9 | 5 | 4 |
+| 10 | 6 | 4 |
+
+**(b)** Yes after three stop; no after the fourth. **(c)** No: both sets may lose four servers.
+
+**(a)** The majority is half of $n$ rounded down, plus one, and the set takes writes while $m$ of its servers reach each other, so
+up to $n - m$ may stop ([section 1 of the concept page](l17_concept_cap_theorem.qmd#c1-majority)). For seven servers:
+
+$$
+\begin{aligned}
+m &= \lfloor 7/2 \rfloor + 1 && \text{half of } n \text{ rounded down, plus one} \\
+&= 3 + 1 \\
+&= 4 \\
+7 - 4 &= 3 && \text{servers that may stop, } n - m
+\end{aligned}
+$$
+
+For nine, $m = 4 + 1 = 5$ and $n - m = 9 - 5 = 4$. For ten, $m = 5 + 1 = 6$ and $n - m = 10 - 6 = 4$.
+
+**(b)** Three of seven stop: four servers still run, and four of seven are a majority. They elect a primary if the old one
+stopped, and writes are taken. A fourth stops: three servers are left, and three of seven are not a majority. No primary, and every
+write is refused.
+
+**(c)** Nine servers may lose $4$; ten may lose $4$ too. The tenth server raises the majority from $5$ to $6$: one more
+server in the set, and one more that must keep running. An even count adds no tolerance.
+:::
+
+::: {.error-comun}
+"The majority of ten servers is five, half of them."
+
+Incorrect: a majority is more than half. With five as the majority of ten, a cut five against five would let both sides elect a
+primary, and both would take writes. Half rounded down, plus one, gives $6$. And the number that may stop is not the majority
+itself: of ten, $10 - 6 = 4$ may stop, not $6$.
+:::
+
+#### Exercise 2 (Intermediate)
+
+**(a)** Five servers, P (the primary), Q, R, S and T. A cut leaves $\{P, Q\}$ on one side and $\{R, S, T\}$ on the other. A minute
+later: which side elects a primary? What does a write sent to P get? What does a read at Q get with `secondaryPreferred`, and with
+`primary`? What does a write sent to R's side get?
+
+**(b)** Four servers, P (the primary), Q, R and S, cut into $\{P, Q\}$ and $\{R, S\}$. Which side elects a primary? What does a
+write at P get? A write at R?
+
+**(c)** Five servers cut into three sides, $\{P\}$, $\{Q, R\}$ and $\{S, T\}$. Which side elects a primary?
+
+::: {.solucion}
+**Answer:** **(a)** R, S and T's side elects a primary. A write sent to P is refused. A read at Q gives Q's own copy with
+`secondaryPreferred`, and is refused with `primary`. A write sent to R's side is taken. **(b)** No side elects: both writes are
+refused. **(c)** No side elects.
+
+**(a)** Five servers have a majority of $m = 2 + 1 = 3$. P reaches only Q: being one of two, it steps down. R, S and T are three,
+a majority, and elect a primary among themselves. On P's side no server is a primary any more: a write sent to P is refused, and a
+read with `primary` is refused. A read at Q with `secondaryPreferred` is answered by Q, a secondary, with its own copy, which may
+be old once the other side writes. On the other side, a write is taken by the new primary.
+
+**(b)** Four servers have a majority of $m = 2 + 1 = 3$. Each side holds two of four, no majority on either side: P steps down,
+and neither side elects. Writes are refused at P and at R.
+
+**(c)** The majority is still $3$ of $5$, and no side has three: no primary anywhere, and every write is refused.
+:::
+
+::: {.error-comun}
+"In (a), $\{P, Q\}$ keeps writing: P was the primary."
+
+Incorrect: a primary that no longer reaches a majority steps down, whoever it was. The side of three elects. And a tie does not
+keep the primary where it was: in (b), two against two, P steps down too, and no side writes.
+:::
+
+## Following the copies
+
+Exercises 3 and 4 use one shop. Its stock of one product is kept on three servers, X (the primary), Y and Z, each with a copy:
+
+| product | units in stock |
+|---|---|
+| 17 | 2 |
+
+A cut may leave Z alone with the buyers of one town, while X and Y stay together.
+
+#### Exercise 3 (Intermediate)
+
+The shop sells product 17 through these moments:
+
+1. All three servers are connected. Rosa buys one unit.
+2. The network cuts Z off from X and Y.
+3. Marco buys one unit through X.
+4. Nilda, on Z's side, reads the stock with `secondaryPreferred`, then with `primary`, then tries to buy one unit.
+5. The cut heals.
+
+**(a)** After moments 1, 2, 3 and 5, give the primary and the stock on X, Y and Z, as a timeline.
+
+**(b)** Give Nilda's three answers.
+
+**(c)** Had every server taken writes, how many units would the shop have sold, of how many in stock?
+
+::: {.solucion}
+**Answer:** **(a)** X is the primary throughout.
+
+| Moment | What happens | Primary | X | Y | Z |
+|---|---|---|---|---|---|
+| 1 | Rosa buys one unit | X | 1 | 1 | 1 |
+| 2 | the network cuts Z off | X | 1 | 1 | 1 |
+| 3 | Marco buys one unit through X | X | 0 | 0 | 1 |
+| 5 | the cut heals | X | 0 | 0 | 0 |
+
+**(b)** With `secondaryPreferred`, $1$; with `primary`, refused; her purchase, refused. **(c)** $3$ units sold, of $2$ in stock.
+
+**(a)** At moment 1, X takes Rosa's purchase and Y and Z copy it: $1$ unit on each. At moment 2, X and Y are two of three, a
+majority: X stays the primary. At moment 3, X takes Marco's purchase and Y copies it; Z is cut off and keeps $1$. Moment 4 changes no
+stock: Nilda's purchase is refused. At moment 5, Z reaches the primary again and copies the purchase it missed: $0$ on each.
+
+**(b)** Z is alone, one of three: no primary on its side. Her read with `secondaryPreferred` is answered by Z with its own copy,
+$1$, an old value. Her read with `primary` is refused: no primary is reachable. Her purchase is a write, and is refused.
+
+**(c)** With every server taking writes, Z takes Nilda's purchase on its copy of $1$: Rosa, Marco and Nilda buy $3$ units of the
+$2$ in stock, one unit sold that did not exist. The concept page's toy gives the same seat twice in this way
+([section 2 of the concept page](l17_concept_cap_theorem.qmd#c2-partition)).
+:::
+
+::: {.error-comun}
+"At moment 3, the stock is $0$ on X, Y and Z: Marco's purchase reaches every copy."
+
+Incorrect: Z is cut off, and no message from X reaches it. Z keeps $1$ until the cut heals, and copies the purchase only then. And
+Nilda's read with `secondaryPreferred` is not refused: Z answers it with that $1$.
+:::
+
+#### Exercise 4 (Intermediate)
+
+During a cut that leaves Z alone with one town's buyers, the shop sees four incidents. Explain each one by the read or write
+setting and the side of the cut:
+
+1. The product page showed a buyer in that town one unit of a product already sold out on X's side, and "Buy" then failed.
+2. The order history page showed those buyers an error.
+3. After the cut, Z's stock went down with no purchase sent to Z.
+4. A colleague says: "Z gave a wrong answer, so MongoDB broke its consistency, the C of ACID."
+
+::: {.solucion}
+**Answer:** (1) The product page reads with `secondaryPreferred`: Z answers, with an old value; the purchase is a write, refused,
+since Z's side has no primary. (2) The order history page reads with `primary`: refused, the consistent choice. (3) Z copied the
+primary's writes it missed. (4) Two mistakes: CAP's consistency is not ACID's, and that read asked for an answer over a refusal.
+
+(1) Z is one of three, so its side elects no primary. A read with `secondaryPreferred` is answered by Z with its own copy, which
+does not hold the sale made on X's side. "Buy" is a write: with no primary, it is refused.
+
+(2) A read with `primary` may be answered by a primary only, and none is reachable from Z's side: it is refused rather than
+answered with an old value.
+
+(3) Once the cut heals, Z reaches the primary and copies the writes it missed, the sale included: its stock goes down without
+any purchase sent to Z.
+
+(4) ACID's consistency means that the declared rules hold ([Lesson 1](../u01_relational/l01_concept_data_lifecycle.qmd)): no
+rule broke, since no write was taken on Z's side. CAP's consistency means every read answers the latest write or is refused. The
+product page's read gave up CAP's consistency by its own setting: `secondaryPreferred` asks for an answer over a refusal, the other
+choice of the CAP theorem ([section 3 of the concept page](l17_concept_cap_theorem.qmd#c3-cap)). The writes never
+diverged.
+:::
+
+::: {.error-comun}
+"In (1), the unit shown was a purchase the database lost."
+
+Incorrect: nothing was lost. The sale was taken on X's side and Z had not copied it yet; Z copies it when the cut heals, as in (3).
+And in (4), CAP's consistency and ACID's are two different properties: an old answer to a read breaks no declared rule.
+:::
+
+## The CAP theorem
+
+#### Exercise 5 (Intermediate)
+
+True or false, and why?
+
+1. Seven servers are cut into a side of three and a side of four. The side of three can elect a primary if it holds the old
+   primary.
+2. A replicated database that refuses every request during a cut keeps CAP's consistency.
+3. Seven servers, three of them stopped. A cut that splits the other four two against two still leaves one side taking writes.
+4. An even number of servers lets a cut elect a primary on each half.
+5. With `secondaryPreferred`, a client on a side with no majority still gets an answer.
+6. Some read preference answers every read on a side with no majority, always with the latest write.
+
+::: {.solucion}
+**Answer:** (1) false; (2) true; (3) false; (4) false; (5) true; (6) false. Two are true and four are false.
+
+| Claim | Verdict | What decides it |
+|---|---|---|
+| 1 | false | three of seven, with a majority of 4 |
+| 2 | true | no read answers an old value |
+| 3 | false | two of seven, with a majority of 4 |
+| 4 | false | two sides of $m$ servers need $2m > n$ |
+| 5 | true | a secondary answers the read |
+| 6 | false | no message crosses the cut |
+
+(1) Seven servers have a majority of $4$, and three of seven is none: the old primary steps down there, and the side of four
+elects.
+
+(2) Every read is refused, so none answers an old value: CAP's consistency is kept, and availability is given up.
+
+(3) The majority stays $4$ of $7$: the stopped servers are counted in $n$. Neither side of two has it, and no side takes writes.
+
+(4) Two sides of $m$ servers would need $2m$ servers, more than $n$: at most one side elects, for an even $n$ as for an odd
+one. A tie, two against two, elects no primary at all (Exercise 2 (b)).
+
+(5) A server on that side is a secondary, and `secondaryPreferred` lets a secondary answer: the client gets an answer, maybe an
+old one, as in [Step 3 of the lab](l17_lab_cap_theorem.md#step-3-one-server-alone).
+
+(6) No message crosses the cut, so a server on that side cannot know the latest write. A preference that answers may answer
+an old value: `secondaryPreferred` gave 1 at A in the toy's second timeline
+([section 2 of the concept page](l17_concept_cap_theorem.qmd#c2-partition)), where B and C held 0. One that never answers an old
+value must refuse, as `primary` does. This is the CAP theorem, and why no setting rules out both
+([section 3 of the concept page](l17_concept_cap_theorem.qmd#c3-cap)).
+:::
+
+::: {.error-comun}
+"In (3), the four running servers have a majority of three, and each side of two is two of four."
+
+Incorrect: the majority is counted over the set's $n$ servers, the stopped ones included: $4$ of $7$. Four servers running are
+just a majority, and a cut two against two leaves neither side with it.
+:::
+
+## Choosing
+
+#### Exercise 6 (Advanced)
+
+A concert's numbered seats are sold from a replica set of five servers, three in San Juan and two in Ponce. A cut separates the
+two cities for an hour; each city's clients reach their own city's servers.
+
+**(a)** Which city sells seats during the cut? What does a client in Ponce get for a purchase? And for the event page read with
+`primary`, then with `secondaryPreferred`?
+
+**(b)** For each job, choose between a refusal and an answer that may be old during the cut, give the setting, and say why:
+
+1. selling a seat;
+2. the event page's seats left;
+3. Ponce's door scanner, which reads whether a ticket was used and marks it used.
+
+**(c)** Are writes taken if San Juan's three servers stop? And with two servers in San Juan, two in Ponce and one in Mayagüez,
+when any one city's servers stop?
+
+::: {.solucion}
+**Answer:** **(a)** San Juan sells. In Ponce, a purchase is refused; the event page with `primary` is refused, and with
+`secondaryPreferred` it answers, maybe with an old value. **(b)** (1) refuse: the write on the majority's primary; (2) answer
+from a secondary, said to be maybe old; (3) a judgement, below. **(c)** No; yes.
+
+**(a)** San Juan's three servers are a majority of five: its side has the primary and takes writes. Ponce's two are no majority:
+a purchase there is refused, a read with `primary` is refused, and a read with `secondaryPreferred` is answered by a Ponce server
+with its own copy, which does not hold the seats sold in San Juan since the cut.
+
+**(b)**
+
+1. Selling a seat cannot afford an old value: the same seat would be sold twice. It refuses where it must, with its writes on the
+   majority's primary (`w: "majority"`) and its reads with `primary`. Ponce cannot sell for that hour.
+2. The event page's seats left cannot afford to stop answering: it reads from a secondary, with `secondaryPreferred`, and says
+   its value may be old.
+3. The scanner is a judgement. Refusing keeps one entry per ticket: its read with `primary` and its mark, a write on the
+   majority's primary, are both refused in Ponce, and Ponce's crowd waits at the door until the cut heals. Letting people in
+   reads with `secondaryPreferred` and keeps the scanner's marks on the scanner until the cut heals: the line keeps moving, and a
+   copied ticket may enter twice, at two of the venue's doors. A seated concert can settle such a clash at the seat; a venue at its
+   fire-code limit must refuse.
+
+**(c)** With San Juan's three stopped, two servers of five are left: no majority, and writes are refused. With two, two and one,
+any one city's servers stopping leaves at least three of five: a majority, and writes are taken.
+:::
+
+::: {.error-comun}
+"One setting for the whole site: `primary` everywhere is the safe choice."
+
+Incorrect: the choice is made per job. With `primary` everywhere, the event page in Ponce shows an error for an hour, where an
+old count would have served. And in (c), the city with the most servers is not always the safe one: with three of five in San
+Juan, losing San Juan stops every write.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"Four servers are safer than three."
+
+Incorrect: three servers have a majority of $2$ and four a majority of $3$, so both stop taking writes when two stop. And a cut
+two against two leaves four servers with no primary (Exercise 2 (b)). The fourth server adds no tolerance.
+:::
+
+::: {.error-comun}
+"A write refused on Z's side is lost for good."
+
+Incorrect: it was never taken, so there is nothing to lose. The buyer tries again once a primary is reachable, and Z copies what
+the other side wrote when the cut heals (Exercise 3).
+:::
+
+::: {.error-comun}
+"`secondaryPreferred` always reads a secondary."
+
+Incorrect: it reads a secondary when one answers, and the primary when no secondary answers. It prefers a secondary; it does not
+require one.
+:::

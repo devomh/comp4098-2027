@@ -104,3 +104,11 @@ website:
         href: u02_analytical/l16_exercises_benchmark.qmd
       - text: <span class="nav-lnum">L16 · </span>Lab
         href: u02_analytical/l16_lab_benchmark.md
+    - section: Unit III — NoSQL and Flexible Data Models (L17)
+      contents:
+      - text: L17 · Replicas and the CAP theorem
+        href: u03_nosql/l17_concept_cap_theorem.qmd
+      - text: <span class="nav-lnum">L17 · </span>Exercises
+        href: u03_nosql/l17_exercises_cap_theorem.qmd
+      - text: <span class="nav-lnum">L17 · </span>Lab
+        href: u03_nosql/l17_lab_cap_theorem.md
