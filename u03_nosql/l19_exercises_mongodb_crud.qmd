@@ -1,0 +1,534 @@
+---
+title: "MongoDB Essentials: exercises"
+unit: "III"
+lesson: 19
+type: exercises
+tags: [MongoDB, pymongo, filter, sort, limit, update, delete, _id, ObjectId, earthquakes, university, clinic]
+difficulty: intermediate
+---
+
+# MongoDB Essentials: exercises
+
+> **Concept page:** [MongoDB Essentials: The Shop's Orders, Found, Changed and Deleted](l19_concept_mongodb_crud.qmd).
+> Read it first. The [lab](l19_lab_mongodb_crud.md) runs the same calls on the shop's orders.
+
+Try each exercise before you open its solution. Everything here is worked by hand: MongoDB does not run in the page.
+Each collection is printed before the exercise that first uses it, as Python dictionaries, the way you would pass them
+to `insert_one`.
+
+## Finding documents
+
+The collection `quakes` holds eight of Lesson 1's earthquakes, one document each: `_id` is the USGS id, `day` the day in
+Puerto Rico as text, `mag` the magnitude, `depth` the depth in km and `felt` the number of reports from people who felt
+it. Lesson 1's file nests these fields; here they sit at the top of each document, and Lesson 20 reads them where
+GeoJSON puts them. Each document is printed on two lines so that it fits:
+
+```python
+{"_id": "pr2020007007", "day": "2020-01-07", "mag": 6.4,
+ "depth": 6, "felt": 1615}
+{"_id": "pr2020011010", "day": "2020-01-11", "mag": 5.9,
+ "depth": 5, "felt": 974}
+{"_id": "pr2020006006", "day": "2020-01-06", "mag": 5.8,
+ "depth": 6, "felt": 661}
+{"_id": "pr2020007010", "day": "2020-01-07", "mag": 5.6,
+ "depth": 9, "felt": 149}
+{"_id": "us70006vm9", "day": "2020-01-07", "mag": 5.6,
+ "depth": 10, "felt": 8}
+{"_id": "pr2020015008", "day": "2020-01-15", "mag": 5.2,
+ "depth": 5, "felt": 459}
+{"_id": "us70006ye2", "day": "2020-01-11", "mag": 5.2,
+ "depth": 10, "felt": 136}
+{"_id": "us70006vmc", "day": "2020-01-07", "mag": 5,
+ "depth": 10, "felt": None}
+```
+
+Three things to notice. The last earthquake's `felt` is Python's `None`, stored as `null`: its count of reports is
+missing. Its magnitude is the integer `5`, not `5.0`. And two pairs share a magnitude, 5.6 and 5.2.
+
+#### Exercise 1 (Basic)
+
+For each filter on `quakes`, which documents does it match? Give their `_id`s.
+
+**(a)** `{"mag": {"$gte": 5.6}}`
+
+**(b)** `{"day": "2020-01-07"}`
+
+**(c)** `{"felt": {"$lt": 100}}`
+
+**(d)** `{"felt": None}`
+
+**(e)** `{"mag": 5.2, "felt": {"$gt": 200}}`
+
+**(f)** `{"$or": [{"mag": {"$gte": 6}}, {"felt": {"$gte": 900}}]}`
+
+::: {.solucion}
+**Answer:** each list sorted by `_id` (the question asks which documents, not in what order):
+
+- **(a)** `pr2020006006`, `pr2020007007`, `pr2020007010`, `pr2020011010`, `us70006vm9`
+- **(b)** `pr2020007007`, `pr2020007010`, `us70006vm9`, `us70006vmc`
+- **(c)** `us70006vm9`
+- **(d)** `us70006vmc`
+- **(e)** `pr2020015008`
+- **(f)** `pr2020007007`, `pr2020011010`
+
+**(a)** `$gte` keeps a magnitude of 5.6 or more, 5.6 itself included: 6.4, 5.9, 5.8 and both earthquakes of 5.6. That is
+five documents.
+
+**(b)** A field with a value alone asks for equality. `day` is stored as text, and `"2020-01-07"` is text too, so the
+two compare: four earthquakes fell on that day.
+
+**(c)** Only `us70006vm9`, with 8 reports. The other six numbers are 136 or more. `us70006vmc`'s `felt` is `null`, and
+`$lt` with a number skips a value of another type, `null` included, with no error
+([section 2 of the concept page](l19_concept_mongodb_crud.qmd#c2-types)). SQL's `WHERE felt < 100` leaves that row out
+as well.
+
+**(d)** `None` in a filter matches a stored `null`: `us70006vmc`.
+
+**(e)** Two fields in one filter must both hold, as SQL's `AND`. The magnitude is 5.2 for `pr2020015008` and
+`us70006ye2`; of those two, only `pr2020015008` (459 reports) has more than 200, since `us70006ye2` has 136.
+
+**(f)** `$or` takes a document that meets either filter. A magnitude of 6 or more is `pr2020007007` alone; 900 reports
+or more are `pr2020007007` (1615) and `pr2020011010` (974). `pr2020007007` meets both and is still one document.
+
+Three mistakes to avoid. Counting `null` as less than 100 gives (c) two documents. Reading (e) as either condition
+matches five documents: the two of magnitude 5.2 and the three others with more than 200 reports. Reading (f) as both
+conditions matches only `pr2020007007`.
+:::
+
+#### Exercise 2 (Intermediate)
+
+Write the call on `quakes` and give its result.
+
+**(a)** The earthquakes felt by at least 500 people, with `_id` and `felt` only, most felt first.
+
+**(b)** The four strongest, `_id` only, ties broken by `_id` ascending.
+
+**(c)** How many earthquakes of 2020-01-07 had a magnitude of at least 5.6.
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```python
+quakes.find({"felt": {"$gte": 500}}, {"felt": 1}).sort([("felt", -1)])
+```
+
+```python
+{"_id": "pr2020007007", "felt": 1615}
+{"_id": "pr2020011010", "felt": 974}
+{"_id": "pr2020006006", "felt": 661}
+```
+
+**(b)**
+
+```python
+quakes.find({}, {"_id": 1}).sort([("mag", -1), ("_id", 1)]).limit(4)
+```
+
+`pr2020007007`, `pr2020011010`, `pr2020006006`, `pr2020007010`.
+
+**(c)**
+
+```python
+quakes.count_documents({"day": "2020-01-07", "mag": {"$gte": 5.6}})
+```
+
+It returns 3.
+
+**(a)** Three earthquakes have 500 reports or more: 1615, 974 and 661; the next is 459. `{"felt": 1}` returns `felt`
+and `_id`, which comes back unless the call says `{"_id": 0}`; `{"_id": 1, "felt": 1}` returns the same. `-1` sorts
+descending. The `null` is not among them: `$gte` skips it, as `$lt` did in Exercise 1 (c).
+
+**(b)** By magnitude, descending: 6.4, 5.9, 5.8, then 5.6 twice. The fourth place is a tie between `pr2020007010` and
+`us70006vm9`, and `("_id", 1)` decides it: `"pr2020007010"` comes before `"us70006vm9"` as text. Read the tie before
+you limit: `.limit(4)` cuts between the two earthquakes of 5.6, and without `("_id", 1)` either one may come fourth
+([section 2 of the concept page](l19_concept_mongodb_crud.qmd#c2-sort); Exercise 5 (d)).
+
+**(c)** Both conditions in one filter. The four earthquakes of that day have magnitudes 6.4, 5.6, 5.6 and 5, and three
+of them reach 5.6. `count_documents` returns the number, not the documents; in SQL it is
+`SELECT count(*) FROM quakes WHERE day = '2020-01-07' AND mag >= 5.6`.
+
+A last trap: `us70006vmc` is not an earthquake nobody felt. Its count is missing, so `{"felt": 0}` matches none of the
+eight; `{"felt": None}` finds it (Exercise 1 (d)).
+:::
+
+## Changing documents
+
+The collection `students` holds five students, each document on two lines so that it fits:
+
+```python
+{"_id": 1001, "name": "Ana Rivera", "major": "COMP",
+ "credits": 30, "status": "active"}
+{"_id": 1002, "name": "Luis Ortiz", "major": "COMP",
+ "credits": 45, "status": "active"}
+{"_id": 1003, "name": "Marta Cruz", "major": "MATE",
+ "credits": 12, "status": "active"}
+{"_id": 1004, "name": "Jose Vega", "major": "COMP",
+ "credits": 90, "status": "graduated"}
+{"_id": 1005, "name": "Elena Diaz", "major": "MATE",
+ "credits": 60, "status": "active"}
+```
+
+#### Exercise 3 (Basic)
+
+These six calls run on `students` in this order, each on what the one before left. For each update, give the matched
+and modified counts; for each delete, the deleted count. Then: how many documents are left?
+
+```python
+# (1)
+students.update_one({"_id": 1003}, {"$inc": {"credits": 3}})
+# (2)
+students.update_many({"major": "COMP"}, {"$set": {"status": "active"}})
+# (3)
+students.update_many({"credits": {"$gte": 60}}, {"$set": {"senior": True}})
+# (4)
+students.update_one({"_id": 1006}, {"$set": {"name": "Rosa Soto"}})
+# (5)
+students.delete_many({"status": "graduated"})
+# (6)
+students.delete_one({"major": "MATE"})
+```
+
+::: {.solucion}
+**Answer:**
+
+| Call | matched | modified | deleted |
+|:-----|--------:|---------:|--------:|
+| (1) | 1 | 1 | |
+| (2) | 3 | 1 | |
+| (3) | 2 | 2 | |
+| (4) | 0 | 0 | |
+| (5) | | | 0 |
+| (6) | | | 1 |
+
+4 documents are left.
+
+**(1)** One document has `_id` 1003: matched 1. Its credits go from 12 to 15, a change: modified 1.
+
+**(2)** Three COMP students match: 1001, 1002 and 1004. 1001 and 1002 are already `"active"`, and setting a field to
+the value it holds is no change: they are matched, not modified. Only 1004, `"graduated"`, changes: modified 1
+([section 3 of the concept page](l19_concept_mongodb_crud.qmd#c3-update)).
+
+**(3)** After (1), the credits are 30, 45, 15, 90 and 60. Two reach 60, since `$gte` includes 60 itself: 1004 and 1005.
+Neither has a field `senior`, and `$set` adds it: both are modified.
+
+**(4)** No student has `_id` 1006: matched 0 and modified 0, with no error. No document is added either: `update_one`
+inserts only with `upsert=True`.
+
+**(5)** Read the collection as (2) left it: 1004 is `"active"` now, so no student is `"graduated"`. Deleted 0.
+
+**(6)** Two MATE students match, 1003 and 1005. `delete_one` removes one of them, and which one is not promised. Deleted 1.
+
+The documents left:
+
+$$
+\begin{aligned}
+5 - 0 - 1 &= 4 && \text{(5) deleted none and (6) one}
+\end{aligned}
+$$
+
+Three mistakes to avoid. Taking modified as matched gives (2) three modified. Counting (5) on the students as printed
+deletes Jose Vega, and leaves 3. And taking (4) as an insert adds Rosa Soto: no update inserts without `upsert=True`.
+:::
+
+The collection `rooms` starts with no documents.
+
+#### Exercise 4 (Intermediate)
+
+These calls run on `rooms` in this order. Each call runs on its own: a refused one raises its error, and the next call
+still runs. The two calls for Lab 3 each write out a new dictionary.
+
+```python
+rooms.insert_one({"_id": "CN-201", "seats": 40})
+rooms.insert_one({"_id": "CN-202", "seats": 30})
+rooms.insert_one({"_id": "CN-201", "seats": 45})
+rooms.insert_one({"name": "Lab 3", "seats": 20})
+rooms.insert_one({"name": "Lab 3", "seats": 20})
+rooms.insert_many([{"_id": "CN-203", "seats": 25},
+                   {"_id": "CN-202", "seats": 35},
+                   {"_id": "CN-204", "seats": 50}])
+```
+
+**(a)** Which `insert_one` calls are refused?
+
+**(b)** How many documents does `insert_many` insert, and is CN-204 there?
+
+**(c)** How many documents are there at the end, and how many seats does CN-202 have?
+
+::: {.solucion}
+**Answer:** **(a)** The five `insert_one` calls are accepted, accepted, refused, accepted, accepted: only the third is
+refused, with `DuplicateKeyError`.
+
+**(b)** It inserts 1 document, CN-203, and CN-204 is absent: `insert_many` raises `BulkWriteError` at CN-202.
+
+**(c)** 5 documents; CN-202 has 30 seats.
+
+**(a)** `_id` is the key, and the first call stored CN-201: a second document with that key is refused
+([section 1 of the concept page](l19_concept_mongodb_crud.qmd#c1-id)). The two Lab 3 dictionaries have no `_id`, so
+pymongo makes a new `ObjectId` for each: two documents with the same fields and different keys. Had one dictionary been
+inserted twice (`lab = {"name": "Lab 3", "seats": 20}`, then `insert_one(lab)` twice), the second call would be
+refused: pymongo adds the `ObjectId` it made to that dictionary at the first insert.
+
+**(b)** `insert_many` inserts in the list's order and, by default, stops at the first refused document. CN-203 goes in,
+CN-202 is refused, and CN-204 is not inserted. `error.details["nInserted"]` is 1, and CN-203 stays: the call is not
+all or nothing.
+
+**(c)** Two rooms from the first calls, two Lab 3 and CN-203:
+
+$$
+\begin{aligned}
+2 + 2 + 1 &= 5 && \text{CN-201 and CN-202, two Lab 3, CN-203}
+\end{aligned}
+$$
+
+CN-202 keeps its 30 seats: a refused insert changes nothing.
+:::
+
+## What went wrong
+
+The collections are `quakes` and `students` as printed above, before any change.
+
+#### Exercise 5 (Intermediate)
+
+Each call below gives a wrong answer or a refusal. Give its cause and the fix.
+
+**(a)** This count gives 0:
+
+```python
+quakes.count_documents({"mag": "6.4"})
+```
+
+**(b)** This call is meant for every COMP student, and it reports matched 1:
+
+```python
+students.update_one({"major": "COMP"}, {"$set": {"advisor": "Dr. Ortiz"}})
+```
+
+**(c)** This call is refused, and with `replace_one` in its place it "works":
+
+```python
+students.update_one({"_id": 1002}, {"credits": 48})
+```
+
+**(d)** This call printed `us70006vm9` fourth one day and `pr2020007010` fourth another:
+
+```python
+quakes.find().sort([("mag", -1)]).limit(4)
+```
+
+::: {.solucion}
+**Answer:**
+
+- **(a)** `"6.4"` is text, and no magnitude is stored as text. Fix: `{"mag": 6.4}`, which counts 1.
+- **(b)** `update_one` changes one document, however many match. Fix: `update_many`, which matches all three COMP
+  students.
+- **(c)** An update's change must hold operators, and `replace_one` kept only `_id` and `credits`. Fix:
+  `{"$set": {"credits": 48}}` as the change.
+- **(d)** The two share a magnitude, 5.6, in no promised order. Fix: `.sort([("mag", -1), ("_id", 1)])`, which puts
+  `pr2020007010` fourth every time.
+
+**(a)** A filter compares a value with the stored values of the same type. The text `"6.4"` matches no number, and
+MongoDB says nothing: 0 is the right count for that filter, not a fault of the server. SQL would convert the text to
+the column's type (Lesson 7); MongoDB does not
+([section 2 of the concept page](l19_concept_mongodb_crud.qmd#c2-types); Step 2 of the lab meets the same thing with a
+customer's number).
+
+**(b)** `update_one` changes one of the documents the filter matches (which one is not promised), so it reports
+matched 1 though three students are COMP. `update_many` changes every document the filter matches.
+
+**(c)** pymongo refuses a change with no operator: `update only works with $ operators`. `replace_one` does run, and
+it puts the document it is given in place of Luis Ortiz's, keeping only `_id`:
+
+```python
+{"_id": 1002, "credits": 48}
+```
+
+His name, major and status are lost. Using `replace_one` to "fix" the refusal hides the loss; the fix is the operator
+([section 3 of the concept page](l19_concept_mongodb_crud.qmd#c3-replace)):
+
+```python
+students.update_one({"_id": 1002}, {"$set": {"credits": 48}})
+```
+
+**(d)** `pr2020007010` and `us70006vm9` are equal in the one sorted field, and MongoDB does not promise the order of
+such documents, so the limit may cut either one. A last sort field that no two documents share, `_id`, decides it, as
+Lesson 13's tiebreaker did.
+:::
+
+#### Exercise 6 (Intermediate)
+
+True or false? Give the reason. The collections are as printed above.
+
+**(a)** `{"felt": {"$lt": 100}}` matches the earthquake whose `felt` is `null`, since `null` is below any number.
+
+**(b)** Sorted by `felt` ascending, that earthquake comes first.
+
+**(c)** In Exercise 3, call (2) reports three modified, since it matches three.
+
+**(d)** `rooms.insert_one({"name": "Lab 3"})` run twice, with a new dictionary each time, gives two documents.
+
+**(e)** `students.delete_many({})` deletes nothing.
+
+**(f)** `{"mag": 5.0}` matches `us70006vmc`, whose magnitude is stored as the integer 5.
+
+::: {.solucion}
+**Answer:** (a) false, (b) true, (c) false, (d) true, (e) false, (f) true.
+
+**(a)** False. `$lt` with a number skips `null`: the filter matches one document,
+`us70006vm9`, with 8 reports (Exercise 1 (c)).
+
+**(b)** True. A sort puts `null` before any number: ascending, `us70006vmc` comes first and `us70006vm9` second. A sort
+places every document, `null` included; a comparison in a filter skips it. That is why (a) and (b) get different
+answers.
+
+**(c)** False. It matches three and modifies one: 1001 and 1002 were already `"active"`, and only 1004 changes.
+
+**(d)** True. pymongo gives each new dictionary its own `ObjectId`, so the two inserts make two documents with the same
+field `name`, as the two Lab 3 rooms of Exercise 4.
+
+**(e)** False. `{}` matches every document, so the call deletes all five: `deleted_count` is 5 and `students` is left
+empty. An empty filter is not "no filter, no documents".
+
+**(f)** True. Numbers compare as numbers, whatever their kind: `5.0` equals the integer `5`, and the filter matches
+`us70006vmc`, one document.
+:::
+
+## Which key, which operation
+
+#### Exercise 7 (Advanced)
+
+A clinic keeps three collections: `appointments` (`_id` the booking's number, `patient`, `day` as text, and `status`,
+`"booked"` or `"cancelled"`), `patients` (`_id` the record number, `visits`, and the patient's other fields) and
+`checkins` (`_id`, `patient`, and `at`, the time). For each job, choose the `_id` and the operation, and say why.
+
+**(a)** The front desk books each appointment as the patient calls, and the booking system gives it a number. A booking
+is sent once; one arriving with a number already used is a fault.
+
+**(b)** Each check-in adds one to the patient's count of visits.
+
+**(c)** The kiosk records each check-in (a time, the patient), with no number of its own.
+
+**(d)** A holiday: that day's appointments are cancelled, and the history is kept.
+
+Then: the kiosk adds a number to each check-in, unique per kiosk. What changes in (c)?
+
+::: {.solucion}
+**Answer:**
+
+- **(a)** `_id` the booking's number, and `insert_one`.
+- **(b)** `patients.update_one({"_id": patient}, {"$inc": {"visits": 1}})`, with `patient` her record number.
+- **(c)** An `ObjectId` made by pymongo, and `insert_one`.
+- **(d)** `update_many` with `$set`, not `delete_many` (`holiday` is the day as text):
+
+  ```python
+  appointments.update_many({"day": holiday},
+                           {"$set": {"status": "cancelled"}})
+  ```
+
+- **Then:** `_id` a text built from the kiosk and its number, such as `"k3-17"`, still with `insert_one`: a check-in
+  sent twice is now refused.
+
+**(a)** The booking system already numbers each booking: that number is the data's own key. A second booking with a
+used number is refused with `DuplicateKeyError`, and the fault is seen. `replace_one` with `upsert=True`, filtered on
+that `_id`, would put the second booking in place of the first: an appointment lost, with no error. An `ObjectId` would
+store both bookings, and the fault would go unseen too
+([section 4 of the concept page](l19_concept_mongodb_crud.qmd#c4-choose)).
+
+**(b)** The filter names one document by its `_id`, so `update_one`. `$inc` adds one to the count and leaves the other
+fields as they are; a `replace_one` with a document holding only `visits` would drop her other fields.
+
+**(c)** A check-in has no number of its own, and each one is a new event: pymongo makes an `ObjectId` for each new
+dictionary. The cost: a kiosk that sends the same check-in twice stores it twice, and nothing refuses the second.
+
+**(d)** `update_many` changes every appointment of that day, and `$set` changes only `status`: the appointments stay,
+with their patients and days. `delete_many` would remove them, and the history with them; `update_one` would cancel
+only one.
+
+**Then:** a number unique per kiosk is not unique in the collection, since two kiosks may both send check-in 17. The
+kiosk and its number together are: `"k3-17"` for kiosk 3's check-in 17. With that `_id`, a check-in sent twice is
+refused with `DuplicateKeyError`, as the booking in (a). MongoDB also accepts a document as `_id`, such as
+`{"kiosk": 3, "number": 17}`, but these pages do not use one.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+A number sent as text (Exercise 5 (a)):
+
+```python
+quakes.count_documents({"mag": "6.4"})
+```
+
+Incorrect: `"6.4"` is text and the magnitudes are numbers, so the filter matches nothing, with no error. Send the
+value with the stored type:
+
+```python
+quakes.count_documents({"mag": 6.4})
+```
+:::
+
+::: {.error-comun}
+`null` taken as matched by `$lt` (Exercise 6 (a)): counting `us70006vmc` among the earthquakes with fewer than 100
+reports.
+
+Incorrect: `$lt`, `$lte`, `$gt` and `$gte` with a number skip `null`. `{"felt": {"$lt": 100}}` matches `us70006vm9` alone; a
+missing count is found with `{"felt": None}`.
+:::
+
+::: {.error-comun}
+A limit over a tie, with no `_id` in the sort (Exercise 5 (d)):
+
+```python
+quakes.find().sort([("mag", -1)]).limit(4)
+```
+
+Incorrect: the fourth and fifth earthquakes share 5.6, so either may come fourth. Add a last field that no two
+documents share:
+
+```python
+quakes.find().sort([("mag", -1), ("_id", 1)]).limit(4)
+```
+:::
+
+::: {.error-comun}
+Modified taken as matched (Exercise 3, call (2)): "it matches three COMP students, so it modifies three".
+
+Incorrect: a document set to the value it already holds is matched, not modified. Call (2) reports matched 3,
+modified 1.
+:::
+
+::: {.error-comun}
+A whole document given to an update, or to `replace_one` (Exercise 5 (c)):
+
+```python
+students.update_one({"_id": 1002}, {"credits": 48})
+students.replace_one({"_id": 1002}, {"credits": 48})
+```
+
+Incorrect: the first is refused, `update only works with $ operators`; the second leaves `{"_id": 1002, "credits": 48}`,
+and the student's other fields are lost. Change the field with an operator:
+
+```python
+students.update_one({"_id": 1002}, {"$set": {"credits": 48}})
+```
+:::
+
+::: {.error-comun}
+`{}` in a delete, read as "no filter, nothing deleted":
+
+```python
+students.delete_many({})
+```
+
+Incorrect: `{}` matches every document, and the call deletes all five students. Name the documents to delete:
+
+```python
+students.delete_many({"status": "graduated"})
+```
+:::
+
+::: {.error-comun}
+An `insert_many` taken as all or nothing (Exercise 4 (b)): "CN-202 is refused, so none of the three rooms goes in".
+
+Incorrect: `insert_many` inserts in order and stops at the first refused document. CN-203 stays, CN-202 is refused
+and CN-204 is not inserted: `error.details["nInserted"]` is 1.
+:::
