@@ -1,0 +1,818 @@
+---
+title: "Documents and Nested JSON in DuckDB: exercises"
+unit: "III"
+lesson: 18
+type: exercises
+tags: [documents, JSON, nested data, read_json, unnest, embed, reference, schema-on-read, university, earthquakes]
+difficulty: intermediate
+---
+
+# Documents and Nested JSON in DuckDB: exercises
+
+> **Concept page:** [Documents and Nested JSON in DuckDB: Embed, Reference, Schema-on-Read](l18_concept_document_model.qmd).
+> Read it first. The [lab](l18_lab_document_model.md) builds and reads the shop's orders as documents.
+
+Try each exercise before you open its solution. Exercises 1, 2, 4, 5 and 7 use a small university, kept in three
+tables; Exercise 3 reads five earthquakes, and Exercises 6 and 7 a feed of other earthquake documents, each printed before the exercise that
+first uses it. A table is written as a schema line, as in Lesson 12: `PK` on the columns of the primary key, `FK ->`
+on a foreign key.
+
+```text
+students(student_id PK, name)
+sections(section_id PK, course_code, term)
+enrollments(student_id PK FK -> students, section_id PK FK -> sections, grade)
+```
+
+`students` has 5 rows:
+
+~~~text
+student_id  name
+101         Ana Rivera
+102         Luis Ortiz
+103         Carmen Diaz
+104         Jose Vega
+105         Maria Cruz
+~~~
+
+`sections` has 4 rows, one section of each course:
+
+~~~text
+section_id  course_code  term
+11          COMP3005     2026-08
+12          MATE3172     2026-08
+13          COMP4098     2027-01
+14          MATE4031     2027-01
+~~~
+
+`enrollments` has 8 rows, a student's grade in a section in grade points, from 0 to 4:
+
+~~~text
+student_id  section_id  grade
+101         11          4
+101         12          3
+101         13          3
+102         11          2
+102         13          4
+103         12          4
+104         11          3
+104         14          2
+~~~
+
+## From rows to documents
+
+#### Exercise 1 (Basic)
+
+From the tables above, write the students as documents, each `{student_id, name, enrollments}`. The array
+`enrollments` holds an embedded document `{section_id, course_code, grade}` for each of the student's enrollments, in
+order of section.
+
+**(a)** Write student 101's document.
+
+**(b)** How many documents are there, and how many elements in all their arrays?
+
+**(c)** Write student 105's document.
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```json
+{"student_id": 101, "name": "Ana Rivera",
+ "enrollments": [{"section_id": 11, "course_code": "COMP3005", "grade": 4},
+                 {"section_id": 12, "course_code": "MATE3172", "grade": 3},
+                 {"section_id": 13, "course_code": "COMP4098", "grade": 3}]}
+```
+
+**(b)** 5 documents, with 8 elements in all.
+
+**(c)**
+
+```json
+{"student_id": 105, "name": "Maria Cruz",
+ "enrollments": []}
+```
+
+**(a)** Student 101 is Ana Rivera, the first row of `students`: her plain fields are `"student_id": 101` and
+`"name": "Ana Rivera"`. Her rows in `enrollments` are three, `(101, 11, 4)`, `(101, 12, 3)` and `(101, 13, 3)`, so her
+array has three elements. Each element takes `section_id` and `grade` from its row of `enrollments`, and
+`course_code` from the row of `sections` with that `section_id`: 11 is COMP3005, 12 is MATE3172 and 13 is COMP4098.
+Sorted by section, they are the elements above.
+
+An element has no `student_id`. In the table, that column is the foreign key that says whose enrollment a row is
+(Lesson 4). In the document, the element's place says it: it is inside 101's array
+([section 1 of the concept page](l18_concept_document_model.qmd#c1-from-tables)).
+
+**(b)** A document for each row of `students`: 5. An element for each row of `enrollments`, each in its student's
+array, counted student by student:
+
+$$
+\begin{aligned}
+3 + 2 + 1 + 2 + 0 &= 8 && \text{students 101, 102, 103, 104 and 105}
+\end{aligned}
+$$
+
+**(c)** Student 105 has no row in `enrollments`. She is still a row of `students`, so she has a document, and its
+array has no element: `[]`.
+
+Three mistakes to avoid. A `student_id` inside each element repeats what the element's place already says. A
+document for each enrollment gives 8 documents, and Ana Rivera's name would be in three of them. And leaving 105 out
+loses a student the tables hold: the documents are the students, with or without enrollments.
+:::
+
+#### Exercise 2 (Intermediate)
+
+Exercises 2, 3 and 4 have a box. The database runs inside this page: there is nothing to install, save or send.
+Write the query in the box, press **Run** to see its rows, then **Check**. The check compares the rows, not the
+column names, and the order of the rows does not count; the order of the elements inside an array does.
+
+::: {.sql-data name=uni}
+```sql
+CREATE TABLE students (student_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO students VALUES (101, 'Ana Rivera'), (102, 'Luis Ortiz'), (103, 'Carmen Diaz'),
+  (104, 'Jose Vega'), (105, 'Maria Cruz');
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR, term VARCHAR);
+INSERT INTO sections VALUES (11, 'COMP3005', '2026-08'), (12, 'MATE3172', '2026-08'),
+  (13, 'COMP4098', '2027-01'), (14, 'MATE4031', '2027-01');
+CREATE TABLE enrollments (student_id INTEGER, section_id INTEGER, grade INTEGER, PRIMARY KEY (student_id, section_id));
+INSERT INTO enrollments VALUES (101, 11, 4), (101, 12, 3), (101, 13, 3), (102, 11, 2), (102, 13, 4),
+  (103, 12, 4), (104, 11, 3), (104, 14, 2);
+```
+:::
+
+The box holds the three tables above.
+
+**(a)** In the box, build Exercise 1's documents in SQL: for each student with an enrollment, a row with
+`student_id`, `name` and `enrollments`, the array of embedded documents `{section_id, course_code, grade}` in order of
+section.
+
+**(b)** By hand: if both joins of your query were `LEFT JOIN`s, what would student 105's `len(enrollments)` be, and
+why?
+
+The box starts with the students and no array yet.
+
+::: {.sql-box engine=duckdb data=uni}
+```sql
+SELECT student_id, name FROM students
+```
+
+```{.sql .wrong}
+SELECT s.student_id, s.name,
+       list({'section_id': e.section_id, 'course_code': c.course_code,
+             'grade': e.grade} ORDER BY e.section_id) AS enrollments
+FROM students AS s
+JOIN enrollments AS e ON e.student_id = s.student_id
+JOIN sections AS c ON c.section_id = e.section_id
+GROUP BY s.student_id, s.name, e.section_id
+```
+
+```{.sql .wrong}
+SELECT s.student_id, s.name,
+       list({'section_id': e.section_id, 'course_code': c.course_code,
+             'grade': e.grade} ORDER BY e.section_id) AS enrollments
+FROM students AS s
+LEFT JOIN enrollments AS e ON e.student_id = s.student_id
+LEFT JOIN sections AS c ON c.section_id = e.section_id
+GROUP BY s.student_id, s.name
+```
+
+```{.sql .wrong}
+SELECT s.student_id, s.name,
+       list(c.course_code ORDER BY e.section_id) AS enrollments
+FROM students AS s
+JOIN enrollments AS e ON e.student_id = s.student_id
+JOIN sections AS c ON c.section_id = e.section_id
+GROUP BY s.student_id, s.name
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT s.student_id, s.name,
+       list({'section_id': e.section_id, 'course_code': c.course_code,
+             'grade': e.grade} ORDER BY e.section_id) AS enrollments
+FROM students AS s
+JOIN enrollments AS e ON e.student_id = s.student_id
+JOIN sections AS c ON c.section_id = e.section_id
+GROUP BY s.student_id, s.name
+```
+
+It gives 4 rows, each row's `enrollments` on the lines below it:
+
+~~~text
+student_id  name
+            enrollments
+101         Ana Rivera
+            [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 4},
+             {'section_id': 12, 'course_code': 'MATE3172', 'grade': 3},
+             {'section_id': 13, 'course_code': 'COMP4098', 'grade': 3}]
+102         Luis Ortiz
+            [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 2},
+             {'section_id': 13, 'course_code': 'COMP4098', 'grade': 4}]
+103         Carmen Diaz
+            [{'section_id': 12, 'course_code': 'MATE3172', 'grade': 4}]
+104         Jose Vega
+            [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 3},
+             {'section_id': 14, 'course_code': 'MATE4031', 'grade': 2}]
+~~~
+
+**(b)** $1$: one element whose fields are all `NULL`, not an empty array.
+
+**(a)** The two joins give a row for each enrollment, with its student's name and its section's course code: 8
+rows. `GROUP BY s.student_id, s.name` makes a group for each student, and `list({...} ORDER BY e.section_id)` turns
+each group's rows into one array, an embedded document a row, in order of section
+([section 1 of the concept page](l18_concept_document_model.qmd#c1-from-tables)). Student 105 has no row in
+`enrollments`, so the inner join leaves her out, as a row with no partner (Lesson 11): she has no group and no
+document. Exercise 1 (c) wrote hers by hand.
+
+**(b)** A `LEFT JOIN` keeps 105, with `NULL` in every column of `enrollments` and `sections`. Her group has that one
+row, so `list` makes one element from it, `{'section_id': NULL, 'course_code': NULL, 'grade': NULL}`, and
+`len(enrollments)` is 1. Her document says she has one enrollment, of nothing.
+
+Two mistakes to avoid. Adding `e.section_id` to the `GROUP BY` makes each enrollment its own group: 8 rows, a document
+an enrollment. And `list(c.course_code ...)` keeps only the course codes, so the elements lose their section and grade.
+:::
+
+## Reading inside documents
+
+The next exercises read documents. `student_docs(student_id, name, enrollments)` holds Exercise 1's documents, one a
+row:
+
+```json
+{"student_id": 101, "name": "Ana Rivera",
+ "enrollments": [{"section_id": 11, "course_code": "COMP3005", "grade": 4},
+                 {"section_id": 12, "course_code": "MATE3172", "grade": 3},
+                 {"section_id": 13, "course_code": "COMP4098", "grade": 3}]}
+{"student_id": 102, "name": "Luis Ortiz",
+ "enrollments": [{"section_id": 11, "course_code": "COMP3005", "grade": 2},
+                 {"section_id": 13, "course_code": "COMP4098", "grade": 4}]}
+{"student_id": 103, "name": "Carmen Diaz",
+ "enrollments": [{"section_id": 12, "course_code": "MATE3172", "grade": 4}]}
+{"student_id": 104, "name": "Jose Vega",
+ "enrollments": [{"section_id": 11, "course_code": "COMP3005", "grade": 3},
+                 {"section_id": 14, "course_code": "MATE4031", "grade": 2}]}
+{"student_id": 105, "name": "Maria Cruz",
+ "enrollments": []}
+```
+
+`features(id, properties, geometry)` holds five of Lesson 1's earthquakes as GeoJSON features, cut to three fields.
+`properties` is an embedded document; `geometry` is one too, whose array `coordinates` holds the longitude, the
+latitude and the depth in km, in GeoJSON's order:
+
+```json
+{"id": "pr2020007007",
+ "properties": {"mag": 6.4,
+                "place": "4 km SSE of Indios, Puerto Rico",
+                "felt": 1615},
+ "geometry": {"coordinates": [-66.8113, 17.9578, 6]}}
+{"id": "pr2020220000",
+ "properties": {"mag": 4.8,
+                "place": "2 km SSE of Magas Arriba, Puerto Rico",
+                "felt": 550},
+ "geometry": {"coordinates": [-66.7606, 17.995, 12]}}
+{"id": "pr2020066013",
+ "properties": {"mag": 4.8,
+                "place": "52 km SSE of Boca de Yuma, Dominican Republic",
+                "felt": 131},
+ "geometry": {"coordinates": [-68.3765, 17.9558, 78]}}
+{"id": "us70006vmc",
+ "properties": {"mag": 5,
+                "place": "14 km S of Tallaboa, Puerto Rico",
+                "felt": null},
+ "geometry": {"coordinates": [-66.7029, 17.8685, 10]}}
+{"id": "pr2020302021",
+ "properties": {"mag": 4,
+                "place": "24 km SE of Boca de Yuma, Dominican Republic",
+                "felt": null},
+ "geometry": {"coordinates": [-68.4595, 18.2106, 129]}}
+```
+
+The boxes of Exercises 3 and 4 hold these two tables beside the three of Exercise 1. In DuckDB, an embedded document
+is a `STRUCT` and an array a `LIST`; `felt`'s `null` reads `NULL`.
+
+::: {.sql-data name=uni_docs}
+```sql
+CREATE TABLE students (student_id INTEGER PRIMARY KEY, name VARCHAR);
+INSERT INTO students VALUES (101, 'Ana Rivera'), (102, 'Luis Ortiz'), (103, 'Carmen Diaz'),
+  (104, 'Jose Vega'), (105, 'Maria Cruz');
+CREATE TABLE sections (section_id INTEGER PRIMARY KEY, course_code VARCHAR, term VARCHAR);
+INSERT INTO sections VALUES (11, 'COMP3005', '2026-08'), (12, 'MATE3172', '2026-08'),
+  (13, 'COMP4098', '2027-01'), (14, 'MATE4031', '2027-01');
+CREATE TABLE enrollments (student_id INTEGER, section_id INTEGER, grade INTEGER, PRIMARY KEY (student_id, section_id));
+INSERT INTO enrollments VALUES (101, 11, 4), (101, 12, 3), (101, 13, 3), (102, 11, 2), (102, 13, 4),
+  (103, 12, 4), (104, 11, 3), (104, 14, 2);
+CREATE TABLE student_docs (student_id INTEGER PRIMARY KEY, name VARCHAR,
+  enrollments STRUCT(section_id INTEGER, course_code VARCHAR, grade INTEGER)[]);
+INSERT INTO student_docs VALUES
+  (101, 'Ana Rivera', [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 4},
+    {'section_id': 12, 'course_code': 'MATE3172', 'grade': 3},
+    {'section_id': 13, 'course_code': 'COMP4098', 'grade': 3}]),
+  (102, 'Luis Ortiz', [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 2},
+    {'section_id': 13, 'course_code': 'COMP4098', 'grade': 4}]),
+  (103, 'Carmen Diaz', [{'section_id': 12, 'course_code': 'MATE3172', 'grade': 4}]),
+  (104, 'Jose Vega', [{'section_id': 11, 'course_code': 'COMP3005', 'grade': 3},
+    {'section_id': 14, 'course_code': 'MATE4031', 'grade': 2}]),
+  (105, 'Maria Cruz', []);
+CREATE TABLE features (id VARCHAR PRIMARY KEY, properties STRUCT(mag DOUBLE, place VARCHAR, felt INTEGER),
+  geometry STRUCT(coordinates DOUBLE[]));
+INSERT INTO features VALUES
+  ('pr2020007007', {'mag': 6.4, 'place': '4 km SSE of Indios, Puerto Rico', 'felt': 1615},
+    {'coordinates': [-66.8113, 17.9578, 6]}),
+  ('pr2020220000', {'mag': 4.8, 'place': '2 km SSE of Magas Arriba, Puerto Rico', 'felt': 550},
+    {'coordinates': [-66.7606, 17.995, 12]}),
+  ('pr2020066013', {'mag': 4.8, 'place': '52 km SSE of Boca de Yuma, Dominican Republic', 'felt': 131},
+    {'coordinates': [-68.3765, 17.9558, 78]}),
+  ('us70006vmc', {'mag': 5, 'place': '14 km S of Tallaboa, Puerto Rico', 'felt': NULL},
+    {'coordinates': [-66.7029, 17.8685, 10]}),
+  ('pr2020302021', {'mag': 4, 'place': '24 km SE of Boca de Yuma, Dominican Republic', 'felt': NULL},
+    {'coordinates': [-68.4595, 18.2106, 129]});
+```
+:::
+
+#### Exercise 3 (Basic)
+
+**(a)** In the box, from `features`: the id, the magnitude (`mag`) and the depth (`depth`, the third coordinate) of the
+earthquakes deeper than 10 km.
+
+**(b)** By hand, for `pr2020007007`: `len(geometry.coordinates)`, `geometry.coordinates[4]` and `properties.felt`.
+
+**(c)** By hand: `count(properties.felt)` over the five rows of `features`, and why it is not 5.
+
+The box starts with each earthquake's id and its `properties`. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=uni_docs}
+```sql
+SELECT id, properties FROM features
+```
+
+```{.sql .wrong}
+SELECT id, properties.mag AS mag, geometry.coordinates[2] AS depth
+FROM features
+WHERE geometry.coordinates[2] > 10
+```
+
+```{.sql .wrong}
+SELECT id, properties.mag AS mag, geometry.coordinates[0] AS depth
+FROM features
+WHERE geometry.coordinates[0] > 10
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+SELECT id, properties.mag AS mag, geometry.coordinates[3] AS depth
+FROM features
+WHERE geometry.coordinates[3] > 10
+```
+
+~~~text
+id            mag  depth
+pr2020066013  4.8  78.0
+pr2020220000  4.8  12.0
+pr2020302021  4.0  129.0
+~~~
+
+**(b)** $3$, `NULL` and $1615$. **(c)** $3$: two earthquakes have `felt` null.
+
+**(a)** `properties.mag` reads the field `mag` of the embedded document `properties`. `geometry.coordinates` is the
+array, and `[3]` takes its third element, counted from 1: the depth
+([section 2 of the concept page](l18_concept_document_model.qmd#c2-fields)). The five depths are 6, 12, 78, 10 and
+129 km. Three of them are greater than 10: 12, 78 and 129. `us70006vmc`, at 10 km, is not deeper than 10 km, since
+`10 > 10` is false. The column `coordinates` is an array of `DOUBLE`, so DuckDB writes the depths as `12.0`, `78.0`
+and `129.0`, and the magnitude 4 as `4.0`.
+
+**(b)** `pr2020007007`'s `coordinates` is `[-66.8113, 17.9578, 6]`, so `len` gives 3. Position 4 is past the last
+element: DuckDB reads `NULL` there, with no error. `properties.felt` is 1615.
+
+**(c)** `count(x)` counts the rows where `x` is not `NULL` (Lesson 12). `us70006vmc` and `pr2020302021` have `felt`
+null in their documents, which reads `NULL`, so two of the five rows are not counted:
+
+$$
+\begin{aligned}
+5 - 2 &= 3
+\end{aligned}
+$$
+
+Two mistakes to avoid. Counting from 0, as Python does, takes `coordinates[2]` for the depth: it is the latitude,
+near 18, greater than 10 for every earthquake, so all five rows come back. And `coordinates[0]` is `NULL`, since
+positions start at 1: `NULL > 10` is never true, and no row comes back.
+:::
+
+#### Exercise 4 (Intermediate)
+
+**(a)** In the box, from `student_docs`, with a CTE `e` that unnests `enrollments AS x`: each course code, its number
+of students (`students`) and their average grade (`average`, rounded to two decimals).
+
+**(b)** By hand: the rows of
+
+```sql
+SELECT student_id, name FROM student_docs WHERE len(enrollments) = 0
+```
+
+and why that student is in no group of (a).
+
+The box starts with the documents' arrays. The rows may come in any order.
+
+::: {.sql-box engine=duckdb data=uni_docs}
+```sql
+SELECT student_id, enrollments FROM student_docs
+```
+
+```{.sql .wrong}
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs)
+SELECT student_id, count(*) AS students, round(avg(x.grade), 2) AS average
+FROM e
+GROUP BY student_id
+```
+
+```{.sql .wrong}
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs)
+SELECT x.course_code, count(DISTINCT x.section_id) AS students,
+       round(avg(x.grade), 2) AS average
+FROM e
+GROUP BY x.course_code
+```
+:::
+
+::: {.solucion}
+**Answer:** **(a)**
+
+```sql
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs)
+SELECT x.course_code, count(*) AS students, round(avg(x.grade), 2) AS average
+FROM e
+GROUP BY x.course_code
+```
+
+~~~text
+course_code  students  average
+COMP3005     3         3.0
+COMP4098     2         3.5
+MATE3172     2         3.5
+MATE4031     1         2.0
+~~~
+
+**(b)** One row, `105  Maria Cruz`: her array is empty, and an empty array gives `unnest` no row.
+
+**(a)** In the CTE, `unnest(enrollments)` gives a row for each element, its `student_id` repeated: 8 rows, the rows
+of `enrollments` ([section 2 of the concept page](l18_concept_document_model.qmd#c2-unnest)). Grouped by
+`x.course_code`, each group has a row for each enrollment in that course. Each course has one section here, and a
+student enrolls in a section once, so `count(*)` is the number of students. The averages:
+
+$$
+\begin{aligned}
+\frac{4 + 2 + 3}{3} &= 3 && \text{COMP3005} \\[6pt]
+\frac{3 + 4}{2} &= 3.5 && \text{COMP4098} \\[6pt]
+\frac{3 + 4}{2} &= 3.5 && \text{MATE3172} \\[6pt]
+\frac{2}{1} &= 2 && \text{MATE4031}
+\end{aligned}
+$$
+
+**(b)** Only 105's array has no element, so the query gives her row alone. In (a), `unnest` gives her array no row,
+so she reaches no group, as an inner join drops a row with no partner (Lesson 11).
+
+Two mistakes to avoid. Grouping by `student_id` gives a row for each student, not for each course. And
+`count(DISTINCT x.section_id)` counts the sections of each course, 1 each, not its students.
+:::
+
+#### Exercise 5 (Intermediate)
+
+By hand, from `student_docs`:
+
+**(a)** for student 101: `len(enrollments)`, `enrollments[0]`, `enrollments[len(enrollments)].course_code` and
+`enrollments[2].course_code`;
+
+**(b)** for student 105: `len(enrollments)` and `enrollments[1]`;
+
+**(c)** how many rows `SELECT student_id, unnest(enrollments) FROM student_docs` gives, and `count(DISTINCT
+student_id)` among them.
+
+::: {.solucion}
+**Answer:** **(a)** $3$, `NULL`, `COMP4098` and `MATE3172`. **(b)** $0$ and `NULL`. **(c)** 8 rows, and 4 students.
+
+**(a)** Ana Rivera's array has three elements, at positions 1, 2 and 3. Position 0 holds no element: it reads `NULL`.
+`enrollments[len(enrollments)]` is `enrollments[3]`, the last element, section 13, COMP4098; `enrollments[2]` is
+section 12, MATE3172.
+
+**(b)** `[]` has no element, so `len` gives 0, and position 1 is already past the last element: `NULL`.
+
+**(c)** A row for each element: 101 three, 102 two, 103 one, 104 two, and 105 none.
+
+$$
+\begin{aligned}
+3 + 2 + 1 + 2 + 0 &= 8
+\end{aligned}
+$$
+
+Four students appear among those rows; 105, whose array is empty, gives no row and is not counted.
+:::
+
+## Schema on read
+
+A feed sends earthquake documents, one a line, in the file `feed.json`:
+
+```json
+{"id": "q1", "mag": 4.1, "felt": 460}
+{"id": "q2", "mag": 6.4, "felt": 1600}
+{"id": "q3", "mag": 3.2}
+{"id": "q4", "mag": 4.8, "felt": "85"}
+{"id": "q5", "mag": 5.0, "felt": 150}
+```
+
+#### Exercise 6 (Intermediate)
+
+DuckDB reads the feed with `read_json('feed.json')`.
+
+**(a)** `DESCRIBE SELECT * FROM read_json('feed.json')` gives these column names and types:
+
+~~~text
+column_name  column_type
+id           VARCHAR
+mag          DOUBLE
+felt         JSON
+~~~
+
+Why is `felt`'s type `JSON`?
+
+**(b)** This query asks for the most felt earthquake:
+
+```sql
+SELECT id, felt FROM read_json('feed.json') ORDER BY felt DESC LIMIT 1
+```
+
+It answers `q1  460`. Why not `q2`?
+
+**(c)** `SELECT avg(felt) FROM read_json('feed.json')` is refused: "Binder Error: No function matches the given name
+and argument types 'avg(JSON)'. You might need to add explicit type casts." Why?
+
+**(d)** What are `count(felt)` and `count(*)`?
+
+**(e)** Fix (b) and (c) with `CAST(felt AS INTEGER)`: give the average, to one decimal, and the most felt.
+
+**(f)** A table `quakes(id VARCHAR PRIMARY KEY, mag DOUBLE NOT NULL, felt INTEGER)` is filled from the feed with
+`INSERT INTO quakes SELECT id, mag, felt FROM read_json('feed.json')`. What does it hold for `q3` and `q4`, and where
+is `felt`'s type decided?
+
+::: {.solucion}
+**Answer:** **(a)** The documents' `felt` is a number in some and a text, `"85"`, in `q4`. **(b)** `JSON` sorts as
+text. **(c)** `avg` has no version for `JSON`. **(d)** $4$ and $5$. **(e)** $573.8$, and `q2` with $1600$. **(f)**
+`q3` has `NULL` and `q4` has $85$: the type is decided at the write, by the table's definition.
+
+**(a)** The file has no schema: `read_json` guesses one from a sample of the documents
+([section 4 of the concept page](l18_concept_document_model.qmd#c4-guess)), as `read_csv` guesses types (Lesson 10).
+It reads `felt` as `460`, `1600` and `150` in three documents and as the text `"85"` in `q4`. No one number type holds
+a text, so DuckDB keeps the field as `JSON`, each value as the document wrote it
+([Three more things, on the concept page](l18_concept_document_model.qmd#to-read-later)).
+
+**(b)** A `JSON` value sorts by its text, character by character, as words do: `460` comes after `1600`, since 4
+comes after 1. The largest text is `460`, so `q1` comes first. `q4`'s value is the text `"85"`, its quotation marks
+included, and `"` comes before every digit, so it is the smallest text, below `150`. `q2`'s 1600 is the largest number, but the column holds
+no numbers.
+
+**(c)** `avg` averages numbers, and `felt` is `JSON`: DuckDB finds no `avg` for that type and refuses the query, as
+its message says, instead of guessing a conversion.
+
+**(d)** `count(felt)` counts the rows where `felt` is not `NULL` (Lesson 12). `q3` has no `felt` field, and a field
+the sample holds reads `NULL` in a document that lacks it, with no error: `count(felt)` is 4, and `count(*)` counts
+the 5 rows.
+
+**(e)** With `CAST(felt AS INTEGER)`, `"85"` becomes the number 85, and the numbers compare and average as numbers:
+
+```sql
+SELECT round(avg(CAST(felt AS INTEGER)), 1) AS average
+FROM read_json('feed.json')
+```
+
+```sql
+SELECT id, CAST(felt AS INTEGER) AS felt
+FROM read_json('feed.json')
+ORDER BY CAST(felt AS INTEGER) DESC
+LIMIT 1
+```
+
+The first gives `573.8`; the second `q2  1600`. `avg` leaves out `q3`'s `NULL`, so it divides by 4:
+
+$$
+\begin{aligned}
+\frac{460 + 1600 + 85 + 150}{4} &= 573.75 \\[6pt]
+&\approx 573.8
+\end{aligned}
+$$
+
+**(f)** `quakes` holds `q3  NULL` and `q4  85`. Its definition is checked at the write: `felt INTEGER` converts
+`q4`'s `"85"` to 85 once, as the row is written, and from then on every query reads an integer. `q3`'s `felt` is
+`NULL`, which the column allows, since it is not `NOT NULL`. This is schema-on-write: had a document's `felt` been a
+text that is no number, the `INSERT` would have been refused, and none of its rows written
+([section 4 of the concept page](l18_concept_document_model.qmd#c4-schema)).
+
+Two mistakes to avoid. Reading the answer to (b) as the numbers' order: `ORDER BY` on a `JSON` column orders texts. And
+taking `q3`'s missing `felt` for an error: the reader gives it `NULL`, and the answers go on without a word.
+[Step 5 of the lab](l18_lab_document_model.md#step-5-a-field-renamed) meets the same thing on the shop's orders.
+:::
+
+#### Exercise 7 (Advanced)
+
+True or false? For each claim, give the number or the result that decides it on the case named, and if it is false,
+the true statement.
+
+**(1)** After `unnest(enrollments)`, `count(*)` counts the documents (on `student_docs`).
+
+**(2)** `enrollments[0]` is the first element (student 101's).
+
+**(3)** A field that no document has reads `NULL`: `SELECT id, depth FROM read_json('feed.json')`, on the feed.
+
+**(4)** A field that a document lacks reads `NULL` in it: `SELECT id, felt FROM read_json('feed.json') WHERE id =
+'q3'`.
+
+**(5)** One document with `felt` as a text leaves `felt` a number in the rest of the feed.
+
+**(6)** After `unnest(enrollments)`, `count(DISTINCT student_id)` counts the students with at least one enrollment
+(on `student_docs`).
+
+::: {.solucion}
+**Answer:** **(1)** False. **(2)** False. **(3)** False. **(4)** True. **(5)** False. **(6)** True.
+
+On `student_docs`, `unnest(enrollments)` gives 8 rows; there are 5 documents, `count(DISTINCT student_id)` gives 4,
+and 4 documents have an element.
+
+**(1)** False: `count(*)` counts 8 rows, not the 5 documents. `unnest` gives a row for each element, and 105's `[]`
+gives none. After `unnest`, `count(*)` counts the elements.
+
+**(2)** False: `enrollments[0]` is `NULL` (Exercise 5 (a)). Positions are counted from 1, so the first element is
+`enrollments[1]`.
+
+**(3)** False: the query is refused, at the read.
+
+~~~text
+Binder Error: Referenced column "depth" not found in FROM clause!
+~~~
+
+No document of the feed has `depth`, so the guessed schema has no such column, and asking for it is refused. A field
+that no document of the sample holds is not read at all.
+
+**(4)** True: it gives `q3  NULL`. The guessed schema holds `felt`, from the other documents, and `q3` lacks it.
+
+**(5)** False: `felt`'s type is the column's, one for every document, and it is `JSON` (Exercise 6 (a)), `q1`'s
+`460` included. One text makes the whole field `JSON`.
+
+**(6)** True: a student with an element gives at least one row, and 105, with none, gives no row. `count(DISTINCT
+student_id)` counts the 4 students with an enrollment.
+
+Claims (1) and (3) stretch a true rule. Rows after `unnest` are elements, not documents. And "a missing field reads
+`NULL`" holds for a field the guessed schema has; a field nobody has is not in it. Claim (5) takes a type for each
+document's, but a type belongs to the field.
+:::
+
+## Embed or reference
+
+#### Exercise 8 (Advanced)
+
+A recipe site keeps its recipes as documents, in `recipes`.
+
+- A recipe has 4 to 15 ingredients, each with an amount and the ingredient's nutrition per 100 g. A dietitian
+  corrects an ingredient's nutrition from time to time, for all the recipes that use it.
+- A recipe shows its author's display name, which authors change.
+- Readers write reviews. A popular recipe has 3,000 reviews of about 400 bytes each: 1.2 MB if they were all embedded
+  in it. The site shows them ten at a time, newest first, and the recipe's page shows their average and the three
+  newest.
+
+**(a)** For the ingredients, their nutrition, the author's name and the reviews: embed, reference, or keep a bounded
+copy? Justify each choice by how the data is read and written.
+
+**(b)** The site starts printing cookbooks, whose nutrition must stay as it was published. What changes?
+
+**(c)** Each recipe is shown and edited whole, and some have a variation or a video that others lack. The nutrition
+values are corrected by the dietitian and asked about across all the ingredients (the 20 highest in sodium, say), and
+each is a number. For the recipes, and for the nutrition values: documents or tables, and why?
+
+::: {.solucion}
+**Answer:** **(a)** Embed the ingredients; reference the nutrition; reference the author, or keep the name as a copy
+rewritten when the author changes it; reference the reviews, with a bounded copy of the three newest and the average
+in the recipe. **(b)** The printed nutrition is a value of its moment: copy it into the edition, where it stays.
+**(c)** The recipes as documents; the nutrition values in a table.
+
+**(a)** Choose by how the data is read and written
+([section 3 of the concept page](l18_concept_document_model.qmd#c3-choose)).
+
+- **Ingredients: embed.** Each recipe owns its list, it is read with the recipe, and it stays bounded, at most 15
+  elements. Each element holds the amount and the ingredient's key.
+- **Nutrition: reference.** An ingredient's nutrition is shared by every recipe that uses it, and the dietitian
+  corrects it. Embedded, it would be a copy in each of those recipes (Lesson 5), and each correction would have to
+  reach every one of them; a recipe it missed would show the old values. Referenced by the ingredient's key, it is
+  corrected once.
+- **Author's name: reference** by the author's key, read with the author. A copy of the name in each recipe saves
+  that read, but every change of name must rewrite all the author's recipes.
+- **Reviews: reference.** They grow without bound, and the site reads them ten at a time, so each review is its own
+  document with the recipe's key. Embedded, the recipe would carry 1.2 MB, read whole each time its page is shown,
+  and still growing. What the recipe's page needs is small and bounded: keep the average and the three newest in the
+  recipe, a copy updated with each new review.
+
+**(b)** A cookbook's nutrition is like Lesson 6's price paid: a value recorded with an event, as it was at that
+moment. Copy it into the edition. It is no stale copy to update: when the dietitian corrects the ingredient, the
+recipes read the new values and the printed edition keeps the old ones, as it should.
+
+**(c)** Documents fit an object read and written whole, whose shape may vary; tables fit facts that many rows share,
+asked about in many ways, with rules checked at each write
+([section 3 of the concept page](l18_concept_document_model.qmd#c3-choose)).
+
+- **Recipes: documents.** A recipe is shown and edited whole, its ingredients inside it, and its shape varies: a
+  variation or a video is a field that some recipes have and others do not.
+- **Nutrition values: a table.** An ingredient's values are shared by every recipe that uses it and corrected in one
+  place, and the 20 highest in sodium is a question across all the ingredients, one column sorted. A table's column
+  of numbers keeps no text: each value is converted to a number at the write, or refused. A file of documents takes
+  a text there too, and leaves it for a reader to find, as the feed's `felt` did in Exercise 6.
+
+Three mistakes to avoid. Embedding every review makes the recipe grow with each one. Copying the nutrition into
+each recipe leaves it stale wherever a correction does not reach. And keeping all of it in documents leaves the
+nutrition values, shared and asked about in many ways, with no check at the write. [Exercise 1 of the lab](l18_lab_document_model.md#exercise-1-a-customers-orders-in-her-document)
+asks the same question about a customer's orders.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"`enrollments[1].course_code = 'COMP4098'` finds the students who take COMP4098."
+
+```sql
+SELECT student_id FROM student_docs
+WHERE enrollments[1].course_code = 'COMP4098'
+```
+
+This gives 0 rows. Incorrect: `enrollments[1]` is the first element only. COMP4098's section, 13, is no student's
+first: 101 and 102 take it, as their last element.
+
+Unnest the array and filter every element:
+
+```sql
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs)
+SELECT student_id FROM e
+WHERE x.course_code = 'COMP4098'
+ORDER BY student_id
+```
+
+~~~text
+student_id
+101
+102
+~~~
+:::
+
+::: {.error-comun}
+"`len(enrollments) = 0` finds every document with no element." Exercise 4 (b) found 105 so, since her array is `[]`.
+Beside her, take a student 106 whose `enrollments` is `NULL`. The query below writes the two rows in place: `VALUES`
+lists them, `AS t(student_id, enrollments)` names the small table and its columns, and `CAST([] AS INTEGER[])` is an
+empty array of integers:
+
+```sql
+SELECT student_id, len(enrollments) AS n_enrollments,
+       len(enrollments) = 0 AS no_element
+FROM (VALUES (105, CAST([] AS INTEGER[])), (106, NULL)) AS t(student_id, enrollments)
+```
+
+~~~text
+student_id  n_enrollments  no_element
+105         0              true
+106         NULL           NULL
+~~~
+
+Incorrect: a `NULL` array's `len` is `NULL`, not 0, so `WHERE len(enrollments) = 0` keeps 105 and drops 106. Neither
+array has an element: `unnest` gives 0 rows from the two.
+
+Test `IS NULL` too:
+
+```sql
+SELECT student_id
+FROM (VALUES (105, CAST([] AS INTEGER[])), (106, NULL)) AS t(student_id, enrollments)
+WHERE len(enrollments) = 0 OR enrollments IS NULL
+```
+
+~~~text
+student_id
+105
+106
+~~~
+:::
+
+::: {.error-comun}
+"After `unnest`, `avg(x.grade)` is the average of the students' averages."
+
+```sql
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs)
+SELECT round(avg(x.grade), 2) AS average FROM e
+```
+
+This gives `3.13`. Incorrect: after `unnest`, each element weighs one, so student 101, with three grades, counts three
+times, and 103, with one, once. It is the average of the 8 grades.
+
+Take each student's average first, then average those:
+
+```sql
+WITH e AS (SELECT student_id, unnest(enrollments) AS x FROM student_docs),
+     s AS (SELECT student_id, avg(x.grade) AS average FROM e GROUP BY student_id)
+SELECT round(avg(average), 2) AS average FROM s
+```
+
+This gives `3.21`, the average of the 4 students' averages.
+:::
