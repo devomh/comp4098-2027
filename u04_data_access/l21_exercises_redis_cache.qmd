@@ -1,0 +1,542 @@
+---
+title: "Redis Concepts and Practice: exercises"
+unit: "IV"
+lesson: 21
+type: exercises
+tags: [Redis, redis-py, key-value store, expiry, hash, set, sorted set, cache, cache-aside]
+difficulty: intermediate
+---
+
+# Redis Concepts and Practice: exercises
+
+> **Concept page:** [Redis Concepts and Practice: Keys, Values and a Cache in Front of the Database](l21_concept_redis_cache.qmd).
+> Read it first. The [lab](l21_lab_redis_cache.md) runs the same calls and a cache on the university's sections.
+
+Try each exercise before you open its solution. Everything here is worked by hand: Redis does not run in the page.
+Every call is written as the lab writes it, from Python with redis-py, on a client `r` made with
+`decode_responses=True`, and every reply is shown as Python prints it.
+
+## Keys and values
+
+A small shop sells five products. Its database holds, for each one, the name, the price in dollars, the units in stock
+and the units sold so far:
+
+| product | name | price | stock | units sold |
+|---:|:---|---:|---:|---:|
+| 3 | Pencil | 0.50 | 40 | 30 |
+| 8 | Notebook | 2.75 | 12 | 12 |
+| 12 | Ruler | 1.25 | 25 | 12 |
+| 15 | Glue | 1.80 | 0 | 7 |
+| 21 | Backpack | 24.99 | 3 | 5 |
+
+and the customers who bought each one:
+
+| product | customers |
+|--------:|:---------------------------------------------------------------------|
+| 3 | 101, 102, 104 |
+| 8 | 102, 103 |
+| 12 | 103, 104 |
+| 15 | 101 |
+| 21 | 101, 104 |
+
+On Redis the shop uses these keys: `product:{id}:stock` and `product:{id}:price` (one value each), `product:{id}:views`
+(a counter of page views), `product:21` (a hash with the backpack's name, price and stock), `product:{id}:buyers` (a set
+of customer ids) and `sold` (a sorted set: each product a member, its units sold the score).
+
+#### Exercise 1 (Basic)
+
+The server starts empty, and the calls run one right after another, so no time passes between them.
+
+**(a)** Give the reply of each call, in order:
+
+| # | call |
+|---:|:-------------------------------------------------------------------------|
+| 1 | `r.set("product:8:stock", 12)` |
+| 2 | `r.get("product:8:stock")` |
+| 3 | `r.decr("product:8:stock")` |
+| 4 | `r.incr("product:8:stock")` |
+| 5 | `r.get("product:9:stock")` |
+| 6 | `r.incr("product:9:views")` |
+| 7 | `r.set("product:8:price", 2.75, ex=600)` |
+| 8 | `r.ttl("product:8:price")` |
+| 9 | `r.ttl("product:8:stock")` |
+| 10 | `r.set("product:8:price", 2.50)` |
+| 11 | `r.ttl("product:8:price")` |
+| 12 | `r.delete("product:8:stock")` |
+| 13 | `r.ttl("product:8:stock")` |
+
+**(b)** Suppose the tenth call had not run. What would `r.ttl("product:8:price")` return 100 seconds after the seventh
+call? And 700 seconds after it?
+
+::: {.solucion}
+**Answer:** (a) `True`, `'12'`, `11`, `12`, `None`, `1`, `True`, `600`, `-1`, `True`, `-1`, `1`, `-2`. (b)
+`500`, then `-2`.
+
+**(a)** Call by call
+([section 1 of the concept page](l21_concept_redis_cache.qmd#c1-keys) and its
+[expiry](l21_concept_redis_cache.qmd#c1-expire)):
+
+| # | call | reply | why |
+|-:|:----------|:-|:------|
+| 1 | `r.set("product:8:stock", 12)` | `True` | the value is stored |
+| 2 | `r.get("product:8:stock")` | `'12'` | a value comes back as text |
+| 3 | `r.decr("product:8:stock")` | `11` | the new number, a whole number |
+| 4 | `r.incr("product:8:stock")` | `12` | the new number |
+| 5 | `r.get("product:9:stock")` | `None` | no such key |
+| 6 | `r.incr("product:9:views")` | `1` | a missing key counts as 0 |
+| 7 | `r.set("product:8:price", 2.75, ex=600)` | `True` | stored, with an expiry |
+| 8 | `r.ttl("product:8:price")` | `600` | no time has passed |
+| 9 | `r.ttl("product:8:stock")` | `-1` | set with no expiry |
+| 10 | `r.set("product:8:price", 2.50)` | `True` | the value is replaced |
+| 11 | `r.ttl("product:8:price")` | `-1` | the plain `set` removed the expiry |
+| 12 | `r.delete("product:8:stock")` | `1` | one key removed |
+| 13 | `r.ttl("product:8:stock")` | `-2` | the key is not there |
+
+Calls 2 and 4 hold the same number of notebooks, but `get` returns the text `'12'` and `incr` the number `12`: to do
+arithmetic on what `get` returns, write `int(r.get("product:8:stock"))`. Call 11 is not `600`: a `set` without `ex=`
+leaves the key with no expiry, whatever it had before. Call 13 is not `-1`: `-1` is a key that is there with no expiry,
+and `-2` a key that is not there.
+
+**(b)** Without the tenth call, the price keeps the expiry of the seventh: 100 seconds later
+$600 - 100 = 500$ seconds are left, so `500`. The key is gone 600 seconds after the seventh call, as if deleted, so 700
+seconds after it `r.ttl` returns `-2`, and `r.get("product:8:price")` would return `None`.
+:::
+
+#### Exercise 2 (Intermediate)
+
+A new server holds the shop as these calls put it there (none of Exercise 1's keys are on it):
+
+```python
+r.hset("product:21", mapping={"name": "Backpack", "price": 24.99, "stock": 3})
+r.sadd("product:3:buyers", 101, 102, 104)
+r.sadd("product:8:buyers", 102, 103)
+r.sadd("product:12:buyers", 103, 104)
+r.sadd("product:15:buyers", 101)
+r.sadd("product:21:buyers", 101, 104)
+r.zadd("sold", {"3": 30, "8": 12, "12": 12, "15": 7, "21": 5})
+for product, stock in [(3, 40), (8, 12), (12, 25), (15, 0), (21, 3)]:
+    r.set(f"product:{product}:stock", stock)
+```
+
+Write each call and its reply.
+
+**(a)** The backpack's price, from the hash `product:21`. Then one backpack is sold: take 1 from the hash's field
+`stock` with `hincrby`.
+
+**(b)** The customers who bought both product 3 and product 21.
+
+**(c)** The two products with the most units sold, with their units.
+
+**(d)** The products with no stock. Which call answers it, and what does each way of answering cost?
+
+::: {.solucion}
+**Answer:** (a) `'24.99'`, then `2`; (b) `['101', '104']`; (c) `[('3', 30.0), ('8', 12.0)]`; (d) no key answers it:
+reading the five stock keys gives `['15']`, or a set kept by the program at each change of stock.
+
+| part | call | reply |
+|:-|:----------------------------------|:------------|
+| (a) | `r.hget("product:21", "price")` | `'24.99'` |
+| (a) | `r.hincrby("product:21", "stock", -1)` | `2` |
+| (b) | `sorted(r.sinter("product:3:buyers", "product:21:buyers"))` | `['101', '104']` |
+| (c) | `r.zrange("sold", 0, 1, desc=True, withscores=True)` | `[('3', 30.0), ('8', 12.0)]` |
+
+**(a)** A hash's field comes back as text, as a plain value does, so the price is `'24.99'`. `hincrby` changes one field
+alone and returns its new number, $3 - 1 = 2$. The key `product:21:stock` still holds 3: a second copy of the
+backpack's stock, which the sale did not change, the same problem as the set kept for (d).
+
+**(b)** `sinter` gives the members both sets hold. A set keeps no order, so the reply is sorted to print it the same
+way each time; the members are text, as `get` and `hget` return text.
+
+**(c)** Positions count from 0 and the stop is included, so `0, 1` is the first two. With `desc=True` the largest score
+comes first: product 3, with 30. Products 8 and 12 are tied at 12, and members with the same score are ordered by their
+text, where `'12'` comes before `'8'` (its first character, `1`, comes before `8`). `desc=True` reverses that order
+too, so `'8'` comes before `'12'`, and the second product is 8, not 12
+([section 1 of the concept page](l21_concept_redis_cache.qmd#c1-structures)).
+
+**(d)** The question is about values, and Redis answers by key: no call such as `r.get("out of stock")` answers it,
+since no key was made for it ([section 2 of the concept page](l21_concept_redis_cache.qmd#c2-question)). Two ways:
+
+- read every stock key:
+
+  ```python
+  empty = sorted(k.split(":")[1] for k in r.scan_iter("product:*:stock")
+                 if int(r.get(k)) == 0)
+  ```
+
+  The pattern matches the five `product:{id}:stock` keys (the hash `product:21` does not match it, nor do the
+  `buyers` sets), and the program reads each one: `empty` is `['15']`. It costs one read for each product, and the
+  shop with a thousand products pays a thousand reads to find one empty shelf;
+- keep a set of the products with no stock, and read it with one call. Then every change of stock must also add the
+  product to that set or remove it: a second copy of the answer, which each write must keep right.
+:::
+
+## A cache
+
+#### Exercise 3 (Basic)
+
+A function `cached_price(product)` reads the price with cache-aside: it asks Redis for `product:{id}:price` first; on a
+hit it uses the copy; on a miss it reads the price from the database and stores it with `ex=60`. The server starts
+empty, and these eight requests arrive, at t seconds:
+
+| t (seconds) | 0 | 10 | 20 | 50 | 65 | 72 | 75 | 80 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| product | 3 | 8 | 3 | 3 | 3 | 8 | 8 | 3 |
+
+**(a)** Is each request a hit or a miss? How many misses and hits are there, and what is the hit rate?
+
+**(b)** The same, if `cached_price` stored the price with no expiry.
+
+::: {.solucion}
+**Answer:** (a) miss, miss, hit, hit, miss, miss, hit, hit: 4 misses, 4 hits, a hit rate of 0.5. (b) 2 misses, 6 hits,
+a hit rate of 0.75.
+
+**(a)** A key stored with `ex=60` is gone 60 seconds after its `set`
+([section 3 of the concept page](l21_concept_redis_cache.qmd#c3-aside)):
+
+| t (seconds) | request | hit or miss | answer shown |
+|---:|:---|:---|---:|
+| 0 | product 3 | miss | 0.50 |
+| 10 | product 8 | miss | 2.75 |
+| 20 | product 3 | hit | 0.50 |
+| 50 | product 3 | hit | 0.50 |
+| 65 | product 3 | miss | 0.50 |
+| 72 | product 8 | miss | 2.75 |
+| 75 | product 8 | hit | 2.75 |
+| 80 | product 3 | hit | 0.50 |
+
+- t = 0 and 10: the server is empty, two misses; product 3's key is stored until 60, product 8's until 70.
+- t = 20 and 50: product 3's key is still there, two hits. A hit reads the key and leaves its expiry as it was.
+- t = 65: product 3's key went at 60, a miss; it is stored again, until 125.
+- t = 72: product 8's key went at 70, a miss; stored again, until 132.
+- t = 75 and 80: both keys are there, two hits.
+
+That is 4 misses and 4 hits, and the hit rate, the hits over the lookups, is $4/8 = 0.5$.
+
+**(b)** With no expiry a stored key stays: only the first request for each product misses, at t = 0 and t = 10. That
+is 2 misses and 6 hits, a hit rate of $6/8 = 0.75$.
+:::
+
+#### Exercise 4 (Intermediate)
+
+The shop's database is the dictionary `PRICES`:
+
+```python
+PRICES = {3: 0.50, 8: 2.75, 12: 1.25, 15: 1.80, 21: 24.99}
+```
+
+**(a)** Write `cached_price(product)`, cache-aside with an expiry of 60 s, and `set_price(product, price)`, which
+changes the price in `PRICES` and deletes the product's key.
+
+**(b)** The server starts empty. Product 21's price is read at t = 0, 10, 30 and 75 seconds, and `set_price(21, 19.99)`
+runs at t = 5. Give each read's hit or miss and the price it shows; then the same if `set_price` lacked the delete.
+
+::: {.solucion}
+**Answer:** (a) the two functions below. (b) With the delete: miss 24.99, miss 19.99, hit 19.99, miss 19.99. Without
+it: miss 24.99, hit 24.99, hit 24.99, miss 19.99, two old prices.
+
+**(a)**
+
+```python
+def cached_price(product):
+    key = f"product:{product}:price"
+    value = r.get(key)
+    if value is not None:
+        return float(value)
+    price = PRICES[product]
+    r.set(key, price, ex=60)
+    return price
+
+
+def set_price(product, price):
+    PRICES[product] = price
+    r.delete(f"product:{product}:price")
+```
+
+The delete comes after the change, as in [Step 5 of the lab](l21_lab_redis_cache.md#step-5-the-last-seat-cached).
+
+**(b)** With the delete:
+
+| t (seconds) | request | hit or miss | answer shown |
+|---:|:---|:---|---:|
+| 0 | read 21 | miss | 24.99 |
+| 5 | `set_price(21, 19.99)` | (a write) | |
+| 10 | read 21 | miss | 19.99 |
+| 30 | read 21 | hit | 19.99 |
+| 75 | read 21 | miss | 19.99 |
+
+The delete at t = 5 makes the read at 10 a miss, which reads the new price from `PRICES` and stores it until 70; at 75
+that key is gone, a miss again.
+
+Without the delete:
+
+| t (seconds) | request | hit or miss | answer shown |
+|---:|:---|:---|---:|
+| 0 | read 21 | miss | 24.99 |
+| 5 | `set_price(21, 19.99)` | (a write) | |
+| 10 | read 21 | hit | 24.99 |
+| 30 | read 21 | hit | 24.99 |
+| 75 | read 21 | miss | 19.99 |
+
+The key stored at t = 0 still holds 24.99 until 60, so the reads at 10 and 30 show the old price, with no error. Only the
+expiry ends it: at 75 the key is gone, and the miss reads 19.99.
+:::
+
+::: {.error-comun}
+Two other ways to write `set_price`:
+
+```python
+def set_price(product, price):
+    r.delete(f"product:{product}:price")
+    PRICES[product] = price
+```
+
+Incorrect: the delete before the change. A read that comes between the two lines misses, reads the old price from
+`PRICES` and stores it again, and that old price shows for up to 60 s.
+
+```python
+def set_price(product, price):
+    PRICES[product] = price
+    r.set(f"product:{product}:price", price)
+```
+
+Incorrect: this shows the new price, but the plain `set` leaves the key with no expiry. If the price is ever changed
+without `set_price`, nothing bounds how long the old one shows. Change `PRICES` first, then delete the key, as in (a).
+:::
+
+## What went wrong
+
+#### Exercise 5 (Intermediate)
+
+Each cache below gives a wrong or an old answer. Give the cause and the fix of each.
+
+**(a)** The shop caches prices with `r.set(key, price, ex=600)` on a miss. Each morning a job runs
+`r.set(key, price)` on the ten most viewed products, so their pages start with a hit. A price changed in the database at
+noon still shows its old value at 2 p.m.
+
+**(b)** Every product page shows the pencil's price. The read function stores each price under `key = "price"`.
+
+**(c)** A restock rule, `if r.get("product:12:stock") < "5":`, orders rulers while 12 are in stock.
+
+**(d)** Two clerks each sell a notebook at the same moment. Each runs `n = int(r.get(k))`, then `r.set(k, n - 1)`, with
+`k = "product:8:stock"`, which holds 12.
+
+::: {.solucion}
+**Answer:** (a) the job's plain `set` removed the expiry; (b) the key leaves out the product; (c) text compared with
+text; (d) one sale lost, the stock left at 11 instead of 10: use `decr`.
+
+**(a)** The job's `r.set(key, price)` has no `ex=`, so it removed the expiry the miss had given: the ten keys stay until
+deleted ([section 1 of the concept page](l21_concept_redis_cache.qmd#c1-expire)). The expiry's length is not the cause:
+with `ex=600` the old price would have gone 10 minutes after it was stored. Fix: `ex=600` in the job's `set` too, or,
+better, a delete of the key where the price changes, with the expiry as the bound for a delete that is missed.
+
+**(b)** The key is the question, and `"price"` leaves out the product: the first price stored, the pencil's, answers
+every product until it expires. Fix: `key = f"product:{product}:price"`.
+
+**(c)** `r.get` returns text, `'12'`, and `'12' < "5"` compares text character by character: `'1'` comes before `'5'`,
+so it is `True`. Redis holds the right count; the comparison is wrong. Fix: `if int(r.get("product:12:stock")) < 5:`.
+
+**(d)** Both clerks read 12, and both write 11: the second `set` puts back the same 11, and one sale is lost. Redis
+lost no write; each `set` did what it says. Fix: `r.decr(k)`, which reads and changes the value in one command that no
+other client's command splits; two `decr` leave 10.
+:::
+
+#### Exercise 6 (Intermediate)
+
+True or false? Give the reason.
+
+**(1)** `r.get(k)` returns the number 12 for a key set with `r.set(k, 12)`.
+
+**(2)** `incr` on a key set with `ex=60` keeps its expiry.
+
+**(3)** A plain `set` on a key that has an expiry keeps it.
+
+**(4)** With no expiry, no delete, no key dropped by the server and one request at a time, a cache that starts empty and
+stores every answer misses once for each distinct key.
+
+**(5)** Deleting the key right after each write to the database means the cache never shows an old answer.
+
+**(6)** `zrange(..., desc=True)` lists tied members with the larger number first.
+
+::: {.solucion}
+**Answer:** (1) false; (2) true; (3) false; (4) true; (5) false; (6) false.
+
+**(1)** False. It returns the text `'12'`; `int(r.get(k))` gives the number.
+
+**(2)** True. `incr` changes the value, not the key's expiry: `ttl` goes on counting down from where it was.
+
+**(3)** False. A plain `set` removes the expiry: `ttl` then returns `-1`, and the key stays until deleted or given an
+expiry again.
+
+**(4)** True. Each key's first request misses and stores the answer, and with nothing to remove it every later request
+for that key is a hit, as in Exercise 3 (b). Each condition counts: a server that drops keys when its memory fills, or
+two requests for one key at once, would add misses.
+
+**(5)** False. A slower read can undo the delete: it misses before the write, reads the old answer from the database,
+and stores it after the delete. The old answer then shows until its key expires
+([Three more things on the concept page](l21_concept_redis_cache.qmd#to-read-later)).
+
+**(6)** False. Tied members are ordered by their text, and `desc=True` reverses that order. For members `'9'` and `'10'`,
+both with score 4, the reply is `['9', '10']`: `'10'` comes before `'9'` as text, and reversed, `'9'` comes first, the
+smaller number.
+:::
+
+## What to cache
+
+#### Exercise 7 (Advanced)
+
+FoodGo, a delivery app in Humacao, reads these pieces of data. For each one, decide whether to cache it, its expiry, and
+whether each write deletes its key, and say why.
+
+**(a)** A restaurant's menu, and **(b)** a dish's "available" flag, which the kitchen's tablet sets through the app.
+Their reads and writes a day:
+
+| data | reads a day | writes a day |
+|:---|---:|---:|
+| menu | 40,000 | 1 |
+| available | 40,000 | 30 |
+
+**(c)** A driver's position, written every 5 s and read every 5 s by one customer.
+
+**(d)** An order's payment.
+
+Then:
+
+**(e)** The restaurant chain's own program, which does not know the cache, changes the menu. What changes in (a)?
+
+**(f)** A dish shown available after it ran out costs one refused order. Does (b) still hold?
+
+::: {.solucion}
+**Answer:** (a) cached, a long expiry, a delete at each change; (b) cached, a delete at each change, a short
+expiry; (c) not cached; (d) from the database, never the cache; (e) the menu's expiry is chosen by how long an old
+menu may show; (f) yes, the choice in (b) holds, since the order is checked against the database.
+
+**(a)** The menu is read 40,000 times for each write. Cached with an expiry of a day or more and deleted at its one
+write, it misses once a day, at the first read after the write, and the other reads are hits: the cache saves almost
+every database query. A write that changes the answer deletes its key
+([section 3 of the concept page](l21_concept_redis_cache.qmd#c3-old)). The course title of
+[section 4](l21_concept_redis_cache.qmd#c4-choose) gets no delete at an enrollment only because an enrollment does not
+change it; the menu's one write, which the app makes itself, does change the menu, so it deletes the key. The delete adds at most one miss a day; without it, an old menu would show
+dishes and prices that are gone. The long expiry only bounds an old menu if a delete is missed.
+
+**(b)** The flag is read 40,000 times for 30 writes, about 1,333 reads for each write: still worth caching. Each write
+deletes the key, so the next read is a miss that reads the new flag; a short expiry bounds what a missed delete, or a
+slow reader, leaves.
+
+**(c)** One read for each write: each copy would be deleted before it was read a second time, so every read would be
+a miss, which costs more than asking the database alone. Read the position from the database.
+
+**(d)** A payment is a decision, and the database decides it: its own rows hold the rule. A copy in the cache may be
+old, and an old answer here charges twice or not at all. Read and write it in the database only.
+
+**(e)** That program's writes delete no key, so (a)'s delete no longer covers every change. The expiry is then what
+bounds an old menu: choose it by how long a customer may see last week's prices, a shorter one than in (a).
+
+**(f)** Yes. The page may show the old flag until its key is deleted or expires, but the order is checked against the
+database when it is placed, as [Step 5 of the lab](l21_lab_redis_cache.md#step-5-the-last-seat-cached) checks an
+enrollment, and the database refuses it. An old flag costs one refused order, bounded by the short expiry; the database
+keeps the decision.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+A reply read as a number (Exercise 1, Exercise 5 (c)):
+
+```python
+if r.get("product:12:stock") < "5":
+```
+
+Incorrect: `r.get` returns text, and text is compared character by character, so `'12' < "5"` is `True`. Turn the reply
+into a number first:
+
+```python
+if int(r.get("product:12:stock")) < 5:
+```
+:::
+
+::: {.error-comun}
+An expiry removed by a plain `set` (Exercise 1, Exercise 5 (a)):
+
+```python
+r.set("product:8:price", 2.75, ex=600)
+r.set("product:8:price", 2.50)
+```
+
+Incorrect: the second `set` has no `ex=`, so it removes the expiry, and `r.ttl` returns `-1`: the key stays until
+deleted. Give the expiry again on every `set` of a cached key:
+
+```python
+r.set("product:8:price", 2.50, ex=600)
+```
+:::
+
+::: {.error-comun}
+The expiry counted from the last hit (Exercise 3). Product 3's key is stored at t = 0 with `ex=60` and read at 20 and 50.
+Counted from the hit at 50, it would last until 110, and the request at 65 would be a hit.
+
+Incorrect: a hit reads the key and leaves its expiry as it was. The expiry counts from the `set`, so the key goes at 60,
+and the request at 65 is a miss.
+:::
+
+::: {.error-comun}
+Ties read by number (Exercise 2 (c), Exercise 6):
+
+```python
+r.zrange("sold", 0, 1, desc=True)
+```
+
+Incorrect: reading it as `['3', '12']`, the larger number first. Members with the same score are ordered by their text,
+and `desc=True` reverses that order: the reply is `['3', '8']`. When ties must come in another order, sort them in Python.
+:::
+
+::: {.error-comun}
+A key that leaves out part of the question (Exercise 5 (b)):
+
+```python
+key = "price"
+```
+
+Incorrect: every product's price is stored under one key, and the first one stored answers them all. The key names
+everything the answer depends on:
+
+```python
+key = f"product:{product}:price"
+```
+:::
+
+::: {.error-comun}
+A counter read, then set (Exercise 5 (d)):
+
+```python
+n = int(r.get("product:8:stock"))
+r.set("product:8:stock", n - 1)
+```
+
+Incorrect: another client can read the same value between the two calls, and two sales then leave the stock one too
+high. Change the counter in one command, which no other client's command splits:
+
+```python
+r.decr("product:8:stock")
+```
+:::
+
+::: {.error-comun}
+A delete that a slow reader undoes (Exercise 6 (5)). In order:
+
+1. a read of product 21 misses and reads 24.99 from the database;
+2. `set_price(21, 19.99)` changes the database and deletes the key;
+3. the first read, slower, stores 24.99 with `ex=60`.
+
+Incorrect: "the key was deleted after the write, so the cache is right". The old price is stored after the delete, and
+shows until the key expires. The expiry is what bounds it: keep one on every cached key, even with a delete at each
+write.
+:::
+
+::: {.error-comun}
+A decision taken on the cache (Exercise 7 (d)): checking a payment, or the last unit of a product, against a copy in
+Redis.
+
+Incorrect: the copy may be old, with no error, and Redis checks no rule on a value. The database decides: its own count
+holds the rule, as in [Step 5 of the lab](l21_lab_redis_cache.md#step-5-the-last-seat-cached), where the database refuses
+the enrollment the cache's count would have allowed. Use the cache to show an answer, never to decide one.
+:::

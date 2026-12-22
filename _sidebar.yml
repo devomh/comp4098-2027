@@ -130,3 +130,11 @@ website:
         href: u03_nosql/l20_exercises_mongodb_aggregation.qmd
       - text: <span class="nav-lnum">L20 · </span>Lab
         href: u03_nosql/l20_lab_mongodb_aggregation.md
+    - section: Unit IV — Security and Data Access (L21)
+      contents:
+      - text: 'L21 · Redis: keys and a cache'
+        href: u04_data_access/l21_concept_redis_cache.qmd
+      - text: <span class="nav-lnum">L21 · </span>Exercises
+        href: u04_data_access/l21_exercises_redis_cache.qmd
+      - text: <span class="nav-lnum">L21 · </span>Lab
+        href: u04_data_access/l21_lab_redis_cache.md
