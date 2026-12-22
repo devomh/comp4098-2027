@@ -1,0 +1,755 @@
+---
+title: "Data Security and Connectivity: exercises"
+unit: "IV"
+lesson: 22
+type: exercises
+tags: [SQL injection, parameters, psycopg2, connection string, environment variables, dotenv, gitignore, roles, GRANT, PostgreSQL]
+difficulty: intermediate
+---
+
+# Data Security and Connectivity: exercises
+
+> **Concept page:** [Data Security and Connectivity: SQL Injection, Parameters and Credentials](l22_concept_data_security.qmd).
+> Read it first. The [lab](l22_lab_data_security.md) runs the same attacks and fixes on the university's portal.
+
+Try each exercise before you open its solution. Everything here is worked by hand: PostgreSQL does not run in the page.
+Each solution shows the SQL that reaches the server, then what comes back: the rows as a small table with their count,
+or a refusal's first line as the server prints it, or, after a change, the server's answer. A long statement is broken
+into lines to fit; the server receives it on one line. Where a query has no `ORDER BY`, the server may return its rows in
+any order: they are listed here by their first column.
+
+## What an input does
+
+Exercises 1 to 6 use a small shop's database. Each one starts from these two tables, as they are here.
+
+`customers (customer_id INTEGER PRIMARY KEY, name TEXT, town TEXT, email TEXT)`:
+
+| customer_id | name | town | email |
+|---:|:--|:--|:--|
+| 1 | Nilda Ortiz | Humacao | nilda@shop.example |
+| 2 | Liam O'Neill | Yabucoa | liam@shop.example |
+| 3 | Rosa Vega | Humacao | rosa@shop.example |
+| 4 | Juan Soto | Naguabo | juan@shop.example |
+
+`orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER, total NUMERIC(8, 2))`:
+
+| order_id | customer_id | total |
+|---:|---:|---:|
+| 101 | 1 | 25.50 |
+| 102 | 2 | 12.00 |
+| 103 | 1 | 8.75 |
+| 104 | 3 | 40.00 |
+| 105 | 4 | 15.25 |
+
+The shop's program reaches PostgreSQL from Python with psycopg2. Its connection `shop` is on the administrator's account
+(`postgres`), with `shop.autocommit = True`, so each statement is committed as soon as it runs. Two of its functions
+build their SQL from text, with f-strings:
+
+```python
+def order_total(order):
+    sql = f"SELECT order_id, total FROM orders WHERE order_id = {order}"
+    return run(shop, sql)
+
+
+def customer_town(name):
+    sql = f"SELECT name, town FROM customers WHERE name = '{name}'"
+    return run(shop, sql)
+```
+
+`run(db, sql, params=None)` is the lab's helper ([Setup of the lab](l22_lab_data_security.md#setup)): it calls
+`cur.execute(sql, params)`, then shows the rows, or the refusal's first line, or, when the last statement was a change,
+`no rows; the server answers` and the server's answer. Where the lab's `run` prints the count and the first two rows, the
+solutions here list every row as a table.
+
+#### Exercise 1 (Basic)
+
+**The SQL each call sends.** For each call, write the SQL that reaches the server, and give the rows it returns, or the
+refusal:
+
+**(a)** `order_total(103)`
+
+**(b)** `order_total("103 OR true")`
+
+**(c)** `customer_town("Rosa Vega")`
+
+**(d)** `customer_town("x' OR 'a'='a")`
+
+**(e)** `customer_town("Liam O'Neill")`
+
+::: {.solucion}
+**Answer:** (a) 1 row; (b) 5 rows, every order; (c) 1 row; (d) 4 rows, every customer; (e) refused,
+`syntax error at or near "Neill"`.
+
+The f-string pastes the input into the text before anything reaches the server
+([section 1 of the concept page](l22_concept_data_security.qmd#c1-text)), so the SQL sent is the function's text with
+the input in place of the braces.
+
+**(a)** The number goes where `{order}` was:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 103
+```
+
+~~~text
+order_id | total
+---------+------
+103      | 8.75
+(1 row)
+~~~
+
+**(b)** The whole text goes in, and `order_total` has no quotes around `{order}`, so the input needs no quote to close
+before it becomes SQL:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 103 OR true
+```
+
+~~~text
+order_id | total
+---------+------
+101      | 25.50
+102      | 12.00
+103      | 8.75
+104      | 40.00
+105      | 15.25
+(5 rows)
+~~~
+
+The condition is now `order_id = 103 OR true`, and a condition joined to `true` by `OR` is true for every row, so every
+order comes back, not only order 103.
+
+**(c)** The name goes between the function's two quotes:
+
+```sql
+SELECT name, town FROM customers WHERE name = 'Rosa Vega'
+```
+
+~~~text
+name      | town
+----------+--------
+Rosa Vega | Humacao
+(1 row)
+~~~
+
+**(d)** The input's first quote closes the text `'x'`, and the quote the function puts after the input closes the
+input's last `'a`:
+
+```sql
+SELECT name, town FROM customers WHERE name = 'x' OR 'a'='a'
+```
+
+~~~text
+name         | town
+-------------+--------
+Juan Soto    | Naguabo
+Liam O'Neill | Yabucoa
+Nilda Ortiz  | Humacao
+Rosa Vega    | Humacao
+(4 rows)
+~~~
+
+No customer is named `x`, but `'a'='a'` is true for every row, so the `OR` makes the whole condition true for every
+customer.
+
+**(e)** The quote in `O'Neill` closes the text after `Liam O`, and `Neill` is left outside it, as SQL:
+
+```sql
+SELECT name, town FROM customers WHERE name = 'Liam O'Neill'
+```
+
+~~~text
+refused: syntax error at or near "Neill"
+~~~
+
+Nobody attacked here: a real customer's name breaks the statement, so `customer_town` cannot find Liam O'Neill at all.
+:::
+
+#### Exercise 2 (Intermediate)
+
+**Which attacks work.** Say what each call does, and why. For **(e)**, also say how many orders are left.
+
+**(a)** `customer_town("x' UNION SELECT name, email FROM customers --")`
+
+**(b)** `customer_town("x' UNION SELECT email FROM customers --")`
+
+**(c)** `order_total("0 UNION SELECT customer_id, email FROM customers")`
+
+**(d)** `order_total("0 UNION SELECT customer_id, customer_id FROM customers")`
+
+**(e)** `order_total("0; DELETE FROM orders")`
+
+::: {.solucion}
+**Answer:** (a) works: 4 rows, every customer's email; (b) refused, one column against two; (c) refused, a text
+where `total`'s numbers are; (d) runs, 4 rows, nothing secret; (e) the server answers `DELETE 5`, no row is shown, and
+0 orders are left.
+
+A `UNION` adds the rows of a second query to the first. It runs only when both queries have the same number of
+columns, and each column of the second has a type the first's can take
+([section 1 of the concept page](l22_concept_data_security.qmd#c1-attacks)).
+
+**(a)** The `--` turns the function's closing quote into a comment:
+
+```sql
+SELECT name, town FROM customers WHERE name = 'x'
+UNION SELECT name, email FROM customers --'
+```
+
+~~~text
+name         | town
+-------------+-------------------
+Juan Soto    | juan@shop.example
+Liam O'Neill | liam@shop.example
+Nilda Ortiz  | nilda@shop.example
+Rosa Vega    | rosa@shop.example
+(4 rows)
+~~~
+
+The first query finds no one named `x`; every row comes from the second, which puts each email where the town goes.
+
+**(b)** The second query has one column and the first has two:
+
+~~~text
+refused: each UNION query must have the same number of columns
+~~~
+
+**(c)** `order_total` has no quotes around the input, so the attack needs no quote and no `--`:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 0
+UNION SELECT customer_id, email FROM customers
+```
+
+~~~text
+refused: UNION types numeric and text cannot be matched
+~~~
+
+The count is right this time, but `email` is text and `total` is a number.
+
+**(d)** Two numbers against two numbers:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 0
+UNION SELECT customer_id, customer_id FROM customers
+```
+
+~~~text
+order_id | total
+---------+------
+1        | 1
+2        | 2
+3        | 3
+4        | 4
+(4 rows)
+~~~
+
+No order is number 0, so the four rows are the customers' ids, twice each. Nothing secret, but the attacker now knows
+the shape a `UNION` must have here.
+
+**(e)** The `;` ends the `SELECT`, and a second statement follows:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 0; DELETE FROM orders
+```
+
+~~~text
+no rows; the server answers DELETE 5
+~~~
+
+The server runs both statements; psycopg2 keeps the result of the last one, the `DELETE`, which returns no rows. With
+`autocommit = True` the deletion is committed at once. Counted afterwards:
+
+```sql
+SELECT count(*) FROM orders
+```
+
+~~~text
+count
+-----
+0
+(1 row)
+~~~
+
+No row shows on the screen, and every order is gone.
+:::
+
+## Parameters
+
+#### Exercise 3 (Basic)
+
+**The same calls with parameters.**
+
+**(a)** Rewrite `order_total` and `customer_town` so that the input is sent with a `%s` placeholder and a tuple.
+
+**(b)** On a cursor `cur` of `shop`, what does `cur.mogrify(sql, params).decode()` give for `customer_town`'s SQL with
+`"Liam O'Neill"`, and with `"x' OR 'a'='a"`?
+
+**(c)** Give the rows, or the refusal, of the new `customer_town` for these two names, then of the new `order_total`
+for `103` and for `"103 OR true"`.
+
+::: {.solucion}
+**Answer:** (a) `... WHERE order_id = %s` with `(order,)`, and `... WHERE name = %s` with `(name,)`. (b)
+`SELECT name, town FROM customers WHERE name = 'Liam O''Neill'` and
+`SELECT name, town FROM customers WHERE name = 'x'' OR ''a''=''a'`. (c) 1 row, 0 rows, 1 row, and a refusal,
+`invalid input syntax for type integer: "103 OR true"`.
+
+**(a)** The SQL is a plain string, with `%s` where the value goes and no quotes around it; the value travels in a tuple
+of one element, written with its comma
+([section 2 of the concept page](l22_concept_data_security.qmd#c2-params)):
+
+```python
+def order_total_safe(order):
+    sql = "SELECT order_id, total FROM orders WHERE order_id = %s"
+    return run(shop, sql, (order,))
+
+
+def customer_town_safe(name):
+    sql = "SELECT name, town FROM customers WHERE name = %s"
+    return run(shop, sql, (name,))
+```
+
+`run` passes the tuple on to `cur.execute(sql, params)`.
+
+**(b)** psycopg2 writes each text value into the SQL as a literal: between quotes, with every quote inside doubled. The
+server reads `''` inside a text as one quote, so the whole input stays one value:
+
+```sql
+SELECT name, town FROM customers WHERE name = 'Liam O''Neill'
+```
+
+```sql
+SELECT name, town FROM customers WHERE name = 'x'' OR ''a''=''a'
+```
+
+**(c)** The first statement of (b) finds the customer:
+
+~~~text
+name         | town
+-------------+--------
+Liam O'Neill | Yabucoa
+(1 row)
+~~~
+
+The second looks for a customer whose name is the whole text `x' OR 'a'='a`. There is none:
+
+~~~text
+name | town
+-----+-----
+(0 rows)
+~~~
+
+`order_total_safe(103)` sends a Python integer, which psycopg2 writes with no quotes:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = 103
+```
+
+~~~text
+order_id | total
+---------+------
+103      | 8.75
+(1 row)
+~~~
+
+`order_total_safe("103 OR true")` sends a text, which psycopg2 writes between quotes:
+
+```sql
+SELECT order_id, total FROM orders WHERE order_id = '103 OR true'
+```
+
+~~~text
+refused: invalid input syntax for type integer: "103 OR true"
+~~~
+
+The server compares `order_id` with one value, and `103 OR true` is not a whole number: the attack becomes a bad input,
+refused, and no order comes back.
+:::
+
+#### Exercise 4 (Intermediate)
+
+**A report the page configures.** The shop's web page lets a manager choose towns, a column to sort by and a direction.
+The report is built on this SQL, where `{sort}` and `{direction}` are still to be filled in:
+
+```sql
+SELECT c.town, o.order_id, o.total FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+WHERE c.town = ANY(%s) ORDER BY {sort} {direction}
+```
+
+psycopg2 sends a Python list as a PostgreSQL array, and `c.town = ANY(...)` is true when the town is one of the array's
+elements. The sorts offered are `o.total` and `o.order_id`; the directions, `ASC` and `DESC`.
+
+**(a)** Which of the three inputs can be sent as parameters, and which must come from a fixed list in the program?
+
+**(b)** Write `orders_report(towns, sort, direction)`.
+
+**(c)** Give the SQL that reaches the server and the rows for `orders_report(["Humacao", "Yabucoa"], "o.total", "DESC")`.
+
+**(d)** What happens with `SELECT order_id FROM orders ORDER BY total %s` and the parameters `("DESC",)`?
+
+::: {.solucion}
+**Answer:** (a) `towns` is a parameter; `sort` and `direction` come from fixed lists. (c) 4 rows, from the largest
+total down: 104, 101, 102, 103. (d) It is refused: `type "total" does not exist`.
+
+**(a)** A placeholder holds a value, and the list of towns is a value (an array). A column name and a keyword such as
+`DESC` are part of the statement, not values, so the program chooses them from its own fixed lists, and the input only
+picks one ([section 2 of the concept page](l22_concept_data_security.qmd#c2-names)).
+
+**(b)** The f-string pastes only text the program wrote itself, after the check:
+
+```python
+ORDER_SORTS = ["o.total", "o.order_id"]
+DIRECTIONS = ["ASC", "DESC"]
+
+
+def orders_report(towns, sort, direction):
+    if sort not in ORDER_SORTS or direction not in DIRECTIONS:
+        raise ValueError("unknown sort or direction")
+    sql = ("SELECT c.town, o.order_id, o.total FROM orders AS o "
+           "JOIN customers AS c ON c.customer_id = o.customer_id "
+           f"WHERE c.town = ANY(%s) ORDER BY {sort} {direction}")
+    return run(shop, sql, (towns,))
+```
+
+**(c)** The list becomes an array of text literals:
+
+```sql
+SELECT c.town, o.order_id, o.total FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id
+WHERE c.town = ANY(ARRAY['Humacao','Yabucoa']) ORDER BY o.total DESC
+```
+
+~~~text
+town    | order_id | total
+--------+----------+------
+Humacao | 104      | 40.00
+Humacao | 101      | 25.50
+Yabucoa | 102      | 12.00
+Humacao | 103      | 8.75
+(4 rows)
+~~~
+
+Here the order of the rows counts: it is the one `ORDER BY o.total DESC` asks for. Order 105 is missing because its
+customer lives in Naguabo.
+
+**(d)** psycopg2 writes `DESC` as a value, between quotes, and the server receives
+`SELECT order_id FROM orders ORDER BY total 'DESC'`:
+
+~~~text
+refused: type "total" does not exist
+~~~
+
+A name followed by a quoted text is how SQL writes a constant of a named type, as in `date '2027-01-15'`, so the server
+looks for a type called `total`. A keyword is not a value, and no placeholder can hold it.
+:::
+
+## Credentials and privileges
+
+#### Exercise 5 (Basic)
+
+**A connection string, part by part.**
+
+**(a)** Name the parts of `postgresql://shop_app:Cafe2027@db.shop.example:5432/sales`: the user, the password, the
+host, the port and the database.
+
+**(b)** The shop changes the password to `Sun#25@pr`. What does `quote(password, safe="")`, from `urllib.parse`, give
+for it? Besides the codes of [section 3 of the concept page](l22_concept_data_security.qmd#c3-string), `quote` writes `#`
+as `%23`.
+
+**(c)** Suppose the new password is written into the string as it is:
+`postgresql://shop_app:Sun#25@pr@db.shop.example:5432/sales`. What does SQLAlchemy's `make_url` take for each part?
+
+**(d)** Write the `GRANT` that lets the role `shop_app` read `orders` and `customers`, and nothing else.
+
+::: {.solucion}
+**Answer:** (a) user `shop_app`, password `Cafe2027`, host `db.shop.example`, port `5432`, database `sales`. (b)
+`Sun%2325%40pr`. (c) user `shop_app`, password `Sun#25`, host `pr@db.shop.example`, port `5432`, database `sales`. (d)
+`GRANT SELECT ON orders, customers TO shop_app;`
+
+**(a)** The string reads `postgresql://user:password@host:port/database`
+([section 3 of the concept page](l22_concept_data_security.qmd#c3-string)):
+
+| part | value |
+|:--|:--|
+| user | `shop_app` |
+| password | `Cafe2027` |
+| host | `db.shop.example` |
+| port | `5432` |
+| database | `sales` |
+
+**(b)** With `safe=""`, `#` becomes `%23` and `@` becomes `%40`, and letters and digits stay:
+
+```python
+from urllib.parse import quote
+
+quote("Sun#25@pr", safe="")       # 'Sun%2325%40pr'
+```
+
+The string becomes `postgresql://shop_app:Sun%2325%40pr@db.shop.example:5432/sales`, and `make_url` reads the password
+`Sun#25@pr` and the host `db.shop.example` from it again.
+
+**(c)** `make_url` ends the password at the first `@`, so the rest of the password goes into the host:
+
+| part | read as |
+|:--|:--|
+| user | `shop_app` |
+| password | `Sun#25` |
+| host | `pr@db.shop.example` |
+| port | `5432` |
+| database | `sales` |
+
+libpq, the library under psycopg2, reads the same five parts. The connection would try a host that is not the shop's,
+with a password that is not the role's. The `#` is a second reason to encode: in a URL it starts a fragment, and
+Python's `urllib.parse.urlsplit` ends the address there, taking `shop_app:Sun` as the user and password and
+`25@pr@db.shop.example:5432/sales` as the fragment. `make_url` and libpq read `Sun#25` whole, so for them the `#` alone
+would not make the connection fail; the `@` does.
+
+**(d)** A role reads only what it is granted ([section 4 of the concept page](l22_concept_data_security.qmd#c4-role)):
+
+```sql
+GRANT SELECT ON orders, customers TO shop_app;
+```
+
+With only `SELECT`, an `INSERT`, `UPDATE` or `DELETE` from `shop_app` on either table is refused, and so is any statement
+on a table it was not granted.
+:::
+
+#### Exercise 6 (Intermediate)
+
+**True or false.** Decide each statement, and correct the false ones.
+
+**(1)** A password committed to git and removed in the next commit is gone from the repository.
+
+**(2)** Adding `.env` to `.gitignore` after `.env` was committed keeps git from following it.
+
+**(3)** `load_dotenv()` replaces a variable already set in the environment.
+
+**(4)** `print(engine.url)` of a SQLAlchemy engine prints its password.
+
+**(5)** A role granted only `SELECT` stops every SQL injection.
+
+**(6)** With `%s`, `customer_town("Liam O'Neill")` finds the customer.
+
+::: {.solucion}
+**Answer:** (1) false, (2) false, (3) false, (4) false, (5) false, (6) true.
+
+**(1) False.** A commit keeps every earlier commit: `git show` of the first commit still prints the password. The
+password stays in the history, so it must be changed
+([section 3 of the concept page](l22_concept_data_security.qmd#c3-env)).
+
+**(2) False.** `.gitignore` keeps out files git does not follow yet. A file already committed stays followed: after a
+change to it, `git status --short` still lists ` M .env`. `git rm --cached .env`, committed, stops following it (the
+file stays on the disk), and the earlier commits still hold it.
+
+**(3) False.** `load_dotenv()` keeps a variable that is already set, and only adds the ones that are missing;
+`load_dotenv(override=True)` replaces it.
+
+**(4) False.** SQLAlchemy prints the address with `***` in place of the password. For an engine made on the string of
+Exercise 5 (a) with the driver named, `postgresql+psycopg2://shop_app:Cafe2027@db.shop.example:5432/sales`, it prints
+`postgresql+psycopg2://shop_app:***@db.shop.example:5432/sales`.
+
+**(5) False.** A role limits what an injection can do, not whether it happens. With
+`GRANT SELECT ON orders, customers TO shop_app`, the attack of Exercise 2 (a) still returns every customer's email: the
+role may read `customers`, and an injection reads every row of what the role may read. What the role refuses is a change,
+such as Exercise 2 (e)'s `DELETE`.
+
+**(6) True.** psycopg2 sends `'Liam O''Neill'`, one text with the quote doubled, and the customer comes back: 1 row
+(Exercise 3 (c)).
+:::
+
+## Judging an application
+
+#### Exercise 7 (Advanced)
+
+**MediCita, a clinic's appointments.** MediCita is a clinic's web application on PostgreSQL, with three tables:
+
+- `patients (patient_id, name, phone)`, 3 rows;
+- `doctors (doctor_id, name, specialty)`, 2 rows;
+- `appointments (appointment_id, patient_id, doctor_id, starts_at)`, 5 rows.
+
+The application shows a patient's appointments, searches doctors by name and books appointments. A review finds four
+things:
+
+**(a)** `appointments_of(patient)` pastes its input into
+`SELECT appointment_id, starts_at FROM appointments WHERE patient_id = {patient}` with an f-string.
+
+**(b)** The doctor search sends the name with `%s`.
+
+**(c)** The application connects as `postgres`, with the password written in `config.py`, a file in the clinic's
+repository.
+
+**(d)** Its log prints the connection string each time the application starts.
+
+For each, say what an attack could read or change, and the fix, if one is needed; then give the order of the fixes.
+
+**(e)** The clinic now wants the application to cancel appointments too. What does the role need, and what does it
+change in your order?
+
+**(f)** The repository was public for a week last year. What else must be done?
+
+::: {.solucion}
+**Answer:** fix (a) with a parameter, first; (b) needs no fix; (c) a role `medicita_app` with only the grants its job
+needs and the password read from the environment; (d) a log that prints no password. Order: (a), (c), (d). (e)
+`GRANT DELETE ON appointments TO medicita_app`, and the parameter in (a) must come before that grant. (f) Change the
+password.
+
+| finding | an attack could | fix |
+|:--|:----------|:----------|
+| (a) | read every patient's appointments; with (c), read or change any table | `%s` and `(patient,)` |
+| (b) | nothing: the name goes as a value | none |
+| (c) | with (a), run any statement as the administrator; with the repository, connect as it | role `medicita_app`; password from the environment |
+| (d) | read the password in the log | print no password |
+
+**(a)** `appointments_of("0 OR true")` returns every appointment, as Exercise 1 (b) did with orders. On the
+administrator's account, a `;` and a second statement can change or delete any table (Exercise 2 (e)). The fix is the
+one of Exercise 3: `WHERE patient_id = %s` with `(patient,)`.
+
+**(b)** Not a flaw: with `%s` the name is one value, as Exercise 6 (6) showed. Rewriting it would not make it safer.
+
+**(c)** The application needs to read the three tables and add appointments, so its role gets only that:
+
+```sql
+GRANT SELECT ON patients, doctors, appointments TO medicita_app;
+GRANT INSERT ON appointments TO medicita_app;
+```
+
+Its password goes in an environment variable, or in a `.env` file listed in `.gitignore`, never in `config.py`
+([section 3 of the concept page](l22_concept_data_security.qmd#c3-env)).
+
+**(d)** Print the host and the database, never the whole string; `print(engine.url)` would show `***`
+(Exercise 6 (4)).
+
+**The order.** (a) first: any visitor can use it, and on the administrator's account it reaches every table. (c) next:
+the role bounds what any flaw left can do, and the password leaves the repository. (d) last: only someone who can read
+the log can use it ([section 4 of the concept page](l22_concept_data_security.qmd#c4-choose)).
+
+**(e)** Cancelling needs one more grant:
+
+```sql
+GRANT DELETE ON appointments TO medicita_app;
+```
+
+Suppose the role were made and (a) left as it was. Through `medicita_app`, `appointments_of("0 OR true")` still returns
+all 5 appointments. `appointments_of("0; DELETE FROM appointments")` is refused before the grant:
+
+~~~text
+refused: permission denied for table appointments
+~~~
+
+After it, the same call deletes them all:
+
+~~~text
+no rows; the server answers DELETE 5
+~~~
+
+and 0 appointments are left. The role stopped the deletion only while its job did not need `DELETE`. So the parameter
+comes before the grant: (a) must be fixed before (e) is added. With (a) first, the order above stays as it is; an order
+that put the role (c) first and left (a) for later would let one input, `0; DELETE FROM appointments`,
+delete every appointment once `DELETE` is granted.
+
+**(f)** For that week anyone could read `config.py`, and the password is still in the history even after it leaves the
+file (Exercise 6 (1)). Moving it out is not enough: the administrator's password must be changed, and the new role's
+password must never have been committed.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+A number with no quotes taken as safe (Exercise 1 (b)):
+
+```python
+order_total("103 OR true")      # "one row: the input is read as an id"
+```
+
+Incorrect: `order_total` puts no quotes around `{order}`, so the input needs no quote to close: `OR true` is SQL, and
+all 5 orders come back. The fix is a parameter, `WHERE order_id = %s` with `(order,)`: the text then reaches the
+server as one value, and the server refuses it.
+:::
+
+::: {.error-comun}
+A `UNION` taken as working whatever its columns (Exercise 2 (b), (c)):
+
+```python
+customer_town("x' UNION SELECT email FROM customers --")    # "every email"
+```
+
+Incorrect: the server refuses it, since the two queries have 1 and 2 columns. A `UNION` runs only with the same number
+of columns, each of a matching type: `SELECT name, email` fits `SELECT name, town`, and `SELECT customer_id, email`
+does not fit `SELECT order_id, total`, since `email` is text and `total` a number.
+:::
+
+::: {.error-comun}
+A change taken as harmless because no row shows (Exercise 2 (e)):
+
+```python
+order_total("0; DELETE FROM orders")     # "no rows: nothing happened"
+```
+
+Incorrect: the `DELETE` ran and was committed. The server's answer, `DELETE 5`, says how many rows it deleted, and a
+count afterwards finds 0 orders.
+:::
+
+::: {.error-comun}
+Three ways to lose the parameter (Exercise 3), each tried with `"Rosa Vega"`:
+
+```python
+sql = "SELECT name, town FROM customers WHERE name = %s"
+cur.execute(sql, (name))                      # no comma
+cur.execute(sql.replace("%s", "'%s'"), (name,))   # quotes around %s
+cur.execute(sql % (name,))                    # Python's %
+```
+
+Incorrect: `(name)` is the text itself, not a tuple, and psycopg2 answers
+`TypeError: not all arguments converted during string formatting`. With `'%s'`, psycopg2 adds its own quotes inside
+the ones written, and the server refuses: `syntax error at or near "Rosa"`. With `sql % (name,)`, Python pastes the
+text before psycopg2 sees it, as the f-string did, and the input is SQL again. The right call:
+
+```python
+cur.execute(sql, (name,))
+```
+:::
+
+::: {.error-comun}
+A keyword sent as a parameter (Exercise 4 (d)):
+
+```python
+cur.execute("SELECT order_id FROM orders ORDER BY total %s", ("DESC",))
+```
+
+Incorrect: the server receives `ORDER BY total 'DESC'` and refuses it: `type "total" does not exist`. Choose `ASC` or
+`DESC` from a fixed list in the program, and paste only the one chosen.
+:::
+
+::: {.error-comun}
+A password's `@` left as it is (Exercise 5 (c)):
+
+```python
+url = "postgresql://shop_app:Sun#25@pr@db.shop.example:5432/sales"
+```
+
+Incorrect: `make_url` takes `Sun#25` as the password and `pr@db.shop.example` as the host. Encode the password first:
+
+```python
+password = quote("Sun#25@pr", safe="")      # 'Sun%2325%40pr'
+url = f"postgresql://shop_app:{password}@db.shop.example:5432/sales"
+```
+
+or give the parts one by one, with no string to read.
+:::
+
+::: {.error-comun}
+`.gitignore` used after the commit (Exercise 6 (2)): `.env` is committed, then added to `.gitignore`.
+
+Incorrect: git still follows the file, and the password is in the commit. Stop following it with `git rm --cached .env`,
+commit, and change the password, which the history still holds.
+:::
+
+::: {.error-comun}
+A role taken for the fix (Exercise 6 (5), Exercise 7):
+
+```sql
+GRANT SELECT ON orders, customers TO shop_app;   -- "now injection is harmless"
+```
+
+Incorrect: through `shop_app`, Exercise 2 (a)'s attack still returns every email, and once the job needs `DELETE`, a
+second statement deletes again (Exercise 7 (e)). The role bounds what an injection can do; a parameter stops it.
+:::
