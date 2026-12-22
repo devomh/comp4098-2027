@@ -104,7 +104,7 @@ website:
         href: u02_analytical/l16_exercises_benchmark.qmd
       - text: <span class="nav-lnum">L16 · </span>Lab
         href: u02_analytical/l16_lab_benchmark.md
-    - section: Unit III — NoSQL and Flexible Data Models (L17–L19)
+    - section: Unit III — NoSQL and Flexible Data Models (L17–L20)
       contents:
       - text: L17 · Replicas and the CAP theorem
         href: u03_nosql/l17_concept_cap_theorem.qmd
@@ -124,3 +124,9 @@ website:
         href: u03_nosql/l19_exercises_mongodb_crud.qmd
       - text: <span class="nav-lnum">L19 · </span>Lab
         href: u03_nosql/l19_lab_mongodb_crud.md
+      - text: 'L20 · MongoDB: arrays and pipelines'
+        href: u03_nosql/l20_concept_mongodb_aggregation.qmd
+      - text: <span class="nav-lnum">L20 · </span>Exercises
+        href: u03_nosql/l20_exercises_mongodb_aggregation.qmd
+      - text: <span class="nav-lnum">L20 · </span>Lab
+        href: u03_nosql/l20_lab_mongodb_aggregation.md

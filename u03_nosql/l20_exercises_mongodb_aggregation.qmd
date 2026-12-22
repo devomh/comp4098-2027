@@ -1,0 +1,647 @@
+---
+title: "Advanced Document Querying: exercises"
+unit: "III"
+lesson: 20
+type: exercises
+tags: [MongoDB, pymongo, dot notation, elemMatch, exists, aggregation, unwind, group, earthquakes, university]
+difficulty: intermediate
+---
+
+# Advanced Document Querying: exercises
+
+> **Concept page:** [Advanced Document Querying: Inside the Shop's Orders, Stage by Stage](l20_concept_mongodb_aggregation.qmd).
+> Read it first. The [lab](l20_lab_mongodb_aggregation.md) runs the same filters and pipelines on the shop's orders.
+
+Try each exercise before you open its solution. Everything here is worked by hand: MongoDB does not run in the page.
+Each collection is printed before the exercise that first uses it, as Python dictionaries, the way you would pass them
+to `insert_one`.
+
+## Inside a document
+
+The collection `quakes` holds seven of Lesson 1's earthquakes, nested as GeoJSON nests them: each is a `"Feature"` with
+an embedded document `properties` (`mag` the magnitude, `magType` how it was measured, `felt` the number of reports from
+people who felt it) and an embedded document `geometry`, a `"Point"` whose array `coordinates` holds the longitude, the
+latitude and the depth in km, in that order. Lesson 1's file holds more properties for each earthquake; these three are
+kept. Each document is printed on three lines:
+
+```python
+{"_id": "pr2020007007", "type": "Feature",
+ "properties": {"mag": 6.4, "magType": "mw", "felt": 1615},
+ "geometry": {"type": "Point", "coordinates": [-66.8113, 17.9578, 6]}}
+{"_id": "us70006vmc", "type": "Feature",
+ "properties": {"mag": 5, "magType": "mb", "felt": None},
+ "geometry": {"type": "Point", "coordinates": [-66.7029, 17.8685, 10]}}
+{"_id": "pr2020208003", "type": "Feature",
+ "properties": {"mag": 4.03, "magType": "md", "felt": 45},
+ "geometry": {"type": "Point", "coordinates": [-64.5985, 18.7076, 30]}}
+{"_id": "pr2020118001", "type": "Feature",
+ "properties": {"mag": 4.1, "magType": "md", "felt": 13},
+ "geometry": {"type": "Point", "coordinates": [-67.1768, 19.2096, 24]}}
+{"_id": "pr2020066013", "type": "Feature",
+ "properties": {"mag": 4.8, "magType": "ml", "felt": 131},
+ "geometry": {"type": "Point", "coordinates": [-68.3765, 17.9558, 78]}}
+{"_id": "pr2020309007", "type": "Feature",
+ "properties": {"mag": 4.4, "magType": "ml", "felt": 7},
+ "geometry": {"type": "Point", "coordinates": [-68.2286, 18.0815, 79]}}
+{"_id": "pr2020351002", "type": "Feature",
+ "properties": {"mag": 3.8, "magType": "md", "felt": None},
+ "geometry": {"type": "Point", "coordinates": [-67.7431, 19.441, 10]}}
+```
+
+Two earthquakes hold `None` in `felt`, stored as `null`: the field is there, its value missing. Every latitude is
+above 17.
+
+#### Exercise 1 (Basic)
+
+For each filter on `quakes`, which earthquakes does it match? Give their `_id`s.
+
+**(a)** `{"properties.mag": {"$gte": 4.5}}`
+
+**(b)** `{"geometry.coordinates.2": {"$gt": 15}}`
+
+**(c)** `{"geometry.coordinates": {"$gt": 15}}`
+
+**(d)** `{"geometry.coordinates.1": {"$gte": 19}}`
+
+**(e)** `{"properties.felt": None}`
+
+**(f)** `{"properties.felt": {"$exists": False}}`
+
+::: {.solucion}
+**Answer:** each list sorted by `_id` (the question asks which earthquakes, not in what order):
+
+- **(a)** `pr2020007007`, `pr2020066013`, `us70006vmc`
+- **(b)** `pr2020066013`, `pr2020118001`, `pr2020208003`, `pr2020309007`
+- **(c)** all seven: `pr2020007007`, `pr2020066013`, `pr2020118001`, `pr2020208003`, `pr2020309007`, `pr2020351002`,
+  `us70006vmc`
+- **(d)** `pr2020118001`, `pr2020351002`
+- **(e)** `pr2020351002`, `us70006vmc`
+- **(f)** none
+
+**(a)** `"properties.mag"` names the field `mag` of the embedded document `properties`
+([section 1 of the concept page](l20_concept_mongodb_aggregation.qmd#c1-dots)). The magnitudes of 4.5 or more are 6.4,
+5 and 4.8: three earthquakes.
+
+**(b)** `"geometry.coordinates.2"` is the element at position 2 of `coordinates`, counted from 0: position 0 is the
+longitude, 1 the latitude, 2 the depth. The depths over 15 km are 30, 24, 78 and 79.
+
+**(c)** With no position, a comparison on an array of plain values is met when any of its values meets it. Every
+latitude is above 17, so above 15, and every earthquake matches, whatever its depth. The filter does not ask about the
+depth at all.
+
+**(d)** Position 1 is the latitude. Two latitudes are 19 or more: 19.2096 and 19.441.
+
+**(e)** `None` matches a field that holds `null` and a field that is not there. Two earthquakes hold `null` in `felt`,
+and no earthquake lacks the field.
+
+**(f)** `$exists: False` asks for the documents where `felt` is not there. All seven have it, two of them holding
+`null`, so the filter matches nothing.
+
+Three mistakes to avoid. Counting the positions from 1 and writing `"geometry.coordinates.3"` for the depth matches
+nothing: no earthquake has an element at position 3. Reading (c) as the depth gives (b)'s four earthquakes instead of
+all seven. Reading (f) as (e) gives the two earthquakes whose `felt` holds `null`.
+:::
+
+The collection `students` holds five students of a small university. Each enrollment is an embedded document in the
+array `enrollments`, with the course, the term as text, the credits and the grade:
+
+```python
+{"_id": 1001, "name": "Ana Rivera", "major": "COMP",
+ "enrollments": [
+     {"course": "COMP3005", "term": "2026-08", "credits": 3, "grade": "A"},
+     {"course": "MATE3172", "term": "2026-08", "credits": 4, "grade": "C"}]}
+{"_id": 1002, "name": "Luis Ortiz", "major": "COMP",
+ "enrollments": [
+     {"course": "MATE3172", "term": "2026-08", "credits": 4, "grade": "A"},
+     {"course": "COMP3005", "term": "2026-08", "credits": 3, "grade": "B"},
+     {"course": "COMP4098", "term": "2027-01", "credits": 3, "grade": "A"}]}
+{"_id": 1003, "name": "Marta Cruz", "major": "MATE",
+ "enrollments": [
+     {"course": "MATE3172", "term": "2026-01", "credits": 4, "grade": "A"},
+     {"course": "MATE4031", "term": "2026-08", "credits": 3, "grade": "B"}]}
+{"_id": 1004, "name": "Jose Vega", "major": "COMP", "enrollments": []}
+{"_id": 1005, "name": "Elena Diaz", "major": "MATE"}
+```
+
+Student 1004's `enrollments` is an empty array; student 1005 has no `enrollments` field at all.
+
+#### Exercise 2 (Intermediate)
+
+Write the filter on `students` for each question, and give the `_id`s it matches.
+
+**(a)** The students with an A in some course.
+
+**(b)** The students with an A in COMP3005. Then write the same two conditions as two separate fields of the filter:
+which students does that filter match?
+
+**(c)** The students whose first enrollment is in MATE3172.
+
+**(d)** The students with no `enrollments` field.
+
+Then on `quakes`:
+
+**(e)** Write the `find` call for the earthquakes shallower than 25 km, giving the `_id` only, the strongest first.
+
+::: {.solucion}
+**Answer:**
+
+- **(a)** `{"enrollments.grade": "A"}`: 1001, 1002, 1003.
+- **(b)** `{"enrollments": {"$elemMatch": {"course": "COMP3005", "grade": "A"}}}`: 1001. Written as two fields,
+  `{"enrollments.course": "COMP3005", "enrollments.grade": "A"}` matches 1001 and 1002.
+- **(c)** `{"enrollments.0.course": "MATE3172"}`: 1002, 1003.
+- **(d)** `{"enrollments": {"$exists": False}}`: 1005.
+- **(e)** the call and the documents it returns:
+
+```python
+quakes.find({"geometry.coordinates.2": {"$lt": 25}}, {"_id": 1}).sort(
+    [("properties.mag", -1), ("_id", 1)])
+```
+
+~~~text
+{'_id': 'pr2020007007'}
+{'_id': 'us70006vmc'}
+{'_id': 'pr2020118001'}
+{'_id': 'pr2020351002'}
+~~~
+
+**(a)** `"enrollments.grade"` is the grade of each element; the filter matches a student when at least one element has an
+A. Students 1004 and 1005 have no element at all.
+
+**(b)** The two separate fields are each met by some element, not necessarily the same one. Student 1002 took COMP3005
+with a B, and has A's in MATE3172 and COMP4098, so it meets both fields. `$elemMatch` asks one element to meet both
+conditions: only 1001's COMP3005 enrollment does
+([section 1 of the concept page](l20_concept_mongodb_aggregation.qmd#c1-elem)).
+
+**(c)** The first enrollment is at position 0. Written as `"enrollments.1.course"`, the filter reads the second
+enrollment and matches 1001, whose second course is MATE3172.
+
+**(d)** `{"enrollments.0": {"$exists": False}}` looks like the same question but asks for the students with no element
+at position 0. It matches 1004 and 1005: 1004 has the field, an empty array. Only `$exists` on the field itself tells
+the two apart.
+
+**(e)** The depth is position 2. Four earthquakes are shallower than 25 km, and their magnitudes, 6.4, 5, 4.1 and 3.8,
+give the order. The second key, `_id`, only matters for a tie, and there is none here.
+:::
+
+## Pipelines
+
+#### Exercise 3 (Basic)
+
+Trace each pipeline stage by stage: which documents does each stage give?
+
+**(a)** On `students`. How many documents does `$unwind` give, and what are the groups?
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$group": {"_id": "$enrollments.course", "students": {"$sum": 1}}},
+    {"$sort": {"_id": 1}},
+])
+```
+
+**(b)** On `quakes`.
+
+```python
+quakes.aggregate([
+    {"$group": {"_id": "$properties.magType", "n": {"$sum": 1},
+                "felt": {"$avg": "$properties.felt"}}},
+    {"$sort": {"_id": 1}},
+])
+```
+
+::: {.solucion}
+**Answer:** (a) `$unwind` gives 7 documents; the groups are COMP3005 with 2 students, COMP4098 with 1, MATE3172 with 3
+and MATE4031 with 1. (b) four groups:
+
+| `_id` | `n` | `felt` |
+|---|---|---|
+| `"mb"` | 1 | `None` |
+| `"md"` | 3 | 29 |
+| `"ml"` | 2 | 69 |
+| `"mw"` | 1 | 1615 |
+
+**(a)** `$unwind` gives one document for each element of `enrollments`, that element in the array's place and the
+student's other fields repeated ([section 2 of the concept page](l20_concept_mongodb_aggregation.qmd#c2-unwind)):
+
+| student | enrollments | documents out |
+|---|---|---|
+| 1001 | 2 | 2 |
+| 1002 | 3 | 3 |
+| 1003 | 2 | 2 |
+| 1004 | empty array | 0 |
+| 1005 | no field | 0 |
+
+That is 7 documents. Each holds one enrollment in `enrollments`, so `"$enrollments.course"` is one course. `$group`
+makes one document for each course, and `{"$sum": 1}` adds 1 for each document that reaches it: COMP3005 from 1001 and
+1002, COMP4098 from 1002, MATE3172 from 1001, 1002 and 1003, MATE4031 from 1003. `{"$sum": 1}` counts enrollments; the
+count is also a count of students here because no student holds the same course twice. `$sort` with 1 puts the groups
+in ascending order of `_id`, as text.
+
+**(b)** No `$unwind`: each earthquake reaches `$group` once. `mb` is `us70006vmc` alone, and its `felt` holds `null`:
+`$avg` skips `null`, so a group with nothing else averages to `None`. `md` has three earthquakes, with 45, 13 and
+`null`: the average is (45 + 13) / 2 = 29, over the two numbers. `ml` averages 131 and 7 to 69, and `mw` has 1615 alone.
+
+Three mistakes to avoid. Keeping 1004 and 1005 in (a) gives 9 documents and a group `None` of 2: that is what the
+`preserveNullAndEmptyArrays` form of `$unwind` does, not the plain one. Taking `null` as 0 in (b) gives `mb` an average
+of 0, and dividing `md`'s 58 by its three earthquakes gives 19.33: `$avg` divides by the values it averaged.
+:::
+
+#### Exercise 4 (Intermediate)
+
+The same five students as two tables, `students(student_id, name, major)` and
+`enrollments(student_id, course, term, credits, grade)`, an enrollment a row:
+
+```sql
+SELECT course, count(*) AS a_grades
+FROM enrollments
+WHERE grade = 'A'
+GROUP BY course
+HAVING count(*) >= 2
+ORDER BY course;
+```
+
+Write the pipeline on `students` that answers the same question, one stage for each clause, and a table that pairs
+each stage with its clause. Give its result, and the groups before the stage that does the `HAVING`.
+
+::: {.solucion}
+**Answer:** one document, `{"_id": "MATE3172", "a_grades": 2}`. Before the `HAVING`, the groups are COMP3005 with 1,
+COMP4098 with 1 and MATE3172 with 2.
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$match": {"enrollments.grade": "A"}},
+    {"$group": {"_id": "$enrollments.course", "a_grades": {"$sum": 1}}},
+    {"$match": {"a_grades": {"$gte": 2}}},
+    {"$sort": {"_id": 1}},
+])
+```
+
+| stage | clause |
+|---|---|
+| `$unwind` | `FROM enrollments`: a row for each enrollment |
+| `$match` on `enrollments.grade` | `WHERE grade = 'A'` |
+| `$group` with `{"$sum": 1}` | `GROUP BY course`, `count(*)` |
+| `$match` on `a_grades` | `HAVING count(*) >= 2` |
+| `$sort` | `ORDER BY course` |
+
+The query's rows, for a check:
+
+~~~text
+course    a_grades
+MATE3172  2
+~~~
+
+The table `enrollments` has a row for each enrollment, as `$unwind` gives a document for each element; neither has
+anything for 1004 or 1005. The first `$match` keeps the enrollments with an A: 1001's COMP3005, 1002's MATE3172 and
+COMP4098, 1003's MATE3172. `$group` counts them by course, which gives the three groups above. The second `$match` runs on
+the groups' own field, `a_grades`, as `HAVING` does, and keeps MATE3172. The course comes out in `_id`, where the SQL
+names it `course` ([section 2 of the concept page](l20_concept_mongodb_aggregation.qmd#c2-group)).
+
+Three mistakes to avoid. The `$match` on the grade before `$unwind` keeps whole students, 1001, 1002 and 1003, and then
+every one of their enrollments: the groups count all seven, and the result is COMP3005 with 2 and MATE3172 with 3. The
+`$match` on `a_grades` before the `$group` matches nothing, because no document has that field yet, and the result is
+empty. `"enrollments.course"` without `$` is the text itself: one group with that text as its `_id` and all 4 A's.
+:::
+
+## What went wrong
+
+#### Exercise 5 (Intermediate)
+
+Each pipeline on `students` gives a wrong answer. For each one, say what it gives, why, and how to fix it.
+
+**(a)** The credits taken in COMP3005:
+
+```python
+students.aggregate([
+    {"$match": {"enrollments.course": "COMP3005"}},
+    {"$unwind": "$enrollments"},
+    {"$group": {"_id": None, "credits": {"$sum": "$enrollments.credits"}}},
+])
+```
+
+**(b)** The number of students of each major:
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$group": {"_id": "$major", "students": {"$sum": 1}}},
+])
+```
+
+**(c)** The credits of each student, which leaves two students out:
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$group": {"_id": "$_id", "credits": {"$sum": "$enrollments.credits"}}},
+])
+```
+
+**(d)** The number of students of each major:
+
+```python
+students.aggregate([
+    {"$group": {"_id": "major", "n": {"$sum": 1}}},
+])
+```
+
+::: {.solucion}
+**Answer:** (a) 17 credits instead of 6: move the `$match` after `$unwind`. (b) COMP 5 and MATE 2 instead of COMP 3 and
+MATE 2: leave out `$unwind`. (c) 1001 with 7, 1002 with 10 and 1003 with 7, without 1004 and 1005: keep them with
+`preserveNullAndEmptyArrays`, which gives them 0. (d) one group, `_id` `"major"`, with all 5 students: write `"$major"`.
+
+**(a)** A `$match` before `$unwind` keeps whole documents: 1001 and 1002, the students with a COMP3005 enrollment
+([section 3 of the concept page](l20_concept_mongodb_aggregation.qmd#c3-keep)). `$unwind` then gives all five of their
+enrollments, and the sum adds 3 + 4 + 4 + 3 + 3 = 17. After `$unwind`, the same `$match` keeps the COMP3005 enrollments
+alone, 3 + 3 = 6:
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$match": {"enrollments.course": "COMP3005"}},
+    {"$group": {"_id": None, "credits": {"$sum": "$enrollments.credits"}}},
+])
+```
+
+**(b)** After `$unwind` a document is an enrollment, so `{"$sum": 1}` counts enrollments: COMP gets 1001's 2 and 1002's
+3, MATE gets 1003's 2. 1004 and 1005 have no enrollment and are lost. `$sum` is not the problem: it counts what reaches
+it. The question is about students, so group the students themselves, with no `$unwind`:
+
+```python
+students.aggregate([
+    {"$group": {"_id": "$major", "students": {"$sum": 1}}},
+])
+```
+
+That gives COMP 3 (1001, 1002, 1004) and MATE 2 (1003, 1005). MATE's 2 is the same number either way by chance: the
+wrong pipeline counts 1003's two enrollments, the right one students 1003 and 1005. It is not a right row.
+
+**(c)** `$unwind` gives nothing for 1004, whose array is empty, nor for 1005, which has no `enrollments` field. No later
+stage can bring them back: a `$match` keeps or drops documents and never adds one. The `path` form keeps such a document
+once, without the field, and `{"$sum": "$enrollments.credits"}` of a field that is not there gives 0:
+
+```python
+students.aggregate([
+    {"$unwind": {"path": "$enrollments", "preserveNullAndEmptyArrays": True}},
+    {"$group": {"_id": "$_id", "credits": {"$sum": "$enrollments.credits"}}},
+])
+```
+
+The groups are then 1001 with 7, 1002 with 10, 1003 with 7, 1004 with 0 and 1005 with 0.
+
+**(d)** In `$group`, a text that starts with `$` is a field's value; without the `$` it is the text itself. Every
+student gets the same `_id`, the text `"major"`, so there is one group of 5. With `"$major"`, the groups are COMP 3 and
+MATE 2, as in (b)'s fix.
+:::
+
+#### Exercise 6 (Intermediate)
+
+True or false? Give the reason.
+
+**(a)** `{"properties.felt": {"$ne": None}}` and `{"properties.felt": {"$exists": True}}` match the same earthquakes.
+
+**(b)** `{"geometry.coordinates.1": {"$lt": -68}}` finds the earthquakes west of longitude -68.
+
+**(c)** On `quakes`, `[{"$group": {"_id": None, "felt": {"$avg": "$properties.felt"}}}]` divides by five, not seven.
+
+**(d)** `{"enrollments.course": None}` matches 1004, whose `enrollments` is empty.
+
+**(e)** Exercise 5 (c)'s pipeline followed by `{"$group": {"_id": None, "average": {"$avg": "$credits"}}}` averages
+the credits of the five students.
+
+**(f)** This pipeline counts the students with a COMP course:
+
+```python
+students.aggregate([
+    {"$unwind": "$enrollments"},
+    {"$match": {"enrollments.course": {"$in": ["COMP3005", "COMP4098"]}}},
+    {"$count": "n"},
+])
+```
+
+::: {.solucion}
+**Answer:** (a) false; (b) false; (c) true; (d) false; (e) false; (f) false.
+
+**(a)** False. `$ne: None` matches 5 earthquakes, `$exists: True` all 7: `felt` is there in the two that hold `null`,
+so `$exists: True` keeps them and `$ne: None` leaves them out
+([section 1 of the concept page](l20_concept_mongodb_aggregation.qmd#c1-missing)).
+
+**(b)** False. Position 1 is the latitude, and the filter matches 0 earthquakes: every latitude is above 17. The
+longitude is position 0: `{"geometry.coordinates.0": {"$lt": -68}}` finds `pr2020066013` and `pr2020309007`.
+
+**(c)** True. `$avg` skips the two `null`s and averages the five reports: 1811 / 5 = 362.20. Taking `null` as 0 and
+dividing by seven would give 258.71.
+
+**(d)** False. It matches 1005 only. `{"array.field": None}` matches a document with no such array, as 1005 is, but not
+one whose array is empty, as 1004's is.
+
+**(e)** False. Exercise 5 (c)'s pipeline gives three students, 1001, 1002 and 1003, so the average is over three:
+(7 + 10 + 7) / 3 = 8. With `preserveNullAndEmptyArrays`, the average over the five would be 24 / 5 = 4.8.
+
+**(f)** False. After `$unwind`, `$count` counts enrollments: 3, two of them 1002's. The students with a COMP course
+are 2, 1001 and 1002. To count them, leave `$unwind` out: the same `$match` on whole students followed by `$count`
+gives 2.
+:::
+
+## Which pipeline
+
+#### Exercise 7 (Advanced)
+
+A podcast app keeps a document for each listener in the collection `listeners`, with the listener's plan and an
+array of the plays:
+
+```python
+{"_id": "u1", "plan": "paid",
+ "plays": [
+     {"show": "Cold Case PR", "genre": "true crime", "minutes": 40},
+     {"show": "Code Hour", "genre": "tech", "minutes": 30},
+     {"show": "Night Files", "genre": "true crime", "minutes": 25}]}
+{"_id": "u2", "plan": "free",
+ "plays": [
+     {"show": "Cold Case PR", "genre": "true crime", "minutes": 20}]}
+{"_id": "u3", "plan": "free",
+ "plays": [
+     {"show": "Code Hour", "genre": "tech", "minutes": 50},
+     {"show": "Salsa Hoy", "genre": "music", "minutes": 10}]}
+{"_id": "u4", "plan": "paid", "plays": []}
+```
+
+The stages, each written out once:
+
+```python
+match = {"$match": {"plays.genre": "true crime"}}
+unwind = {"$unwind": "$plays"}
+count = {"$count": "listeners"}
+sum_minutes = {"$group": {"_id": None, "minutes": {"$sum": "$plays.minutes"}}}
+by_listener = {"$group": {"_id": "$_id", "minutes": {"$sum": "$plays.minutes"}}}
+average = {"$group": {"_id": None, "average": {"$avg": "$minutes"}}}
+```
+
+For each question, which of the two pipelines answers it, and why?
+
+- **Q1.** How many listeners played true crime? `[match, count]` or `[unwind, match, count]`.
+- **Q2.** How many minutes of true crime were played? `[match, unwind, sum_minutes]` or
+  `[unwind, match, sum_minutes]`.
+- **Q3.** What is the average total minutes of a listener who played true crime? `[match, unwind, by_listener,
+  average]` or `[unwind, match, by_listener, average]`.
+
+Then:
+
+**(a)** Which of these pipelines answers "the average true-crime minutes of a listener who played it"?
+
+**(b)** For "the average total minutes of a paid listener", with `paid = {"$match": {"plan": "paid"}}`, what does
+`[paid, unwind, by_listener, average]` give, and what fixes it?
+
+::: {.solucion}
+**Answer:** Q1 the first, 2 listeners (the second counts 3 plays). Q2 the second, 85 minutes (the first gives 115). Q3
+the first, 57.5 minutes (the second gives 42.5). (a) Q3's second pipeline, 42.5. (b) 95, because `$unwind` drops u4;
+with `preserveNullAndEmptyArrays` u4 counts with 0 minutes, and the average is 47.5.
+
+Decide each one by the question's grain: whole listeners, or the plays that meet the condition
+([section 4 of the concept page](l20_concept_mongodb_aggregation.qmd#c4-choose)).
+
+**Q1** asks about listeners, so count documents before `$unwind`: `match` keeps u1 and u2, and `count` gives 2. After
+`$unwind`, `count` counts plays: u1's two true-crime plays and u2's one, 3.
+
+**Q2** asks about plays, the true-crime ones only, so filter after `$unwind`: 40 + 25 + 20 = 85. The `match` before
+`$unwind` keeps whole listeners, so u1's Code Hour comes along: 40 + 30 + 25 + 20 = 115.
+
+**Q3** asks about every play of a listener who played true crime, so the `match` goes first and keeps whole listeners:
+u1's total is 95, u2's 20, and their average is 57.5. With the `match` after `$unwind`, `by_listener` adds only the
+true-crime plays, u1's 65 and u2's 20, and averages to 42.5.
+
+**(a)** That second Q3 pipeline: its totals are each listener's true-crime minutes, over the listeners who played it.
+
+**(b)** `paid` keeps u1 and u4. u4's `plays` is empty, so `$unwind` gives nothing for it, and only u1's 95 reaches
+`average`. The `path` form keeps u4 once, `by_listener` gives it 0, and the average is (95 + 0) / 2 = 47.5:
+
+```python
+[paid,
+ {"$unwind": {"path": "$plays", "preserveNullAndEmptyArrays": True}},
+ by_listener,
+ average]
+```
+
+No place of the `match` is right for every question: Q1 and Q3 need it before `$unwind`, Q2 after. And a listener
+with no plays is still a listener: a question about every paid listener has to keep u4.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+A position counted from 1 (Exercise 1 (b)):
+
+```python
+quakes.find({"geometry.coordinates.3": {"$gt": 15}})
+```
+
+Incorrect: positions are counted from 0, so the depth is position 2, and no earthquake has an element at position 3: the
+filter matches nothing, with no error. Write position 2:
+
+```python
+quakes.find({"geometry.coordinates.2": {"$gt": 15}})
+```
+:::
+
+::: {.error-comun}
+A condition on an array of values, meant for one of them (Exercise 1 (c)):
+
+```python
+quakes.find({"geometry.coordinates": {"$gt": 15}})
+```
+
+Incorrect: with no position, the condition is met when any value of the array meets it. Every latitude is above 17, so
+all seven earthquakes match, the shallow ones too. Name the position of the value you mean, as above.
+:::
+
+::: {.error-comun}
+Two conditions meant for one element (Exercise 2 (b)):
+
+```python
+students.find({"enrollments.course": "COMP3005", "enrollments.grade": "A"})
+```
+
+Incorrect: each field is met by some element, not necessarily the same one, so 1002 matches with a B in COMP3005 and an
+A elsewhere. Ask one element to meet both:
+
+```python
+students.find({"enrollments": {"$elemMatch": {"course": "COMP3005", "grade": "A"}}})
+```
+:::
+
+::: {.error-comun}
+`$exists: False` for a field that holds `null` (Exercise 1 (f)):
+
+```python
+quakes.find({"properties.felt": {"$exists": False}})
+```
+
+Incorrect: a field that holds `null` is there, so this matches neither earthquake whose `felt` holds `null`. To find a
+`null`, or a field that is not there, use `None`:
+
+```python
+quakes.find({"properties.felt": None})
+```
+:::
+
+::: {.error-comun}
+A `$match` before `$unwind` when the question is about the elements (Exercise 5 (a)):
+
+```python
+[{"$match": {"enrollments.course": "COMP3005"}}, {"$unwind": "$enrollments"}]
+```
+
+Incorrect: before `$unwind` the `$match` keeps whole students, and `$unwind` then gives every one of their
+enrollments, the other courses included. Put it after `$unwind` to keep only the COMP3005 enrollments:
+
+```python
+[{"$unwind": "$enrollments"}, {"$match": {"enrollments.course": "COMP3005"}}]
+```
+:::
+
+::: {.error-comun}
+Elements counted for documents (Exercise 5 (b)):
+
+```python
+[{"$unwind": "$enrollments"}, {"$group": {"_id": "$major", "students": {"$sum": 1}}}]
+```
+
+Incorrect: after `$unwind`, `{"$sum": 1}` counts enrollments, not students. Count the documents before `$unwind`:
+
+```python
+[{"$group": {"_id": "$major", "students": {"$sum": 1}}}]
+```
+:::
+
+::: {.error-comun}
+`$unwind` dropping an empty or missing array (Exercise 5 (c)):
+
+```python
+[{"$unwind": "$enrollments"},
+ {"$group": {"_id": "$_id", "credits": {"$sum": "$enrollments.credits"}}}]
+```
+
+Incorrect: 1004 (an empty array) and 1005 (no field) give no document, so they have no group. Keep them with the `path`
+form:
+
+```python
+[{"$unwind": {"path": "$enrollments", "preserveNullAndEmptyArrays": True}},
+ {"$group": {"_id": "$_id", "credits": {"$sum": "$enrollments.credits"}}}]
+```
+:::
+
+::: {.error-comun}
+A field's name without `$` (Exercise 5 (d)):
+
+```python
+[{"$group": {"_id": "major", "n": {"$sum": 1}}}]
+```
+
+Incorrect: without `$`, `"major"` is the text itself, the same for every student, and the pipeline gives one group.
+Write the field's value:
+
+```python
+[{"$group": {"_id": "$major", "n": {"$sum": 1}}}]
+```
+:::
