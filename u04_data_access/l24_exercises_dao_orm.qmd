@@ -1,0 +1,784 @@
+---
+title: "Implementation Patterns: DAOs, Repositories and SQLAlchemy's ORM: exercises"
+unit: "IV"
+lesson: 24
+type: exercises
+tags: [DAO, repository, ORM, SQLAlchemy, session, lazy loading, selectinload, PostgreSQL]
+difficulty: intermediate
+---
+
+# Implementation Patterns: DAOs, Repositories and SQLAlchemy's ORM: exercises
+
+> **Concept page:** [Implementation Patterns: DAOs, Repositories and SQLAlchemy's ORM](l24_concept_dao_orm.qmd).
+> Read it first. The [lab](l24_lab_dao_orm.md) writes the same patterns for the university's portal.
+
+Try each exercise before you open its solution. Everything here is worked by hand: PostgreSQL does not run in the page.
+A long statement is broken into lines to fit; Python joins the pieces of a text written on two lines into one.
+
+Exercises 1 to 6 use a small shop on PostgreSQL. Its tables:
+
+```sql
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name TEXT,
+                       price NUMERIC(6, 2), stock INTEGER);
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER,
+                     placed_on DATE);
+CREATE TABLE order_items (
+    order_id INTEGER REFERENCES orders (order_id),
+    product_id INTEGER REFERENCES products (product_id),
+    qty INTEGER,
+    PRIMARY KEY (order_id, product_id));
+```
+
+and their rows, which every exercise starts from:
+
+| product_id | name | price | stock |
+|---:|---|---:|---:|
+| 1 | Notebook | 2.50 | 40 |
+| 2 | Pencil box | 4.75 | 3 |
+| 3 | Backpack | 24.00 | 4 |
+| 4 | Ruler | 1.25 | 0 |
+
+: `products`
+
+| order_id | customer_id | placed_on |
+|---:|---:|---|
+| 501 | 12 | 2026-08-03 |
+| 502 | 15 | 2026-08-03 |
+| 503 | 12 | 2026-08-04 |
+
+: `orders`
+
+| order_id | product_id | qty |
+|---:|---:|---:|
+| 501 | 1 | 3 |
+| 501 | 2 | 1 |
+| 502 | 3 | 1 |
+| 503 | 1 | 2 |
+| 503 | 3 | 1 |
+
+: `order_items`
+
+`app` is the shop's SQLAlchemy engine, built as in Lesson 22 from the shop's settings in `.env`. Every piece of code on this
+page runs after these lines. `counting()` is the helper defined in the lab's [Setup](l24_lab_dao_orm.md#setup): inside its
+block, it collects in a list the statements `app` sends through a cursor. The driver ends a transaction by its
+own `commit()` or `rollback()`, which the list does not hold.
+
+```python
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+import sqlalchemy
+from sqlalchemy import ForeignKey, Numeric, func, select, text
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session, mapped_column,
+                            relationship, selectinload)
+
+
+@contextmanager
+def counting():
+    """The statements app sends inside the block, in a list, in order."""
+    sent = []
+
+    def record(conn, cursor, statement, parameters, context, executemany):
+        sent.append(" ".join(statement.split()))
+
+    sqlalchemy.event.listen(app, "before_cursor_execute", record)
+    try:
+        yield sent
+    finally:
+        sqlalchemy.event.remove(app, "before_cursor_execute", record)
+```
+
+## DAOs and repositories
+
+#### Exercise 1 (Basic)
+
+The shop's DAO for `products`, made on the connection it is given:
+
+```python
+class ProductDAO:
+    def __init__(self, db):
+        self.db = db
+
+    def find(self, product_id):
+        return self.db.execute(
+            text("SELECT product_id, name, price, stock FROM products"
+                 " WHERE product_id = :id"),
+            {"id": product_id}).one_or_none()
+```
+
+**(a)** Add two methods: `low(limit)`, which returns the names of the products with stock under `limit`, in order of
+`product_id`; and `lower_stock(product_id, qty)`, which sends one
+`UPDATE products SET stock = stock - :qty WHERE product_id = :id AND stock >= :qty` and returns its `rowcount`.
+
+**(b)** What do these lines print?
+
+```python
+with app.begin() as db:
+    products = ProductDAO(db)
+    print(products.find(2))
+    print(products.find(9))
+    print(products.low(5))
+    print(products.lower_stock(2, 5))
+    print(products.lower_stock(2, 2))
+    print(products.find(2).stock)
+```
+
+**(c)** A sale writes two tables. Write `OrderItemDAO(db)`, made on the connection it is given, with
+`add(order_id, product_id, qty)`, one `INSERT` into `order_items`. Then write `sell(order_id, product_id, qty)`: in one
+`with app.begin() as db:`, it adds the line through `OrderItemDAO`, then lowers the stock through
+`ProductDAO.lower_stock`, and raises `ValueError(f"product {product_id}: not enough stock")` when `lower_stock`
+returns 0. After (b), what do these lines print?
+
+```python
+for order_id, product_id, qty in [(502, 1, 5), (502, 2, 2)]:
+    try:
+        sell(order_id, product_id, qty)
+        print("sold")
+    except ValueError as refusal:
+        print("refused:", refusal)
+with app.connect() as db:
+    print(db.execute(text("SELECT product_id, qty FROM order_items"
+                          " WHERE order_id = 502 ORDER BY 1")).all())
+    print(db.execute(text("SELECT product_id, stock FROM products"
+                          " WHERE product_id IN (1, 2) ORDER BY 1")).all())
+```
+
+::: {.solucion}
+**Answer:** (b) `(2, 'Pencil box', Decimal('4.75'), 3)`, `None`, `['Pencil box', 'Backpack', 'Ruler']`, `0`, `1`,
+`1`. (c) `sold`, `refused: product 2: not enough stock`, `[(1, 5), (3, 1)]`, `[(1, 35), (2, 1)]`: the refused
+sale's `INSERT` is undone.
+
+**(a)** Each method sends one statement on the DAO's connection, with its inputs as parameters (`:limit`, `:id`,
+`:qty`) and their values in a dictionary, as in
+[section 1 of the concept page](l24_concept_dao_orm.qmd#c1-dao):
+
+```python
+    def low(self, limit):
+        return self.db.execute(
+            text("SELECT name FROM products WHERE stock < :limit"
+                 " ORDER BY product_id"),
+            {"limit": limit}).scalars().all()
+
+    def lower_stock(self, product_id, qty):
+        result = self.db.execute(
+            text("UPDATE products SET stock = stock - :qty"
+                 " WHERE product_id = :id AND stock >= :qty"),
+            {"id": product_id, "qty": qty})
+        return result.rowcount
+```
+
+`.scalars().all()` keeps the first column of each row, the name. `rowcount` is the number of rows the `UPDATE` changed:
+1 when the stock was enough, 0 when it was not. The caller reads it to know whether the sale was made.
+
+**(b)** Line by line:
+
+- `find(2)` returns the Pencil box's row, which prints as a tuple: `(2, 'Pencil box', Decimal('4.75'), 3)`. The
+  driver gives a `NUMERIC` as a `Decimal`.
+- `find(9)`: no product 9, so `.one_or_none()` returns `None`.
+- `low(5)`: the stocks under 5 are 3, 4 and 0; the Notebook's 40 is not. In order of `product_id`:
+  `['Pencil box', 'Backpack', 'Ruler']`.
+- `lower_stock(2, 5)`: the Pencil box has 3, and $3 \geq 5$ is false, so the `WHERE` matches no row. Nothing changes;
+  it prints `0`.
+- `lower_stock(2, 2)`: $3 \geq 2$, so the row's stock becomes $3 - 2 = 1$; it prints `1`.
+- `find(2).stock`: the same transaction sees its own change, so it prints `1`. The block commits at its end.
+
+~~~text
+(2, 'Pencil box', Decimal('4.75'), 3)
+None
+['Pencil box', 'Backpack', 'Ruler']
+0
+1
+1
+~~~
+
+**(c)** Two DAOs on the one connection `app.begin()` gives, so the line and the stock are one transaction
+([section 1 of the concept page](l24_concept_dao_orm.qmd#c1-dao)):
+
+```python
+class OrderItemDAO:
+    def __init__(self, db):
+        self.db = db
+
+    def add(self, order_id, product_id, qty):
+        self.db.execute(
+            text("INSERT INTO order_items"
+                 " VALUES (:order_id, :product_id, :qty)"),
+            {"order_id": order_id, "product_id": product_id, "qty": qty})
+
+
+def sell(order_id, product_id, qty):
+    with app.begin() as db:
+        OrderItemDAO(db).add(order_id, product_id, qty)
+        if ProductDAO(db).lower_stock(product_id, qty) == 0:
+            raise ValueError(f"product {product_id}: not enough stock")
+```
+
+- `sell(502, 1, 5)`: the line `(502, 1, 5)` is inserted; the Notebook has 40, and $40 \geq 5$, so its stock becomes
+  $40 - 5 = 35$ and `lower_stock` returns 1. The block commits: `sold`.
+- `sell(502, 2, 2)`: the line `(502, 2, 2)` is inserted; after (b) the Pencil box has 1, and $1 \geq 2$ is false, so
+  `lower_stock` changes no row and returns 0. `ValueError` leaves the block, and `begin()` rolls the transaction back,
+  the `INSERT` with it: `refused: product 2: not enough stock`.
+- Order 502 keeps its Backpack line and the new Notebook line; the stocks are 35 and 1.
+
+~~~text
+sold
+refused: product 2: not enough stock
+[(1, 5), (3, 1)]
+[(1, 35), (2, 1)]
+~~~
+:::
+
+::: {.error-comun}
+Each DAO in its own transaction (Exercise 1 (c)):
+
+```python
+def sell(order_id, product_id, qty):
+    with app.begin() as db:
+        OrderItemDAO(db).add(order_id, product_id, qty)
+    with app.begin() as db:                                   # Incorrect
+        if ProductDAO(db).lower_stock(product_id, qty) == 0:
+            raise ValueError(f"product {product_id}: not enough stock")
+```
+
+Incorrect: the first block commits the line before the stock is checked, and the refusal undoes only the second block.
+`sell(502, 2, 2)` is refused, but the line `(502, 2, 2)` stays in `order_items`, while the Pencil box's stock stays 1.
+The two DAOs go on one connection, in one `with app.begin()`.
+:::
+
+#### Exercise 2 (Intermediate)
+
+The shop's DAOs for `orders` and `order_items` (`OrderItemDAO` with `of_order` only, the method this exercise needs; Exercise 1
+(c)'s `add` belongs in the same class), and a class for a whole order:
+
+```python
+class OrderDAO:
+    def __init__(self, db):
+        self.db = db
+
+    def find(self, order_id):
+        return self.db.execute(
+            text("SELECT order_id, customer_id, placed_on FROM orders"
+                 " WHERE order_id = :id"),
+            {"id": order_id}).one_or_none()
+
+
+class OrderItemDAO:
+    def __init__(self, db):
+        self.db = db
+
+    def of_order(self, order_id):
+        return self.db.execute(
+            text("SELECT product_id, qty FROM order_items"
+                 " WHERE order_id = :id ORDER BY product_id"),
+            {"id": order_id}).all()
+
+
+@dataclass
+class Order:
+    order_id: int
+    customer_id: int
+    lines: list          # of (name, qty, price)
+```
+
+**(a)** Write `OrderRepository`, made on a connection `db`, with `get(order_id)`: it reads the order's row through
+`OrderDAO(db).find` and returns `None` if there is none; else it reads the order's lines by one join with `products`,
+in order of name, and returns an `Order`.
+
+**(b)** What do `get(501)` and `get(999)` return, and how many statements does `get(501)` send?
+
+**(c)** Build order 501 instead through `OrderDAO.find`, `OrderItemDAO.of_order` (its `product_id` and `qty`) and
+`ProductDAO.find` (Exercise 1) for each line. How many statements does that send? And for an order of $n$ lines?
+
+::: {.solucion}
+**Answer:** (b) `Order(order_id=501, customer_id=12, lines=[('Notebook', 3, Decimal('2.50')), ('Pencil box', 1, Decimal('4.75'))])`
+and `None`; `get(501)` sends 2 statements. (c) 4 statements; $2 + n$ for an order of $n$ lines.
+
+**(a)** The repository builds the whole object; the code above it gets an `Order`, never rows
+([section 1 of the concept page](l24_concept_dao_orm.qmd#c1-repository)):
+
+```python
+class OrderRepository:
+    def __init__(self, db):
+        self.db = db
+
+    def get(self, order_id):
+        row = OrderDAO(self.db).find(order_id)
+        if row is None:
+            return None
+        lines = self.db.execute(
+            text("SELECT p.name, i.qty, p.price"
+                 " FROM order_items i JOIN products p USING (product_id)"
+                 " WHERE i.order_id = :id ORDER BY p.name"),
+            {"id": order_id}).all()
+        return Order(row.order_id, row.customer_id,
+                     [tuple(line) for line in lines])
+```
+
+**(b)** Run with `counting()`:
+
+```python
+with app.begin() as db, counting() as sent:
+    orders = OrderRepository(db)
+    print(orders.get(501))
+    print(len(sent))
+    print(orders.get(999))
+```
+
+~~~text
+Order(order_id=501, customer_id=12, lines=[('Notebook', 3, Decimal('2.50')),
+      ('Pencil box', 1, Decimal('4.75'))])
+2
+None
+~~~
+
+The printed `Order` is one line; it is broken here to fit. Order 501 takes two statements, the `SELECT` of `orders` and
+the join, however many lines the order has. Order 999 takes one: the repository stops when `find` returns `None`.
+
+**(c)** With a DAO for each table, the lines' names and prices come from one `find` for each line:
+
+```python
+def order_by_daos(db, order_id):
+    row = OrderDAO(db).find(order_id)
+    if row is None:
+        return None
+    lines = []
+    for item in OrderItemDAO(db).of_order(order_id):
+        product = ProductDAO(db).find(item.product_id)
+        lines.append((product.name, item.qty, product.price))
+    return Order(row.order_id, row.customer_id, sorted(lines))
+```
+
+It returns the same `Order`. The statements: one for the order, one for its lines, and one `SELECT` of `products` for
+each line, since each call to `find` is a statement of its own:
+
+$$
+\begin{aligned}
+1 + 1 + 2 &= 4 && \text{order 501, two lines}
+\end{aligned}
+$$
+
+and $1 + 1 + n = 2 + n$ for an order of $n$ lines. The repository's join takes 2 whatever $n$ is.
+:::
+
+## The ORM and its session
+
+#### Exercise 3 (Basic)
+
+**(a)** Write mapped classes `Product`, `Order` (with a relationship `items`) and `OrderItem` (with relationships `order`
+and `product`), with the keys and the foreign keys as the tables give them. `Order` here is a mapped class, not
+Exercise 2's dataclass.
+
+**(b)** Through `session.get(Order, 501)`, print each of its items' `(product.name, qty)`, sorted.
+
+**(c)** With a `select`, print the names of the products with stock under 5, in order of `product_id`.
+
+::: {.solucion}
+**Answer:** (b) `[('Notebook', 3), ('Pencil box', 1)]`. (c) `['Pencil box', 'Backpack', 'Ruler']`.
+
+**(a)** One class for each table, one attribute for each column, as in
+[section 2 of the concept page](l24_concept_dao_orm.qmd#c2-mapping):
+
+```python
+class Base(DeclarativeBase):
+    pass
+
+
+class Product(Base):
+    __tablename__ = "products"
+    product_id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    price: Mapped[Decimal] = mapped_column(Numeric(6, 2))
+    stock: Mapped[int]
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    order_id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int]
+    placed_on: Mapped[date]
+    items: Mapped[list["OrderItem"]] = relationship(back_populates="order")
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("orders.order_id"), primary_key=True)
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.product_id"), primary_key=True)
+    qty: Mapped[int]
+    order: Mapped[Order] = relationship(back_populates="items")
+    product: Mapped[Product] = relationship()
+```
+
+The two `ForeignKey`s go where the table has them, in `order_items`: each line names its order and its product.
+`OrderItem`'s key is its two columns, as the table's. `items` is a `list`, since an order has many lines; `order` and
+`product` are one object each. `items` and `order` are the two sides of one link, so each names the other in
+`back_populates`; `product` has no side in `Product`, so its `relationship()` takes no argument.
+
+**(b)**
+
+```python
+with Session(app) as session:
+    order = session.get(Order, 501)
+    print(sorted((i.product.name, i.qty) for i in order.items))
+```
+
+~~~text
+[('Notebook', 3), ('Pencil box', 1)]
+~~~
+
+**(c)**
+
+```python
+with Session(app) as session:
+    low = select(Product).where(Product.stock < 5).order_by(Product.product_id)
+    print([p.name for p in session.scalars(low)])
+```
+
+~~~text
+['Pencil box', 'Backpack', 'Ruler']
+~~~
+
+`session.scalars` gives the `Product` objects; the list keeps each one's name.
+:::
+
+::: {.error-comun}
+The `ForeignKey` put on `Order`, the side of `items`, which has none in the table:
+
+```python
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("order_items.order_id"), primary_key=True)   # Incorrect
+```
+
+Incorrect: `orders` has no foreign key. With this line the classes describe two links between the tables, and
+SQLAlchemy refuses the mapping the first time it is used: "Could not determine join condition between parent/child
+tables on relationship Order.items - there are multiple foreign key paths linking the tables." The foreign key goes
+only in `OrderItem.order_id`; `Order.items` finds the join through it.
+
+And `items` typed as one object:
+
+```python
+    items: Mapped["OrderItem"] = relationship(back_populates="order")  # Incorrect
+```
+
+Incorrect: an order has many lines. Then `order.items` is one `OrderItem`, SQLAlchemy warns "Multiple rows returned with
+uselist=False", and `for i in order.items` fails: "'OrderItem' object is not iterable". The type is
+`Mapped[list["OrderItem"]]`.
+:::
+
+#### Exercise 4 (Intermediate)
+
+In a new session, with `counting()`:
+
+```python
+with Session(app) as session, counting() as sent:
+    a = session.get(Product, 2)                                  # (1)
+    b = session.get(Product, 2)                                  # (2)
+    a.stock = a.stock + 10                                       # (3)
+    print(b.stock)                                               # (4)
+    session.add(OrderItem(order_id=503, product_id=2, qty=1))    # (5)
+    n = session.scalar(select(func.count()).select_from(OrderItem)
+                       .where(OrderItem.order_id == 503))        # (6)
+    print(n)                                                     # (7)
+    session.rollback()                                           # (8)
+    print(session.get(Product, 2).stock)                         # (9)
+```
+
+For each line (1) to (9), which statements does it send, and what does it print? What are the shop's rows after the
+block?
+
+::: {.solucion}
+**Answer:** (1) SELECT, (2) none, (3) none, (4) none, prints 13, (5) none, (6) UPDATE INSERT SELECT, (7) none,
+prints 3, (8) none, (9) SELECT, prints 3; the rows unchanged.
+
+The session keeps one object for each row it has read, and holds the changes until the flush
+([section 2 of the concept page](l24_concept_dao_orm.qmd#c2-session)):
+
+| Line | Statements | Prints | Why |
+|---|---|---|---|
+| (1) | `SELECT` | | the Pencil box is read; stock 3 |
+| (2) | none | | the same row: the identity map gives `a` again |
+| (3) | none | | the change is recorded |
+| (4) | none | `13` | `b` is `a`, whose stock is now 13 |
+| (5) | none | | the new line is recorded |
+| (6) | `UPDATE`, `INSERT`, `SELECT` | | the autoflush sends both changes before the query |
+| (7) | none | `3` | 503's two lines and the new one |
+| (8) | none counted | | the transaction is rolled back |
+| (9) | `SELECT` | `3` | the rollback expired `a`; it is read again |
+
+At (6), the query must see what the session holds, so the session flushes first: the `UPDATE` of the Pencil box's
+stock and the `INSERT` of the new line, then the count. At (8), the driver ends the transaction with its own
+`rollback()`, not through a cursor, so `counting()` lists nothing for it; the `UPDATE` and the `INSERT` are undone. At
+(9), the session still has `a` in its identity map, but the rollback marked its values out of date, so it sends a
+`SELECT` and gets the stock the table has: 3.
+
+After the block the rows are as the tables above give them: the Pencil box's stock is 3, and order 503 has two lines.
+:::
+
+## Counting statements
+
+#### Exercise 5 (Basic)
+
+Customer 12's orders, each with its products' names:
+
+```python
+query = (select(Order).where(Order.customer_id == 12)
+         .order_by(Order.order_id))
+with Session(app) as session, counting() as sent:
+    names = [sorted(i.product.name for i in o.items)
+             for o in session.scalars(query)]
+```
+
+How many statements does it send, in a new session each time:
+
+**(a)** as written, with the relationships loaded lazily?
+
+**(b)** with `query.options(selectinload(Order.items))`?
+
+**(c)** with `query.options(selectinload(Order.items).selectinload(OrderItem.product))`?
+
+**(d)** For $n$ orders whose lines reach $p$ different products, how many each way?
+
+::: {.solucion}
+**Answer:** (a) 6, (b) 5, (c) 3. (d) $1 + n + p$, $2 + p$ and $3$, for $n$ and $p$ from 1 to 500.
+
+Customer 12 has orders 501 and 503. Their lines reach products 1 and 2 (501) and 1 and 3 (503): three different
+products. `names` is `[['Notebook', 'Pencil box'], ['Backpack', 'Notebook']]` each way.
+
+**(a)** Lazily, a relationship is read when it is first used
+([section 3 of the concept page](l24_concept_dao_orm.qmd#c3-loading)):
+
+$$
+\begin{aligned}
+1 + 2 + 3 &= 6 && \text{orders, each one's lines, each product}
+\end{aligned}
+$$
+
+One `SELECT` of the orders; one `SELECT` of `order_items` for each order's `items`; one `SELECT` of `products` the first
+time a product is reached. The Notebook is in both orders, but the second time it is already in the identity map, so
+`i.product` sends nothing.
+
+**(b)** `selectinload(Order.items)` reads every order's lines in one more statement, with the orders' ids in an `IN`
+list. The products are still lazy:
+
+$$
+\begin{aligned}
+1 + 1 + 3 &= 5 && \text{orders, all the lines, each product}
+\end{aligned}
+$$
+
+**(c)** The products are read in one more statement too, with the lines' product ids:
+
+$$
+\begin{aligned}
+1 + 1 + 1 &= 3 && \text{orders, all the lines, all the products}
+\end{aligned}
+$$
+
+**(d)** The same counts with $n$ and $p$, for $n$ and $p$ from 1 to 500: lazily $1 + n + p$; with the first
+`selectinload`, $2 + p$; with both, 3. `selectinload` puts at most 500 ids in one `IN`, so past 500 orders or products it sends one
+more statement for each 500. The rows loaded, and `names`, are the same each way: only the statements change.
+:::
+
+#### Exercise 6 (Intermediate)
+
+True or false? For each false one, give the true statement.
+
+**(1)** Through the ORM the server receives SQL.
+
+**(2)** `session.add(obj)` sends its `INSERT` at once.
+
+**(3)** In one session, `session.get(Product, 1)` called twice, with no commit between, sends two `SELECT`s.
+
+**(4)** `select(Product).where(Product.name == "Ruler")` writes `Ruler` into the text of the statement SQLAlchemy
+compiles.
+
+**(5)** 50 orders, 10 of them with no line, loaded by one query in a new session, each one's `items` read lazily: 51
+statements.
+
+**(6)** Two sessions each read the Backpack (stock 4) and set `p.stock = p.stock - 3`, one committing after the other:
+the stock ends at -2, or one sale is refused.
+
+::: {.solucion}
+**Answer:** (1) true, (2) false, (3) false, (4) false, (5) true, (6) false.
+
+**(1) True.** The ORM writes the SQL and sends it through the driver, where `counting()` collects it, as in
+[section 3 of the concept page](l24_concept_dao_orm.qmd#c3-sql).
+
+**(2) False.** `add` records the object in the session and sends nothing. The `INSERT` goes at the flush: before the
+session's next query (the autoflush of Exercise 4, line (6)), or at `commit()`.
+
+**(3) False.** One `SELECT`. The second `get` finds the object in the identity map and returns the same object.
+
+**(4) False.** SQLAlchemy keeps the value out of the statement's text, as a parameter; psycopg2 writes it in as one
+literal only when it sends the statement (Lesson 22). Compiled for `app`,
+
+```python
+compiled = select(Product).where(Product.name == "Ruler").compile(app)
+print(compiled)
+print(compiled.params)
+```
+
+ends its text with `WHERE products.name = %(name_1)s`, psycopg2's form of a parameter, and its parameters are
+`{'name_1': 'Ruler'}`.
+
+**(5) True.** One statement for the 50 orders, then one for each order's `items`: $1 + 50 = 51$. An order with no line
+takes its statement too: the session does not know the list is empty until it asks.
+
+**(6) False.** The stock ends at 1: both sessions commit, but the stock shows only one sale. Each session read 4 and computed $4 - 3 = 1$ in Python;
+each sends an `UPDATE` that sets the stock to 1, so the second writes over the first and one sale is lost. The ORM
+takes no lock by itself. Lesson 8's rule keeps it: read the row with a lock, `session.get(Product, 3,
+with_for_update=True)`, so the second session waits until the first commits, reads 1, and refuses a sale of 3; or send
+one `UPDATE ... SET stock = stock - 3 WHERE ... AND stock >= 3`, as in Exercise 1.
+:::
+
+## Choosing a pattern
+
+#### Exercise 7 (Advanced)
+
+ToolShare lends a makerspace's tools on PostgreSQL, a tool to one member at a time. Its tables are `tools`, `members` and
+`loans` (`loan_id`, `tool_id`, `member_id`, `lent_on`, `returned_on`, empty while the tool is out). Which pattern would
+you use, and why, for each of these:
+
+**(a)** The front desk's page of 40 tools, each with its loans (`lent_on` and `member_id`, both columns of `loans`), with
+`Tool.loans` mapped. A clerk marks a loan returned in a new request: `session.get(Loan, id)`, `returned_on` set,
+`commit()`.
+
+**(b)** Lending a tool.
+
+**(c)** The monthly ranking of the tools by their number of loans, with `rank()`.
+
+**(d)** The administrator's page that edits one tool's description.
+
+Then:
+
+**(e)** The front desk shows 400 tools. What changes?
+
+**(f)** An analyst wants a one-off analysis of last year's loans. Which pattern?
+
+::: {.solucion}
+**Answer:** (a) The ORM, with `selectinload(Tool.loans)`: 41 statements lazily, 2 with it; the return sends a `SELECT`
+and an `UPDATE`. (b) One transaction: the tool's row locked, its open loan checked, the loan added; through the ORM
+(`with_for_update=True`) or DAOs on one connection. (c) SQL through `text()`. (d) The ORM's `get`, the change and
+`commit()`. (e) Lazily 401 statements, so `selectinload`, which still sends 2. (f) SQL, with no layer.
+
+**(a)** The page works with objects, tools and their loans, and the clerk's return changes one object: that is the code
+the ORM writes for you ([section 4 of the concept page](l24_concept_dao_orm.qmd#c4-choose)). The page needs no
+member's name, only `member_id`, so `Tool.loans` is all it loads. Lazily it sends one statement for the tools and one
+for each tool's loans, $1 + 40 = 41$; with `selectinload(Tool.loans)`, $1 + 1 = 2$. The return sends the `SELECT` of
+`get` and, at `commit()`, the `UPDATE` of `returned_on`.
+
+**(b)** Lending must keep a rule: a tool goes to one member at a time. As in Lesson 8, the check and the change go in
+one transaction, with the tool's row locked first, so two clerks lending the same tool take turns:
+
+```python
+with Session(app) as session, session.begin():
+    tool = session.get(Tool, tool_id, with_for_update=True)
+    out = session.scalar(select(Loan).where(Loan.tool_id == tool_id,
+                                            Loan.returned_on.is_(None)))
+    if out is None:
+        session.add(Loan(tool_id=tool_id, member_id=member_id,
+                         lent_on=date.today()))
+```
+
+`Loan.returned_on.is_(None)` is `IS NULL`, what `== None` writes
+([section 3 of the concept page](l24_concept_dao_orm.qmd#c3-sql)): the tool's loan not yet returned. DAOs on one
+connection, with `SELECT ... FOR UPDATE` on the tool, do the same. Either is right; the check without the
+lock is not, since two requests can both find the tool free.
+
+**(c)** A ranking is the database's work: one query with a window function, through `text()`, returns the ranked rows.
+Loading every loan into objects to count and sort them in Python sends every row over the connection to compute what
+one query gives.
+
+```sql
+SELECT t.name, count(l.loan_id) AS loans,
+       rank() OVER (ORDER BY count(l.loan_id) DESC) AS place
+FROM tools t
+LEFT JOIN loans l ON l.tool_id = t.tool_id
+                 AND l.lent_on >= :first AND l.lent_on < :next
+GROUP BY t.tool_id, t.name
+ORDER BY place, t.name
+```
+
+The `LEFT JOIN` keeps a tool with no loan that month, with 0 loans; two tools with as many loans share a place.
+
+**(d)** One object read and changed: `session.get(Tool, id)`, the new `description`, `commit()`. It sends a `SELECT` and
+an `UPDATE`, as the return in (a).
+
+**(e)** Lazily the page sends $1 + 400 = 401$ statements, one more for each tool; with `selectinload` it still sends 2.
+The longer the page, the more lazy loading costs, so the page keeps `selectinload`.
+
+**(f)** No layer: a one-off question is a query, written and run once in SQL. A layer serves an application's
+operations, which run again and again.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+The stock checked in Python before the `UPDATE` (Exercise 1):
+
+```python
+    def lower_stock(self, product_id, qty):
+        stock = self.find(product_id).stock
+        if stock < qty:                                   # Incorrect
+            return 0
+        self.db.execute(
+            text("UPDATE products SET stock = :stock WHERE product_id = :id"),
+            {"stock": stock - qty, "id": product_id})
+        return 1
+```
+
+Incorrect: the check and the change are two statements. Two sales of 3 Backpacks (stock 4) that both read 4 before
+either writes both pass the check, both write 1, and both return 1. One `UPDATE ... SET stock = stock - :qty WHERE
+product_id = :id AND stock >= :qty` keeps the check in the statement: the second waits for the first's lock on the row,
+finds 1, changes no row and returns 0.
+:::
+
+::: {.error-comun}
+A DAO call for each line where one join does (Exercise 2 (c)): `ProductDAO.find` in a loop sends one statement for each
+line, $2 + n$ in all.
+
+Incorrect: counting the loop's calls as one statement. Each call is its own `SELECT`. The repository's join reads all
+the lines with their names and prices in one statement, 2 in all for any order.
+:::
+
+::: {.error-comun}
+`session.add` taken for a write, and a count taken before the flush (Exercise 4):
+
+```python
+session.add(OrderItem(order_id=503, product_id=2, qty=1))   # Incorrect: "inserted"
+```
+
+Incorrect: `add` sends nothing. The next query in the session flushes first, so its count of order 503's lines is 3,
+not 2; and a `rollback()` before any commit leaves the table as it was.
+:::
+
+::: {.error-comun}
+The empty orders left out of a count (Exercise 6 (5)): 50 orders, 10 with no line, counted as $1 + 40 = 41$
+statements.
+
+Incorrect: reading `items` lazily sends a `SELECT` for every order, empty or not, since the session finds out the list
+is empty only by asking. It is $1 + 50 = 51$.
+:::
+
+::: {.error-comun}
+A value read and written back in Python (Exercise 6 (6)):
+
+```python
+p = session.get(Product, 3)
+p.stock = p.stock - 3                                        # Incorrect
+session.commit()
+```
+
+Incorrect: two sessions that run this at once both read 4 and both write 1; one sale is lost. Read the row with
+`with_for_update=True`, check the stock, then change it; or send one `UPDATE` with the check in its `WHERE`.
+:::
+
+::: {.error-comun}
+Lazy loading on a long page (Exercise 7 (e)): 400 tools with their loans, read lazily, send $1 + 400 = 401$ statements.
+
+Incorrect: leaving the page lazy as it grows. `selectinload(Tool.loans)` reads the same loans in 2 statements, for 40
+tools or for 400.
+:::
