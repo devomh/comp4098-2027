@@ -7,7 +7,8 @@
 --
 -- Kept: prose, headings, lists, tables, code blocks with their language, LaTeX, link targets (a
 -- link to another page goes to that page's text version), a figure's caption and its long
--- description (`fig-alt`), a callout's title (in bold), a solution's summary line.
+-- description (`fig-alt`: an image's from its `alt`, a diagram's from the `aria-label` that
+-- `figure-alt.lua` puts on it just before), a callout's title (in bold), a solution's summary line.
 -- Dropped: raw HTML (the SQL boxes' wiring, the brain explorer's stage), images, a diagram's
 -- source, the wrappers and attributes of divs, spans, headings and tables, and what the page
 -- hides: Quarto's own hidden blocks hold the sidebar's and the navigation's words.
@@ -20,29 +21,6 @@ local function straight(s)
   return (s:gsub("‘", "'"):gsub("’", "'"):gsub("“", '"'):gsub("”", '"'):gsub("\u{00A0}", " "))
 end
 
--- The long descriptions of the page's diagram cells (`{dot}`, `{mermaid}`), by label. Quarto
--- drops a cell's `fig-alt` before any filter sees it, so they are read from the source.
-local function cell_descriptions(path)
-  local found = {}
-  local f = path and io.open(path, "r")
-  if not f then return found end
-  local inside, label, alt = false, nil, nil
-  for line in f:lines() do
-    if not inside then
-      if line:match("^```+%s*{%a+") then inside, label, alt = true, nil, nil end
-    elseif line:match("^```+%s*$") then
-      inside = false
-    else
-      local key, value = line:match("^%S+|%s*([%w%-]+):%s*(.-)%s*$")
-      if key == "label" then label = value end
-      if key == "fig-alt" then alt = value:gsub('^"(.*)"$', "%1"):gsub('\\"', '"') end
-      if label and alt then found[label], label, alt = alt, nil, nil end
-    end
-  end
-  f:close()
-  return found
-end
-
 local function described(label, alt)
   return pandoc.Para({ pandoc.Emph({ pandoc.Str(label .. ":") }), pandoc.Space(), pandoc.Str(straight(alt)) })
 end
@@ -53,7 +31,7 @@ local function summary(html)
   return (words and words ~= "") and words or nil
 end
 
-local function strip(label, cells)
+local function strip(label)
   return {
     RawBlock = function(el)
       local words = el.format == "html" and summary(el.text)
@@ -108,7 +86,9 @@ local function strip(label, cells)
           return (b.t == "Plain" or b.t == "Para") and pandoc.Para({ pandoc.Strong(b.content) }) or b
         end)
       end
-      if cells[el.identifier] then table.insert(el.content, 1, described(label, cells[el.identifier])) end
+      if el.attributes["role"] == "img" and (el.attributes["aria-label"] or "") ~= "" then   -- a diagram's drawing
+        table.insert(el.content, 1, described(label, el.attributes["aria-label"]))
+      end
       return el.content
     end,
   }
@@ -120,7 +100,7 @@ function Pandoc(doc)
   if not site or not page or not page:match("%.html$") then return nil end       -- no site, no text version
   local lang = pandoc.utils.stringify(doc.meta.lang or "en"):sub(1, 2)
   local label = DESCRIPTION[lang] or DESCRIPTION.en
-  local body = doc:walk(strip(label, cell_descriptions(quarto.doc.input_file)))
+  local body = doc:walk(strip(label))
   if doc.meta.title then
     table.insert(body.blocks, 1, pandoc.Header(1, pandoc.Str(straight(pandoc.utils.stringify(doc.meta.title)))))
   end

@@ -42,6 +42,8 @@ format:
       - assets/guided-exercise.lua
       - assets/math-nowrap.lua
       - assets/dot-size.lua
+      - path: assets/figure-alt.lua     # REQUIRED: a diagram's long description on its figure (decision 0091)
+        at: post-render
       - path: assets/text-version.lua   # REQUIRED: each page's text version, <page>.md (decision 0090)
         at: post-render
 execute:
