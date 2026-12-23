@@ -156,3 +156,11 @@ website:
         href: u04_data_access/l24_exercises_dao_orm.qmd
       - text: <span class="nav-lnum">L24 · </span>Lab
         href: u04_data_access/l24_lab_dao_orm.md
+    - section: Unit V — Modern Architectures & AI (L25)
+      contents:
+      - text: L25 · Unstructured data and embeddings
+        href: u05_ai/l25_concept_text_embeddings.qmd
+      - text: <span class="nav-lnum">L25 · </span>Exercises
+        href: u05_ai/l25_exercises_text_embeddings.qmd
+      - text: <span class="nav-lnum">L25 · </span>Lab
+        href: u05_ai/l25_lab_text_embeddings.md

@@ -1,0 +1,562 @@
+---
+title: "Unstructured Data and Embeddings: Text as Vectors: exercises"
+unit: "V"
+lesson: 25
+type: exercises
+tags: [unstructured data, read_text, read_blob, ILIKE, keyword search, embedding, word piece, cosine similarity, array_cosine_similarity, DuckDB]
+difficulty: intermediate
+---
+
+# Unstructured Data and Embeddings: Text as Vectors: exercises
+
+> **Concept page:** [Unstructured Data and Embeddings: Text as Vectors](l25_concept_text_embeddings.qmd). Read it first.
+> The [lab](l25_lab_text_embeddings.md) does the same work on the course's own pages.
+
+Try each exercise before you open its solution. Exercises 2 and 4 have boxes that run DuckDB inside this page: nothing to
+install, save or send. Everything else is worked by hand, and no model runs in the page: where an exercise needs a
+model's output, it gives it.
+
+## Text in a table
+
+#### Exercise 1 (Basic)
+
+In UTF-8, an ASCII character takes 1 byte; ñ, é and the middle dot · take 2 bytes each; the dash — takes 3.
+
+**(a)** How many characters, and how many bytes, are "Añasco", "café" and "Lesson 8 · Lab"?
+
+**(b)** Lesson 8's page has 30,652 characters and 30,654 bytes, and its only non-ASCII characters are its two middle dots
+([Step 1 of the lab](l25_lab_text_embeddings.md#step-1-pages-as-rows-searching-by-characters) prints them). Replace both
+dots by dashes: how many characters and how many bytes does the page have now?
+
+**(c)** Another model gives vectors of 768 numbers, stored as `FLOAT[768]`, four bytes a number. How many bytes does one
+such value take, and how many do 24 of them take? Which column of `read_text`, and which column of `read_blob`, holds the
+count of a file's bytes?
+
+::: {.solucion}
+**Answer:** (a) "Añasco" has 6 characters and 7 bytes; "café" 4 characters and 5 bytes; "Lesson 8 · Lab" 14 characters
+and 15 bytes. (b) $30652$ characters and $30656$ bytes. (c) $3072$ bytes for one vector, $73728$ for 24; the column
+`size`, in both.
+
+**(a)** Count the characters first, then add one byte for each ASCII character and two for each of ñ, é and ·.
+
+- "Añasco": six characters, five of them ASCII: $5 \cdot 1 + 2 = 7$ bytes.
+
+- "café": four characters, three of them ASCII: $3 \cdot 1 + 2 = 5$ bytes.
+
+- "Lesson 8 · Lab": fourteen characters, the three spaces and the dot included; thirteen are ASCII:
+  $13 \cdot 1 + 2 = 15$ bytes.
+
+**(b)** A dot is replaced by a dash, one character for one, so the page keeps its $30652$ characters. Each replacement takes
+away a character of 2 bytes and puts in one of 3:
+
+$$
+\begin{aligned}
+30654 - 2 \cdot 2 + 2 \cdot 3 &= 30656 && \text{two dots out, two dashes in}
+\end{aligned}
+$$
+
+**(c)**
+
+$$
+\begin{aligned}
+768 \cdot 4 &= 3072 && \text{bytes of one vector} \\
+24 \cdot 3072 &= 73728 && \text{bytes of 24 vectors}
+\end{aligned}
+$$
+
+`read_text` and `read_blob` return the same four columns: `filename`, `content`, `size` and `last_modified`. In both,
+`size` is the file's bytes, not its characters: for Lesson 8's page, `size` is $30654$ while `length(content)` in
+`read_text` is $30652$ ([section 1 of the concept page](l25_concept_text_embeddings.qmd#c1-unstructured)).
+:::
+
+::: {.error-comun}
+**Incorrect:** "café" has 5 characters. The 5 counts its bytes: é is one character stored in two bytes.
+
+**Incorrect:** with dashes, Lesson 8's page has $30656$ characters. The dashes change the bytes only: one character
+replaces one character, and the page keeps $30652$.
+:::
+
+The boxes of Exercise 2 hold a help desk's six messages:
+
+| id | body |
+|---:|:-----|
+| 1 | I can't log in to my account |
+| 2 | Login page shows an error |
+| 3 | Password reset email never arrived |
+| 4 | Where is my package? |
+| 5 | The wrong item came in my order |
+| 6 | I forgot my password and cannot sign in |
+
+::: {.sql-data name=helpdesk}
+```sql
+CREATE TABLE messages (id INTEGER PRIMARY KEY, body VARCHAR);
+INSERT INTO messages VALUES (1, 'I can''t log in to my account'),
+  (2, 'Login page shows an error'), (3, 'Password reset email never arrived'),
+  (4, 'Where is my package?'), (5, 'The wrong item came in my order'),
+  (6, 'I forgot my password and cannot sign in');
+```
+:::
+
+#### Exercise 2 (Basic)
+
+**(a)** In the box: the ids of the messages that hold "password", in any case, in order of id. The box compares the rows
+your query returns with the right ones, in order.
+
+::: {.sql-box engine=duckdb data=helpdesk ordered=yes}
+```sql
+SELECT id, body
+FROM messages
+```
+
+```{.sql .wrong}
+SELECT id
+FROM messages
+WHERE body LIKE '%password%'
+ORDER BY id
+```
+
+```{.sql .wrong}
+SELECT id
+FROM messages
+WHERE body ILIKE 'password%'
+ORDER BY id
+```
+:::
+
+**(b)** By hand: which messages does `body ILIKE '%log in%'` keep? Which messages are about logging in, in any words?
+
+**(c)** By hand: which messages does `body ILIKE '%in%'` keep? Through which word is message 2 kept? Which kept message
+says nothing about logging in?
+
+::: {.solucion}
+**Answer:** (a) Messages 3 and 6. (b) Message 1 only; messages 1, 2 and 6 are about logging in. (c) Messages 1, 2, 5 and
+6; message 2 is kept through "Login"; message 5 names no logging in.
+
+**(a)**
+
+```sql
+SELECT id
+FROM messages
+WHERE body ILIKE '%password%'
+ORDER BY id
+```
+
+~~~text
+id
+3
+6
+~~~
+
+`ILIKE` compares characters without regard to case, and each `%` stands for any run of characters, none included. Message
+3 begins with "Password", capital P: `LIKE`, which tells cases apart, misses it and returns message 6 alone. Without the
+first `%`, `'password%'` keeps only the bodies that begin with "password": message 3, not message 6, whose "password"
+comes after "I forgot my".
+
+**(b)** The characters "log in" appear in message 1 alone. Message 2 writes "Login", with no space, and message 6 says
+"sign in": both are about logging in, in other characters. A keyword search finds characters, not a subject
+([section 1 of the concept page](l25_concept_text_embeddings.qmd#c1-keyword)).
+
+**(c)** "in" appears in "log in" (1), "Login" (2), "came in" (5) and "sign in" (6). Message 2 holds "in" only inside
+"Login". Message 5 is about a wrong item: a pattern this short keeps messages on other subjects, since it matches
+inside other words and phrases.
+:::
+
+## How close two vectors are
+
+#### Exercise 3 (Basic)
+
+Let $\mathbf{u} = (1, 2, 2)$, $\mathbf{v} = (2, 1, 2)$, $\mathbf{w} = (2, -2, 1)$ and $\mathbf{z} = (-2, -4, -4)$.
+Give three decimals.
+
+**(a)** Compute $\mathbf{u} \cdot \mathbf{v}$, the lengths $\|\mathbf{u}\|$ and $\|\mathbf{v}\|$, and
+$\cos(\mathbf{u}, \mathbf{v})$.
+
+**(b)** Compute $\cos(\mathbf{u}, \mathbf{w})$ and $\cos(\mathbf{u}, \mathbf{z})$, and say what each one says of the two
+directions.
+
+**(c)** Compute $\cos(\mathbf{v}, \mathbf{w})$.
+
+**(d)** Write $\mathbf{u}$ made of length 1, and compute its inner product with itself.
+
+::: {.solucion}
+**Answer:** (a) $\mathbf{u} \cdot \mathbf{v} = 8$, $\|\mathbf{u}\| = \|\mathbf{v}\| = 3$,
+$\cos(\mathbf{u}, \mathbf{v}) \approx 0.889$. (b) $\cos(\mathbf{u}, \mathbf{w}) = 0$, perpendicular directions;
+$\cos(\mathbf{u}, \mathbf{z}) = -1$, opposite directions. (c) $\cos(\mathbf{v}, \mathbf{w}) \approx 0.444$. (d)
+$\left(\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\right)$, whose inner product with itself is $1$.
+
+The similarity is the inner product of the two vectors, divided by the product of their lengths
+([section 3 of the concept page](l25_concept_text_embeddings.qmd#c3-cosine)).
+
+**(a)**
+
+$$
+\begin{aligned}
+\mathbf{u} \cdot \mathbf{v} &= 1 \cdot 2 + 2 \cdot 1 + 2 \cdot 2 \\
+&= 8 \\[6pt]
+\|\mathbf{u}\| &= \sqrt{1^{2} + 2^{2} + 2^{2}} \\
+&= 3 \\[6pt]
+\|\mathbf{v}\| &= \sqrt{2^{2} + 1^{2} + 2^{2}} \\
+&= 3 \\[12pt]
+\cos(\mathbf{u}, \mathbf{v}) &= \frac{8}{3 \cdot 3} && \text{divided by both lengths} \\
+&\approx 0.889
+\end{aligned}
+$$
+
+**(b)** $\|\mathbf{w}\| = \sqrt{4 + 4 + 1} = 3$ and $\|\mathbf{z}\| = \sqrt{4 + 16 + 16} = 6$.
+
+$$
+\begin{aligned}
+\cos(\mathbf{u}, \mathbf{w}) &= \frac{1 \cdot 2 + 2 \cdot (-2) + 2 \cdot 1}{3 \cdot 3} \\
+&= 0 \\[12pt]
+\cos(\mathbf{u}, \mathbf{z}) &= \frac{1 \cdot (-2) + 2 \cdot (-4) + 2 \cdot (-4)}{3 \cdot 6} \\
+&= -1
+\end{aligned}
+$$
+
+A cosine of $0$ says the two directions are perpendicular. A cosine of $-1$ says they are opposite: $\mathbf{z}$ is
+$-2\mathbf{u}$, the same line pointing the other way. A negative cosine is not "unrelated": $0$ is.
+
+**(c)**
+
+$$
+\begin{aligned}
+\cos(\mathbf{v}, \mathbf{w}) &= \frac{2 \cdot 2 + 1 \cdot (-2) + 2 \cdot 1}{3 \cdot 3} \\
+&\approx 0.444
+\end{aligned}
+$$
+
+**(d)** Divide each number by the length, $3$:
+
+$$
+\begin{aligned}
+\frac{1}{3}(1, 2, 2) &= \left(\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\right) \\[12pt]
+\frac{1}{9} + \frac{4}{9} + \frac{4}{9} &= 1 && \text{its inner product with itself}
+\end{aligned}
+$$
+
+A vector's inner product with itself is its length squared, so a vector of length 1 gives $1$.
+:::
+
+::: {.error-comun}
+$$
+\begin{aligned}
+\cos(\mathbf{u}, \mathbf{v}) &= \frac{8}{3} && \text{Incorrect: divided by one length only}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\cos(\mathbf{u}, \mathbf{v}) &= \frac{8}{3 + 3} && \text{Incorrect: the lengths added}
+\end{aligned}
+$$
+
+The inner product is divided by the **product** of the two lengths: $\frac{8}{3 \cdot 3} \approx 0.889$. A result above
+$1$, as $\frac{8}{3}$ is, already says that something is wrong.
+:::
+
+The box of Exercise 4 holds six stored vectors of three numbers, each with the model that made it:
+
+| id | model | v |
+|---:|:-----:|:--|
+| 1 | m1 | $(2, 2, 1)$ |
+| 2 | m1 | $(7, 0, -4)$ |
+| 3 | m1 | $(8, 8, 14)$ |
+| 4 | m1 | $(0, 0, 10)$ |
+| 5 | m1 | $(0, 4, 8)$ |
+| 6 | m2 | $(1, 2, 3)$ |
+
+::: {.sql-data name=storedvectors}
+```sql
+CREATE TABLE docs (id INTEGER PRIMARY KEY, model VARCHAR, v FLOAT[3]);
+INSERT INTO docs VALUES (1, 'm1', [2, 2, 1]), (2, 'm1', [7, 0, -4]),
+  (3, 'm1', [8, 8, 14]), (4, 'm1', [0, 0, 10]), (5, 'm1', [0, 4, 8]),
+  (6, 'm2', [1, 2, 3]);
+```
+:::
+
+#### Exercise 4 (Intermediate)
+
+A question's vector, made by model `m1`, is $\mathbf{q} = (4, 4, 7)$. In SQL it is written `[4, 4, 7]::FLOAT[3]`, an
+array of the column's type (`::` is explained in
+[section 4 of the concept page](l25_concept_text_embeddings.qmd#c4-store)).
+
+**(a)** In the box: for $\mathbf{q}$, the ids of the rows of model `m1` and their similarity `s` to $\mathbf{q}$, rounded
+to three decimals, highest first. The order counts.
+
+::: {.sql-box engine=duckdb data=storedvectors ordered=yes}
+```sql
+SELECT id, model, v
+FROM docs
+```
+
+```{.sql .wrong}
+SELECT id,
+       round(array_cosine_similarity(v, [4, 4, 7]::FLOAT[3])::DOUBLE, 3) AS s
+FROM docs
+ORDER BY s DESC
+```
+
+```{.sql .wrong}
+SELECT id,
+       round(array_inner_product(v, [4, 4, 7]::FLOAT[3])::DOUBLE, 3) AS s
+FROM docs
+WHERE model = 'm1'
+ORDER BY s DESC
+```
+
+```{.sql .wrong}
+SELECT id,
+       round(array_cosine_similarity(v, [4, 4, 7]::FLOAT[3])::DOUBLE, 3) AS s
+FROM docs
+WHERE model = 'm1'
+ORDER BY s ASC
+```
+:::
+
+**(b)** By hand: the same rows ordered by `array_inner_product` (DuckDB's inner product of two arrays, the `@` of NumPy)
+in place of the similarity. Why do rows 4 and 1 change places?
+
+**(c)** Why is row 6 left out?
+
+::: {.solucion}
+**Answer:** (a) Rows 3, 5, 1, 4, 2, with $s = 1$, $0.894$, $0.852$, $0.778$, $0$. (b) Rows 3, 5, 4, 1, 2, with inner
+products $162$, $72$, $70$, $23$, $0$: the inner product is the similarity times both lengths, and row 4, of length
+$10$, gains over row 1, of length $3$. (c) Row 6 was made by another model: no similarity between its vector and one
+of `m1`'s has a meaning.
+
+**(a)**
+
+```sql
+SELECT id,
+       round(array_cosine_similarity(v, [4, 4, 7]::FLOAT[3])::DOUBLE, 3) AS s
+FROM docs
+WHERE model = 'm1'
+ORDER BY s DESC
+```
+
+~~~text
+id  s
+3   1.0
+5   0.894
+1   0.852
+4   0.778
+2   0.0
+~~~
+
+`WHERE model = 'm1'` keeps the vectors of the question's model; `ORDER BY s DESC` puts the highest first. The
+`::DOUBLE` is there because a `FLOAT` holds $0.894$ only approximately. By hand, with $\mathbf{v}_1$ to $\mathbf{v}_5$
+the rows' vectors, only the key steps:
+
+$$
+\begin{aligned}
+\|\mathbf{q}\| &= \sqrt{16 + 16 + 49} \\
+&= 9 \\[12pt]
+\cos(\mathbf{v}_3, \mathbf{q}) &= \frac{32 + 32 + 98}{18 \cdot 9} \\
+&= 1 \\[12pt]
+\cos(\mathbf{v}_5, \mathbf{q}) &= \frac{0 + 16 + 56}{\sqrt{80} \cdot 9} \\
+&\approx 0.894 \\[12pt]
+\cos(\mathbf{v}_1, \mathbf{q}) &= \frac{8 + 8 + 7}{3 \cdot 9} \\
+&\approx 0.852 \\[12pt]
+\cos(\mathbf{v}_4, \mathbf{q}) &= \frac{0 + 0 + 70}{10 \cdot 9} \\
+&\approx 0.778 \\[12pt]
+\cos(\mathbf{v}_2, \mathbf{q}) &= \frac{28 + 0 - 28}{\sqrt{65} \cdot 9} \\
+&= 0
+\end{aligned}
+$$
+
+Row 3 is $2\mathbf{q}$, the same direction, hence $1$.
+
+**(b)** The inner products are the numerators above: $162$, $72$, $23$, $70$, $0$ for rows 3, 5, 1, 4, 2. Highest first,
+rows 3, 5, 4, 1, 2. The inner product is the similarity times both lengths. $\|\mathbf{q}\| = 9$ for every row, so only
+the row's length tells them apart: row 4 has length $10$ and row 1 length $3$, so, with the similarities as the
+fractions above, row 4's $\frac{70}{90} \cdot 10 \cdot 9 = 70$ passes row 1's $\frac{23}{27} \cdot 3 \cdot 9 = 23$. On
+vectors of length 1 the two orders would be the same.
+
+**(c)** Row 6 is a vector of model `m2`. Two models place their numbers by their own rules, so a similarity between a
+vector of `m2` and the question's, of `m1`, measures nothing. Kept (the query without `WHERE model = 'm1'`), it would
+rank second, above row 5.
+:::
+
+## What a vector stands for
+
+#### Exercise 5 (Intermediate)
+
+The lesson's model reads 256 word pieces at most, its two marks included (one it adds at the start of a text, one at the
+end).
+
+**(a)** The model's tokenizer makes 1,002 word pieces of a report, its two marks included. How many of the report's pieces
+does the model read, and what percent of the report's own 1,000 pieces is that?
+
+**(b)** Two reports have the same first 2,000 characters, which hold over 300 word pieces, and different endings. What is
+the cosine of their two vectors?
+
+**(c)** The report's summary is its last paragraph. Does its vector hold the summary?
+
+**(d)** A note makes 102 word pieces, its marks included. How many of its pieces are read?
+
+::: {.solucion}
+**Answer:** (a) $254$ pieces, $25.4\%$ of the report. (b) $1$. (c) No. (d) $100$, the whole note.
+
+**(a)** The two marks take two of the 256 places, and the report's own pieces are its 1,002 less the marks:
+
+$$
+\begin{aligned}
+256 - 2 &= 254 && \text{pieces of the report read} \\
+1002 - 2 &= 1000 && \text{the report's own pieces} \\[6pt]
+\frac{254}{1000} \cdot 100 &= 25.4 && \text{percent read}
+\end{aligned}
+$$
+
+**(b)** The model reads each report's first 254 pieces, and those lie inside the first 2,000 characters, the same in
+both. The model reads the same pieces twice and gives the same vector twice, so the cosine is $1$: the endings are past
+the cut and never read ([section 2 of the concept page](l25_concept_text_embeddings.qmd#c2-limit)).
+
+**(c)** No. The report's last paragraph lies past its first 254 pieces, past the cut: the vector stands for the report's
+start.
+
+**(d)** $102 - 2 = 100$ pieces, fewer than 254: the note is read whole.
+:::
+
+::: {.error-comun}
+**Incorrect:** the model reads 256 of the report's 1,002 pieces, about $25.5\%$ of it. That reads 256 pieces and counts the
+marks as text.
+
+Two of the 256 places hold the marks, and the marks are not part of the report: $\frac{254}{1000} \cdot 100 = 25.4$.
+:::
+
+#### Exercise 6 (Intermediate)
+
+Three sentences of the concept page:
+
+- A: "Two students tried to take the last seat in the section."
+- B: "Both enrollments went through although only one place was left."
+- C: "We booked the last seat on the flight to Miami."
+
+The lesson's model gives A and B a similarity of $0.41$, and A and C one of $0.36$. Each of the three sentences was also
+embedded by a second model of 384 numbers, `sentence-transformers/paraphrase-MiniLM-L3-v2`: the cosine of a sentence's two
+vectors, one from each model, is between $0.32$ (lowest) and $0.36$ (highest).
+
+True or false? Give the number or the reason that decides each one, and correct the false ones.
+
+**(1)** Two sentences with no word in common can be more similar than two that share the words "the last seat".
+
+**(2)** `ILIKE '%seat%'` finds every sentence about a seat.
+
+**(3)** A page's vector changes whenever its text changes.
+
+**(4)** Two vectors of 384 numbers from two models can be compared like two from one model.
+
+**(5)** For vectors of length 1, the inner product equals the cosine similarity.
+
+**(6)** A similarity of one half means the texts are half the same.
+
+::: {.solucion}
+**Answer:** (1) true, (2) false, (3) false, (4) false, (5) true, (6) false.
+
+**(1) True.** A and B share no word, and their similarity is $0.41$; A and C share "the last seat", and theirs is
+$0.36$, lower.
+
+**(2) False.** B is about a seat, the one place left in the section, and holds no "seat": `ILIKE '%seat%'` keeps A and C
+only. A keyword search finds the characters, not what a sentence is about.
+
+**(3) False.** An edit past the cut leaves the vector as it was, since the model never reads that part; the hash of the
+whole text still flags the row as changed
+([Step 5 of the lab](l25_lab_text_embeddings.md#step-5-which-vectors-to-embed-again)). True: for one model, a page's vector changes only when the
+part the model reads changes.
+
+**(4) False.** In one model, a sentence embedded twice scores $1$ against itself; across the two models, the same sentence
+scores at most $0.36$ against itself. True: compare vectors made by one model only.
+
+**(5) True.** The similarity divides the inner product by the product of the two lengths, and for vectors of length 1 that
+product is $1$.
+
+**(6) False.** A similarity has no fixed scale: it is not a share of the text. True: compare one model's similarities for
+one question; $0.41$ above $0.36$ says B is nearer to A than C is.
+:::
+
+## Keyword or meaning
+
+#### Exercise 7 (Advanced)
+
+CityLine keeps a town's service requests, each with a `request_id` such as SR-2027-00415 and the resident's description,
+and the town's ordinances, texts of 40 pages each. For each search, say whether it needs a keyword search, a search by
+meaning or both, and why.
+
+**(a)** A clerk looks up request SR-2027-00415.
+
+**(b)** A resident types "the light on my corner is out" to find requests like it, such as one described as
+"streetlight dark".
+
+**(c)** The monthly count of requests about potholes.
+
+**(d)** The ordinances, searched by a topic the user describes.
+
+**(e)** What does each request's row keep beside its vector?
+
+**(f)** A resident corrects a description. What happens then?
+
+::: {.solucion}
+**Answer:** (a) Keyword: an exact identifier, `WHERE request_id = 'SR-2027-00415'`. (b) Meaning: the resident uses other
+words. (c) Both: keyword search finds "pothole", a search by meaning adds requests such as "hole in the road", and each
+row is checked before it is counted. (d) Meaning, but not one vector for each ordinance, which would stand for its start
+only: parts short enough to be read whole, the work of Lesson 26. (e) The model's name with its revision, and the `md5`
+of the description. (f) The new description's `md5` differs from the stored one, so the hash query flags that row alone
+to embed again; a description is short and read whole, so its new vector stands for the correction.
+
+**(a)** An identifier is a string of characters to match: `=` finds the one request or none. A search by meaning orders
+every request by similarity, so it returns the nearest ones even when that request does not exist, and a near number is
+another request.
+
+**(b)** The resident's sentence is not in "streetlight dark", and a resident cannot know which words a stored description
+used. A search by meaning compares the two by their vectors, not their characters
+([section 4 of the concept page](l25_concept_text_embeddings.qmd#c4-choose)).
+
+**(c)** `ILIKE '%pothole%'` finds the requests that use the word, and misses "hole in the road". A search by meaning finds
+those, but it returns the nearest requests whether they are about potholes or not. A count is a report: keep the
+keyword rows, and check each row the search by meaning adds before it is counted. Keyword search alone undercounts.
+
+**(d)** A 40-page ordinance is many times longer than the 254 word pieces the model reads, so one vector would stand for
+its first page at most. Search by meaning over parts of each ordinance, each short enough to be read whole; Lesson 26
+takes that up.
+
+**(e)** The model's name and revision, since a vector is only compared with vectors of the same model, and the `md5` of
+the description the vector was made from, so that a changed description is found
+([section 4 of the concept page](l25_concept_text_embeddings.qmd#c4-copy)).
+
+**(f)** The stored `md5` was computed from the old text. The query that compares it with `md5(description)` flags the
+corrected row and no other: that one row is embedded again. A request's description is a few sentences, under the
+cut, so the new vector stands for the whole corrected text.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**Incorrect:** `WHERE body LIKE '%password%'` finds every message about a password. `LIKE` tells cases apart, so it misses
+message 3's "Password" ([Exercise 2](#exercise-2-basic)). `ILIKE` compares without regard to case.
+:::
+
+::: {.error-comun}
+**Incorrect:** `body ILIKE '%in%'` finds the messages that use the word "in". A pattern matches inside words too:
+message 2 is kept through "Login" ([Exercise 2](#exercise-2-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** $\cos(\mathbf{u}, \mathbf{v}) = \frac{8}{3}$ or $\frac{8}{3 + 3}$. The inner product is divided by the
+product of both lengths: $\frac{8}{3 \cdot 3}$ ([Exercise 3](#exercise-3-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** ranking stored vectors by `array_inner_product`, or keeping every model's rows. On vectors not of length
+1, the inner product favors the long ones; a row of another model has no similarity with the question that means
+anything ([Exercise 4](#exercise-4-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** the model reads 256 pieces of a text. Two of its 256 places hold the marks, so it reads 254 of the text's
+own pieces, and the marks are not counted in the text's length ([Exercise 5](#exercise-5-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** a page's vector stands for the whole page. It stands for the part the model reads, before the cut: an edit
+past it leaves the vector as it was ([Exercise 6](#exercise-6-intermediate)).
+:::

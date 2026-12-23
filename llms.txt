@@ -87,3 +87,9 @@
 - [L24 · DAOs, repositories and the ORM](https://devomh.github.io/comp4098-2027/u04_data_access/l24_concept_dao_orm.md)
 - [L24 · Exercises](https://devomh.github.io/comp4098-2027/u04_data_access/l24_exercises_dao_orm.md)
 - [L24 · Lab](https://devomh.github.io/comp4098-2027/u04_data_access/l24_lab_dao_orm.md)
+
+## Unit V — Modern Architectures & AI (L25)
+
+- [L25 · Unstructured data and embeddings](https://devomh.github.io/comp4098-2027/u05_ai/l25_concept_text_embeddings.md)
+- [L25 · Exercises](https://devomh.github.io/comp4098-2027/u05_ai/l25_exercises_text_embeddings.md)
+- [L25 · Lab](https://devomh.github.io/comp4098-2027/u05_ai/l25_lab_text_embeddings.md)
