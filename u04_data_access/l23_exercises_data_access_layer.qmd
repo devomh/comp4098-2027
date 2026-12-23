@@ -1,0 +1,646 @@
+---
+title: "The Data Access Layer: exercises"
+unit: "IV"
+lesson: 23
+type: exercises
+tags: [data access layer, transactions, connection pool, psycopg2, max_connections, DuckDB, PostgreSQL]
+difficulty: intermediate
+---
+
+# The Data Access Layer: exercises
+
+> **Concept page:** [The Data Access Layer: Separation of Concerns, Connection Pools and Database Independence](l23_concept_data_access_layer.qmd).
+> Read it first. The [lab](l23_lab_data_access_layer.md) builds the same kind of layer for the university's portal.
+
+Try each exercise before you open its solution. Everything here is worked by hand: PostgreSQL does not run in the page.
+A long statement is broken into lines to fit; Python joins the pieces of a text written on two lines into one.
+
+Exercises 1 to 6 use a small shop on PostgreSQL. Its three tables:
+
+```sql
+CREATE TABLE products (product_id INTEGER PRIMARY KEY, name TEXT,
+                       price NUMERIC(6, 2), stock INTEGER);
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER,
+                     placed_on DATE);
+CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, qty INTEGER,
+                          PRIMARY KEY (order_id, product_id));
+```
+
+and their rows, which every exercise starts from:
+
+| product_id | name | price | stock |
+|---:|---|---:|---:|
+| 1 | Notebook | 2.50 | 40 |
+| 2 | Pencil box | 4.75 | 3 |
+| 3 | Backpack | 24.00 | 4 |
+| 4 | Ruler | 1.25 | 0 |
+
+: `products`
+
+| order_id | customer_id | placed_on |
+|---:|---:|---|
+| 501 | 12 | 2026-08-03 |
+| 502 | 15 | 2026-08-03 |
+
+: `orders`
+
+| order_id | product_id | qty |
+|---:|---:|---:|
+| 501 | 1 | 3 |
+| 501 | 2 | 1 |
+| 502 | 3 | 1 |
+
+: `order_items`
+
+The shop's site has four pages, each a function that connects by itself, runs its query with `%s` and closes:
+`stock_page` (Exercise 1), and `price_page`, `order_page` and `sales_page` (Exercise 2). Every function on this page
+runs after `import psycopg2` and with `SETTINGS`, the shop's connection values read from `.env` as in Lesson 22.
+
+## Three jobs
+
+#### Exercise 1 (Basic)
+
+The shop's rule: a product with 0 in stock is sold out, and one with under 5 in stock is low. Its stock page:
+
+```python
+def stock_page(product):
+    db = psycopg2.connect(**SETTINGS)
+    with db.cursor() as cur:
+        cur.execute("SELECT name, stock FROM products WHERE product_id = %s",
+                    (product,))
+        row = cur.fetchone()
+    db.close()
+    if row is None:
+        print(f"No product {product}")
+    elif row[1] == 0:
+        print(f"{row[0]}: sold out")
+    elif row[1] < 5:
+        print(f"{row[0]}: only {row[1]} left")
+    else:
+        print(f"{row[0]}: in stock")
+```
+
+**(a)** Mark each line as the page, the rules or data access, by the rule of
+[section 1 of the concept page](l23_concept_data_access_layer.qmd#c1-concerns). The call to `cur.execute`, written on
+two lines, counts as one line.
+
+**(b)** What does the page print for products 1, 2, 4 and 9?
+
+**(c)** Which lines would go into a layer's function `stock_of(product)`, and what does that function return?
+
+::: {.solucion}
+**Answer:** (a) 6 lines of the page, 3 of the rules, 5 of data access. (b) `Notebook: in stock`,
+`Pencil box: only 3 left`, `Ruler: sold out`, `No product 9`. (c) The five lines of data access; it returns the row
+`(name, stock)`, or `None` when there is no such product.
+
+**(a)** A line is data access when it talks to the database: the connection, the SQL, the driver's calls. It is one of
+the rules when it is one of the shop's decisions about stock. It is the page when it decides what the user sees, or is
+the function's own heading.
+
+| Line | Job |
+|---|---|
+| `def stock_page(product):` | the page |
+| `db = psycopg2.connect(**SETTINGS)` | data access |
+| `with db.cursor() as cur:` | data access |
+| `cur.execute(...)` | data access |
+| `row = cur.fetchone()` | data access |
+| `db.close()` | data access |
+| `if row is None:` | the page |
+| `print(f"No product {product}")` | the page |
+| `elif row[1] == 0:` | the rules |
+| `print(f"{row[0]}: sold out")` | the page |
+| `elif row[1] < 5:` | the rules |
+| `print(f"{row[0]}: only {row[1]} left")` | the page |
+| `else:` | the rules |
+| `print(f"{row[0]}: in stock")` | the page |
+
+The three tests of the stock, `== 0`, `< 5` and the `else` that takes the rest, are the shop's rule: if the shop
+decides that under 10 is low, only `row[1] < 5` changes. The number 5 is not the page's wording, even though the page
+prints the stock beside it. The test `row is None` is the page's: the database has nothing to say about product 9,
+and the page decides what to show the user then.
+
+**(b)** Product 1 has 40 in stock, neither 0 nor under 5: the `else`. Product 2 has 3, under 5. Product 4 has 0.
+Product 9 has no row, so `fetchone()` gives `None`.
+
+~~~text
+Notebook: in stock
+Pencil box: only 3 left
+Ruler: sold out
+No product 9
+~~~
+
+**(c)** The five lines of data access, with the row returned:
+
+```python
+def stock_of(product):
+    db = psycopg2.connect(**SETTINGS)
+    with db.cursor() as cur:
+        cur.execute("SELECT name, stock FROM products WHERE product_id = %s",
+                    (product,))
+        row = cur.fetchone()
+    db.close()
+    return row
+```
+
+`stock_of(2)` returns `('Pencil box', 3)` and `stock_of(9)` returns `None`. The test `row is None` stays in the page,
+with its `print`: a second page that needs the stock may want other words for a missing product.
+:::
+
+#### Exercise 2 (Intermediate)
+
+The shop's other three pages, each in the form of `stock_page`:
+
+```python
+def price_page(product):
+    db = psycopg2.connect(**SETTINGS)
+    with db.cursor() as cur:
+        cur.execute("SELECT name, price FROM products WHERE product_id = %s",
+                    (product,))
+        row = cur.fetchone()
+    db.close()
+    if row is None:
+        print(f"No product {product}")
+    else:
+        name, price = row
+        print(f"{name}: {price}")
+
+def order_page(order):
+    db = psycopg2.connect(**SETTINGS)
+    with db.cursor() as cur:
+        cur.execute("""
+            SELECT p.name, i.qty, p.price
+            FROM order_items AS i
+            JOIN products AS p ON i.product_id = p.product_id
+            WHERE i.order_id = %s
+            ORDER BY p.name""", (order,))
+        rows = cur.fetchall()
+    db.close()
+    if not rows:
+        print(f"No order {order}")
+    else:
+        for name, qty, price in rows:
+            print(f"{qty} x {name} at {price}")
+        print(f"total {sum(qty * price for name, qty, price in rows)}")
+
+def sales_page(product):
+    db = psycopg2.connect(**SETTINGS)
+    with db.cursor() as cur:
+        cur.execute("SELECT coalesce(sum(qty), 0) FROM order_items"
+                    " WHERE product_id = %s", (product,))
+        units = cur.fetchone()[0]
+    db.close()
+    print(f"Product {product}: {units} sold")
+```
+
+A layered version of the same site has a layer of five functions. `connection` is the lab's: it opens a connection,
+commits when the block ends, undoes everything if an exception leaves the block, and closes.
+
+```python
+from contextlib import contextmanager
+
+@contextmanager
+def connection():
+    db = psycopg2.connect(**SETTINGS)
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+def stock_of(product):
+    with connection() as db, db.cursor() as cur:
+        cur.execute("SELECT name, stock FROM products WHERE product_id = %s",
+                    (product,))
+        return cur.fetchone()
+
+def price_of(product):
+    with connection() as db, db.cursor() as cur:
+        cur.execute("SELECT name, price FROM products WHERE product_id = %s",
+                    (product,))
+        return cur.fetchone()
+
+def units_sold(product):
+    with connection() as db, db.cursor() as cur:
+        cur.execute("SELECT coalesce(sum(qty), 0) FROM order_items"
+                    " WHERE product_id = %s", (product,))
+        return cur.fetchone()[0]
+```
+
+The fifth, `order_lines(order)`, runs `order_page`'s query and returns its rows (you write it in Exercise 3). The
+layered version's four pages keep their names and their `print` lines, and call only the layer:
+
+```python
+def stock_page(product):
+    row = stock_of(product)
+    ...                                  # the tests and prints of Exercise 1
+
+def price_page(product):
+    row = price_of(product)
+    if row is None:
+        print(f"No product {product}")
+    else:
+        name, price = row
+        print(f"{name}: {price}")
+
+def order_page(order):
+    rows = order_lines(order)
+    ...                                  # the prints of the mixed order_page
+
+def sales_page(product):
+    units = units_sold(product)
+    print(f"Product {product}: {units} sold")
+```
+
+For each change, which functions must be edited in the mixed version, and which in the layered version, pages and
+layer apart?
+
+**(a)** The connections come from a pool.
+
+**(b)** The column `price` is renamed `unit_price`.
+
+**(c)** The shop's database moves to DuckDB.
+
+**(d)** Prices are shown with a `$` before them.
+
+::: {.solucion}
+**Answer:**
+
+| Change | Mixed version | Layered: pages | Layered: layer |
+|---|---|---|---|
+| (a) a pool | `stock_page`, `price_page`, `order_page`, `sales_page` | none | `connection` |
+| (b) `unit_price` | `price_page`, `order_page` | none | `price_of`, `order_lines` |
+| (c) DuckDB | `stock_page`, `price_page`, `order_page`, `sales_page` | none | `connection`, `stock_of`, `price_of`, `order_lines`, `units_sold` |
+| (d) a `$` | `price_page`, `order_page` | `price_page`, `order_page` | none |
+
+**(a)** A pool changes where a connection comes from. In the mixed version, each of the four pages calls
+`psycopg2.connect`; in the layered one, only `connection` does.
+
+**(b)** The column is named in the SQL of `price_page` and `order_page`, and in the layer in `price_of` and
+`order_lines`. The layered pages hold no SQL. Their `price` in `name, price = row` and in `for name, qty, price in rows`
+is a Python variable that takes the row's second or third value, whatever the column is called: it stays as it is.
+
+**(c)** In the layer, `connection` changes its `psycopg2.connect`, and each of the four functions with a query changes
+its `%s`, which DuckDB's driver does not read. In the mixed version both live in every page.
+
+**(d)** What a price looks like is the page's own job, so the change stays in the pages that print a price, in both
+versions: `price_page`, and `order_page` for each line and the total. The layer returns the same values as before.
+:::
+
+## The layer and its operations
+
+#### Exercise 3 (Basic)
+
+**(a)** Write the layer's `order_lines(order)`, with `connection()` and `%s`, returning the order's rows.
+
+**(b)** Write `order_page(order)` through it: each line as `3 x Notebook at 2.50`, then the total, and
+`No order 999` for an order with no rows.
+
+**(c)** What does `order_lines` return for order 502, and for order 999?
+
+**(d)** What does the page print for orders 501, 502 and 999?
+
+::: {.solucion}
+**Answer:** (c) `[('Backpack', 1, Decimal('24.00'))]` for 502 and `[]` for 999. (d) For 501, `3 x Notebook at 2.50`,
+`1 x Pencil box at 4.75`, `total 12.25`; for 502, `1 x Backpack at 24.00`, `total 24.00`; for 999, `No order 999`.
+
+**(a)** The mixed page's query, in one `with connection()`, returning the rows as Python values:
+
+```python
+def order_lines(order):
+    with connection() as db, db.cursor() as cur:
+        cur.execute("""
+            SELECT p.name, i.qty, p.price
+            FROM order_items AS i
+            JOIN products AS p ON i.product_id = p.product_id
+            WHERE i.order_id = %s
+            ORDER BY p.name""", (order,))
+        return cur.fetchall()
+```
+
+**(b)**
+
+```python
+def order_page(order):
+    rows = order_lines(order)
+    if not rows:
+        print(f"No order {order}")
+    else:
+        for name, qty, price in rows:
+            print(f"{qty} x {name} at {price}")
+        print(f"total {sum(qty * price for name, qty, price in rows)}")
+```
+
+**(c)** Order 502 has one line, the backpack. psycopg2 gives a `NUMERIC` value to Python as a `Decimal`, which keeps
+its two decimals:
+
+~~~text
+[('Backpack', 1, Decimal('24.00'))]
+[]
+~~~
+
+Order 999 has no rows in `order_items`, and `fetchall()` of no rows is the empty list.
+
+**(d)** Order 501's lines come sorted by name, Notebook before Pencil box. Its total:
+
+$$
+\begin{aligned}
+t &= 3 \cdot 2.50 + 1 \cdot 4.75 \\
+&= 7.50 + 4.75 \\
+&= 12.25
+\end{aligned}
+$$
+
+~~~text
+3 x Notebook at 2.50
+1 x Pencil box at 4.75
+total 12.25
+1 x Backpack at 24.00
+total 24.00
+No order 999
+~~~
+:::
+
+#### Exercise 4 (Intermediate)
+
+The layer gets an operation that places an order, in one transaction:
+
+- the order's row in `orders`, placed on `DATE '2026-08-04'`;
+- then, for each `(product, qty)` in `lines`: the product's row locked, the layer's own exception
+  `OutOfStock(product)` raised if its stock is less than `qty`, the stock lowered by `qty`, and the line inserted into
+  `order_items`.
+
+**(a)** Write `place_order(order, customer, lines)`, with `connection()` and the class `OutOfStock`.
+
+**(b)** From the shop's rows, `place_order(503, 12, [(1, 2), (3, 5)])` runs. What does it raise? After it, which orders
+are there, what are order 503's lines, and what is the stock of products 1 and 3?
+
+**(c)** The same call, with each statement its own transaction (as if `connection()` set `db.autocommit = True`).
+
+**(d)** From the shop's rows, `place_order(503, 12, [(1, 2), (3, 4)])` runs. The same questions.
+
+::: {.solucion}
+**Answer:** (b) It raises `OutOfStock(3)`; orders 501 and 502, no lines of 503, stock 40 and 4. (c) It raises
+`OutOfStock(3)`; orders 501, 502 and 503, the line `(503, 1, 2)`, stock 38 and 4. (d) Orders 501, 502 and 503, the lines
+`(503, 1, 2)` and `(503, 3, 4)`, stock 38 and 0.
+
+**(a)**
+
+```python
+class OutOfStock(Exception):
+    """A product has less stock than an order asks for."""
+
+def place_order(order, customer, lines):
+    with connection() as db, db.cursor() as cur:
+        cur.execute("INSERT INTO orders VALUES (%s, %s, DATE '2026-08-04')",
+                    (order, customer))
+        for product, qty in lines:
+            cur.execute("SELECT stock FROM products"
+                        " WHERE product_id = %s FOR UPDATE", (product,))
+            (stock,) = cur.fetchone()
+            if stock < qty:
+                raise OutOfStock(product)
+            cur.execute("UPDATE products SET stock = stock - %s"
+                        " WHERE product_id = %s", (qty, product))
+            cur.execute("INSERT INTO order_items VALUES (%s, %s, %s)",
+                        (order, product, qty))
+```
+
+The check reads the stock under the lock (`FOR UPDATE`, Lesson 8). With the `SELECT` taken before the lock, or without
+it, two orders for the last backpacks can both read 4, both pass the check, and the stock goes below 0.
+
+**(b)** Order 503's row goes in; the notebooks pass, $40 \ge 2$, so their stock becomes $38$ and the line `(503, 1, 2)`
+goes in; the backpacks do not, $4 < 5$, and `OutOfStock(3)` leaves the `with` block. `connection()` then rolls back,
+and the rollback takes back all three changes of the transaction, not only the last: the orders are 501 and 502 again,
+503 has no lines, and the stock of products 1 and 3 is 40 and 4.
+
+**(c)** Each statement is committed as it runs, so the rollback has nothing to take back. The call still raises
+`OutOfStock(3)`, and order 503 stays with one line, `(503, 1, 2)`: two notebooks gone from the stock (38 and 4), and
+an order with half of what the customer asked for.
+
+**(d)** $40 \ge 2$ and $4 \ge 4$: both lines go in, and the backpacks' stock becomes $0$. Orders 501, 502 and 503;
+lines `(503, 1, 2)` and `(503, 3, 4)`; stock 38 and 0.
+:::
+
+## Pools and another database
+
+#### Exercise 5 (Basic)
+
+A layer's pool is `SimpleConnectionPool(1, 3, **SETTINGS)`, from `psycopg2.pool`. Call its connections A, B, C, ... in
+the order they are opened. Five users, a to e, borrow (`getconn`) and give back (`putconn`) in this order:
+
+a, b, c and d borrow; b gives back; d borrows; a, c and d give back; e borrows.
+
+After each event, which connection was given, and how many connections are lent, idle and open?
+
+::: {.solucion}
+**Answer:**
+
+| Event | Connection | Lent | Idle | Open |
+|---|---|---:|---:|---:|
+| the pool is made | A opened | 0 | 1 | 1 |
+| a borrows | A | 1 | 0 | 1 |
+| b borrows | B opened | 2 | 0 | 2 |
+| c borrows | C opened | 3 | 0 | 3 |
+| d borrows | `PoolError: connection pool exhausted` | 3 | 0 | 3 |
+| b gives back | B | 2 | 1 | 3 |
+| d borrows | B | 3 | 0 | 3 |
+| a gives back | A | 2 | 1 | 3 |
+| c gives back | C closed | 1 | 1 | 2 |
+| d gives back | B closed | 0 | 1 | 1 |
+| e borrows | A | 1 | 0 | 1 |
+
+The pool follows two rules of psycopg2's `SimpleConnectionPool(minconn, maxconn)`, here with `minconn` 1 and
+`maxconn` 3:
+
+- **borrow:** it lends an idle connection if it has one; else it opens a new one while fewer than `maxconn` are lent;
+  else it raises `PoolError` at once;
+- **give back:** it keeps the connection idle while fewer than `minconn` are idle, and closes it otherwise.
+
+Being made, the pool opens `minconn` connections: A, idle, which a borrows. B and C are opened for b and c. d finds
+three lent and none idle, and gets the `PoolError`, not a wait. B, given back, is kept (no connection was idle), and d
+gets it. A, given back by a, is kept too. When c and then d give back, A is already idle: C and B are closed. e gets A,
+the only connection left; B and C no longer exist.
+:::
+
+#### Exercise 6 (Intermediate)
+
+**True or false.** Decide each statement, and correct the false ones.
+
+**(1)** psycopg2's pool waits for a connection when all are lent.
+
+**(2)** A connection given back with an `INSERT` not committed keeps the row for the next borrower.
+
+**(3)** With every page calling the layer, moving to DuckDB changes no page.
+
+**(4)** The same SQL in both layers gives the same answers.
+
+**(5)** Seven processes with pools of 14, nothing else connected, fit a server with `max_connections` 100 and its
+defaults.
+
+**(6)** A `SET TIME ZONE` committed on the one connection of a `SimpleConnectionPool(1, 5, ...)`, borrowed one at a
+time, is still there at the next borrow.
+
+::: {.solucion}
+**Answer:** (1) false, (2) false, (3) true, (4) false, (5) false, (6) true.
+
+**(1) False.** `getconn` on a pool with `maxconn` connections lent raises
+`PoolError: connection pool exhausted` at once, as d found in Exercise 5.
+
+**(2) False.** `putconn` rolls back a transaction left open before it keeps the connection, and a connection it closes
+loses its open transaction too: the row is undone either way. The next borrower does not see it.
+
+**(3) True.** The pages call only the layer's functions, which keep their names and arguments and still return Python
+values: the layer is rewritten for DuckDB, the pages are not (Exercise 2 (c)).
+
+**(4) False.** The same text can give two answers (Lesson 16). `SELECT 7 / 2` gives `3` on PostgreSQL, where `/`
+between integers drops the fraction, and `3.5` on DuckDB. The two layers' answers are compared before one replaces the
+other ([Step 5 of the lab](l23_lab_data_access_layer.md#step-5-the-same-pages-on-duckdb)).
+
+**(5) False.** With its defaults, PostgreSQL keeps 3 of its 100 connections for a superuser
+([section 3 of the concept page](l23_concept_data_access_layer.qmd#c3-limits)):
+
+$$
+\begin{aligned}
+7 \cdot 14 &= 98 && \text{the pools, all lent} \\
+100 - 3 &= 97 && \text{what the processes may open}
+\end{aligned}
+$$
+
+$98 > 97$: at their busiest, the 98th connection is refused. Seven pools fit with at most 13 each ($7 \cdot 13 = 91$).
+
+**(6) True.** A pool lends the connection as it was given back: it is the same session, and a committed `SET` stays in
+it. Here the one connection is kept on each give back (no other is idle), so the next borrow gets it, time zone
+included. [Three more things on the concept page](l23_concept_data_access_layer.qmd#to-read-later), its item 2, shows
+it on PostgreSQL.
+:::
+
+## Judging a design
+
+#### Exercise 7 (Advanced)
+
+DeskHub, a coworking space, books desks on PostgreSQL (`max_connections` 100, 3 of them reserved for a superuser). A
+dashboard holds 10 connections all day. DeskHub's site runs as 3 processes. Today each page connects by itself; the
+booking page checks that a desk is free in one `with` block and inserts the booking in another. The nightly reports are
+moving to DuckDB.
+
+**(a)** What goes into a layer, and why?
+
+**(b)** Write the booking as an operation: what it does, in what order, and why.
+
+**(c)** Each process gets a pool. What is the largest `maxconn` it may have?
+
+**(d)** What does the move of the reports to DuckDB change?
+
+Then:
+
+**(e)** The site grows to 6 processes. What changes?
+
+**(f)** An analyst wants a one-off analysis of last year's bookings. Does it need the layer?
+
+::: {.solucion}
+**Answer:** (a) The connections, the SQL and the transactions. (b) One transaction: the desk's row locked, then the
+check, then the insert. (c) `maxconn` 29: three pools hold at most 87 connections. (d) A second layer, for DuckDB, the
+report pages unchanged, its answers compared with PostgreSQL's. (e) `maxconn` 14. (f) No layer.
+
+**(a)** Every `psycopg2.connect`, every SQL text, and the beginning and end of each transaction go into the layer, each
+page calling its functions. Then the two changes ahead, the pool of (c) and the DuckDB reports of (d), are each an edit
+of the layer alone, as in Exercise 2.
+
+**(b)** The booking becomes one operation, in one `with connection()`: lock the desk's row (`SELECT ... FOR UPDATE`),
+check that no booking holds that desk on that day, and insert the booking; if the desk is taken, raise the layer's own
+exception, and the transaction is rolled back. With the check and the insert in two transactions, two members can both
+find the desk free before either inserts, and one desk is booked twice. With the lock, the second member's check waits
+until the first booking is committed, and then sees it.
+
+**(c)** The server's 100, less the 3 reserved and the dashboard's 10, are shared by the 3 pools:
+
+$$
+\begin{aligned}
+100 - 3 - 10 &= 87 && \text{left for the site} \\
+87 / 3 &= 29 && \text{one pool's share} \\
+3 \cdot 29 &= 87 && \text{the three pools, all lent}
+\end{aligned}
+$$
+
+**(d)** The reports' functions get a second layer, on DuckDB: the same names and Python values, DuckDB's driver in
+`connection` and its placeholders in place of `%s`. The report pages do not change. Before the switch, both layers run
+on the same data and their answers are compared, since the same SQL can differ (`/` between integers, Exercise 6 (4)).
+
+**(e)** The same 87 are shared by 6 pools: $87 / 6 = 14.5$, so `maxconn` 14 ($6 \cdot 14 = 84$, while
+$6 \cdot 15 = 90$ is more than 87). Each pool's size is lowered in the layer's one place that makes it.
+
+**(f)** No. A layer pays for itself when the code around it changes and its functions are called again. An analysis
+run once has no pages to protect from a change: it runs its SQL directly, in a notebook.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+The column `price` is renamed `unit_price` (Exercise 2 (b)), and the layered `price_page` is edited:
+
+```python
+name, unit_price = row               # Incorrect: no column is named here
+print(f"{name}: {unit_price}")
+```
+
+Incorrect: `price` in the page is a Python variable that takes the row's second value; the page holds no SQL. Only the
+SQL that names the column changes, in the layer's `price_of` and `order_lines`:
+
+```python
+cur.execute("SELECT name, unit_price FROM products WHERE product_id = %s",
+            (product,))
+```
+:::
+
+::: {.error-comun}
+A layer's function that returns its cursor, or prints (Exercise 3):
+
+```python
+def order_lines(order):
+    with connection() as db, db.cursor() as cur:
+        cur.execute(...)
+        return cur                   # Incorrect: closed when the block ends
+```
+
+Incorrect: leaving the `with` block closes the cursor and the connection, and the page's `cur.fetchall()` fails with
+`InterfaceError: cursor already closed`. A layer that prints instead of returning puts the page's wording in the layer:
+a `$` before the prices would then be an edit of the layer. The right one returns Python values,
+`return cur.fetchall()`, and the page prints them.
+:::
+
+::: {.error-comun}
+`place_order(503, 12, [(1, 2), (3, 5)])` refused by `OutOfStock(3)` (Exercise 4 (b)), read as:
+
+order 503 with its line `(503, 1, 2)`, notebooks' stock 38.
+
+Incorrect: the rollback takes back the whole transaction, the order's row and the notebooks' line and stock included,
+not only the statement that failed. Order 503 is not there, and the stock is 40 and 4. Only with each statement its own
+transaction (Exercise 4 (c)) does the first line stay.
+:::
+
+::: {.error-comun}
+psycopg2's pool read as a queue that keeps everything (Exercise 5): d waits for a connection, and every connection given
+back stays idle, so e may get B or C.
+
+Incorrect: a borrow with `maxconn` lent raises `PoolError: connection pool exhausted` at once; d must try again
+later. A connection given back is kept only while fewer than `minconn` are idle: with `minconn` 1, C and B are closed when
+given back, and e gets A, the one connection left.
+:::
+
+::: {.error-comun}
+DeskHub's three pools sized from the server's 100 alone: `maxconn` 33 each, since $100 / 3 \approx 33.3$.
+
+Incorrect: the 3 connections reserved for a superuser and the dashboard's 10 are left out. A pool's size is taken from what the processes may open, not from `max_connections`. For DeskHub (Exercise 7 (c)),
+$100 - 3 - 10 = 87$ and $87 / 3 = 29$: pools of 33 would ask for $3 \cdot 33 = 99$. In the same way, seven pools of 14
+(Exercise 6 (5)) ask for 98 of the 97 a server with its defaults leaves.
+:::
+
+::: {.error-comun}
+A layer written for DeskHub's one-off analysis of last year's bookings (Exercise 7 (f)).
+
+Incorrect: a layer pays for itself when the code around it changes and its functions are called again. A query run
+once has no pages to protect from a change. The analysis runs its SQL directly, in a notebook.
+:::
