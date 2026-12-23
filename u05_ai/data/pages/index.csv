@@ -1,0 +1,25 @@
+lesson,title,file,url,characters,words
+1,The Data Lifecycle: From an Earthquake Catalog to an Answer,l01_concept_data_lifecycle.md,https://devomh.github.io/comp4098-2027/u01_relational/l01_concept_data_lifecycle.html,25921,4724
+2,The Relational Model: Keys and References Between Tables,l02_concept_relational_model.md,https://devomh.github.io/comp4098-2027/u01_relational/l02_concept_relational_model.html,27600,4848
+3,"Entity-Relationship Modeling: Entities, Relationships and Cardinality",l03_concept_er_modeling.md,https://devomh.github.io/comp4098-2027/u01_relational/l03_concept_er_modeling.html,25915,4578
+4,Logical Design: From an ER Diagram to Tables and Keys,l04_concept_logical_design.md,https://devomh.github.io/comp4098-2027/u01_relational/l04_concept_logical_design.html,28447,4830
+5,"Normalization: Anomalies, Functional Dependencies and 1NF to 3NF",l05_concept_normalization.md,https://devomh.github.io/comp4098-2027/u01_relational/l05_concept_normalization.html,30250,5228
+6,"Denormalization: the Cost of Reads and Writes, and the Star Schema",l06_concept_denormalization.md,https://devomh.github.io/comp4098-2027/u01_relational/l06_concept_denormalization.html,33729,5760
+7,"Table Definitions in PostgreSQL: Types, Constraints, ALTER and DROP",l07_concept_ddl_constraints.md,https://devomh.github.io/comp4098-2027/u01_relational/l07_concept_ddl_constraints.html,29898,5158
+8,"Changing Data in PostgreSQL: INSERT, UPDATE, DELETE and Transactions",l08_concept_dml_transactions.md,https://devomh.github.io/comp4098-2027/u01_relational/l08_concept_dml_transactions.html,30652,5050
+9,"Row Stores and Column Stores: Storage Layouts, Compression and Vectorized Execution",l09_concept_row_column_stores.md,https://devomh.github.io/comp4098-2027/u02_analytical/l09_concept_row_column_stores.html,36636,6373
+10,"DuckDB on Files: CSV and Parquet Queried in Place, Compared with PostgreSQL",l10_concept_duckdb_files.md,https://devomh.github.io/comp4098-2027/u02_analytical/l10_concept_duckdb_files.html,33069,5590
+11,Outer Joins: Keeping the Rows with No Partner,l11_concept_outer_joins.md,https://devomh.github.io/comp4098-2027/u02_analytical/l11_concept_outer_joins.html,34885,5833
+12,Grouping and Aggregation: One Row for Each Group,l12_concept_aggregation.md,https://devomh.github.io/comp4098-2027/u02_analytical/l12_concept_aggregation.html,32415,5266
+13,Window Functions and Rankings: Every Row Kept,l13_concept_window_functions.md,https://devomh.github.io/comp4098-2027/u02_analytical/l13_concept_window_functions.html,35106,6567
+14,"CTEs, lag and lead: Growth and Moving Averages",l14_concept_cte_lag_lead.md,https://devomh.github.io/comp4098-2027/u02_analytical/l14_concept_cte_lag_lead.html,39510,6990
+15,Data at Scale: Generating and Loading Ten Million Rows,l15_concept_data_at_scale.md,https://devomh.github.io/comp4098-2027/u02_analytical/l15_concept_data_at_scale.html,42702,7250
+16,The Performance Benchmark: PostgreSQL and DuckDB on Ten Million Rows,l16_concept_benchmark.md,https://devomh.github.io/comp4098-2027/u02_analytical/l16_concept_benchmark.html,40883,6736
+17,Replicas and the CAP Theorem: The Last Seat on Three Servers,l17_concept_cap_theorem.md,https://devomh.github.io/comp4098-2027/u03_nosql/l17_concept_cap_theorem.html,29500,5362
+18,"Documents and Nested JSON in DuckDB: Embed, Reference, Schema-on-Read",l18_concept_document_model.md,https://devomh.github.io/comp4098-2027/u03_nosql/l18_concept_document_model.html,36679,5800
+19,"MongoDB Essentials: The Shop's Orders, Found, Changed and Deleted",l19_concept_mongodb_crud.md,https://devomh.github.io/comp4098-2027/u03_nosql/l19_concept_mongodb_crud.html,37576,5605
+20,"Advanced Document Querying: Inside the Shop's Orders, Stage by Stage",l20_concept_mongodb_aggregation.md,https://devomh.github.io/comp4098-2027/u03_nosql/l20_concept_mongodb_aggregation.html,42735,6662
+21,"Redis Concepts and Practice: Keys, Values and a Cache in Front of the Database",l21_concept_redis_cache.md,https://devomh.github.io/comp4098-2027/u04_data_access/l21_concept_redis_cache.html,37122,6293
+22,"Data Security and Connectivity: SQL Injection, Parameters and Credentials",l22_concept_data_security.md,https://devomh.github.io/comp4098-2027/u04_data_access/l22_concept_data_security.html,39410,6114
+23,"The Data Access Layer: Separation of Concerns, Connection Pools and Database Independence",l23_concept_data_access_layer.md,https://devomh.github.io/comp4098-2027/u04_data_access/l23_concept_data_access_layer.html,45693,6804
+24,"Implementation Patterns: DAOs, Repositories and SQLAlchemy's ORM",l24_concept_dao_orm.md,https://devomh.github.io/comp4098-2027/u04_data_access/l24_concept_dao_orm.html,42263,5975

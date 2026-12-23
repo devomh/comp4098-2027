@@ -1,0 +1,5 @@
+The course's concept pages L01-L24 as Markdown text, 24 files, 838,596 characters, 139,396 words.
+Source: https://github.com/devomh/comp4098-2027 at commit 9c36f82 (the pages as published with L24), CC-BY-4.0.
+Made by COMP4098/_data/build_texts.py (the private repository): variables filled, converted by pandoc
+with a filter that keeps prose, headings, lists, tables, code and LaTeX and drops HTML, diagrams' sources,
+images and link targets. A page revised after 9c36f82 is not changed here.
