@@ -1,0 +1,580 @@
+---
+title: "Vector Similarity Search: Distances, Parts of a Text and a Vector Store: exercises"
+unit: "V"
+lesson: 26
+type: exercises
+tags: [distance, cosine similarity, similarity search, parts of a text, metadata, filter, vector store, LanceDB, hit@k, recall, DuckDB]
+difficulty: intermediate
+---
+
+# Vector Similarity Search: Distances, Parts of a Text and a Vector Store: exercises
+
+> **Concept page:** [Vector Similarity Search: Distances, Parts of a Text and a Vector Store](l26_concept_vector_search.qmd).
+> Read it first. The [lab](l26_lab_vector_search.md) does the same work on the course's own pages.
+
+Try each exercise before you open its solution. Exercises 2 and 4 have boxes that run DuckDB inside this page: nothing to
+install, save or send. Everything else is worked by hand, and no model runs in the page: where an exercise needs a
+model's or a search's output, it gives it.
+
+## Distance or similarity
+
+#### Exercise 1 (Basic)
+
+Let $\mathbf{u} = (3, 0, 4)$, $\mathbf{v} = (0, 3, 4)$ and $\mathbf{w} = (6, 0, 8)$. Give three decimals where a result
+is not exact.
+
+**(a)** Compute the distance $\|\mathbf{u} - \mathbf{v}\|$ and the cosine similarity $\cos(\mathbf{u}, \mathbf{v})$.
+
+**(b)** Compute the same two numbers for $\mathbf{w}$ and $\mathbf{v}$. Which of $\mathbf{u}$ and $\mathbf{w}$ is nearer
+$\mathbf{v}$ by distance, and which by cosine similarity?
+
+**(c)** Two vectors of length 1 have a cosine similarity of $0.6$: what is their distance? A LanceDB table holds vectors
+of length 1. A search with `distance_type("l2")` returns a row with `_distance` $0.5$, and a search with
+`distance_type("cosine")` returns a row with `_distance` $0.3$: what is each row's cosine similarity with the question?
+
+**(d)** The vectors $\mathbf{u}/5$ and $\mathbf{v}/5$ have length 1. Compute their squared distance from $2 - 2\cos$,
+then their distance.
+
+::: {.solucion}
+**Answer:** (a) $\|\mathbf{u} - \mathbf{v}\| \approx 4.243$ and $\cos(\mathbf{u}, \mathbf{v}) = 0.64$. (b)
+$\|\mathbf{w} - \mathbf{v}\| \approx 7.810$ and $\cos(\mathbf{w}, \mathbf{v}) = 0.64$: $\mathbf{u}$ is nearer
+$\mathbf{v}$ by distance; by cosine similarity the two tie. (c) A distance of about $0.894$; cosine similarities of
+$0.75$ and $0.7$. (d) A squared distance of $0.72$, a distance of about $0.849$.
+
+**(a)** The distance is the length of the difference of the two vectors:
+
+$$
+\begin{aligned}
+(3, 0, 4) - (0, 3, 4) &= (3, -3, 0) && \text{the difference} \\
+\sqrt{3^{2} + (-3)^{2} + 0^{2}} &= \sqrt{18} && \text{its length} \\
+&\approx 4.243
+\end{aligned}
+$$
+
+The cosine similarity is the inner product over the product of the two lengths, and
+$\|\mathbf{u}\| = \|\mathbf{v}\| = \sqrt{9 + 16} = 5$:
+
+$$
+\begin{aligned}
+\frac{3 \cdot 0 + 0 \cdot 3 + 4 \cdot 4}{5 \cdot 5} &= \frac{16}{25} \\[6pt]
+&= 0.64
+\end{aligned}
+$$
+
+**(b)** The same steps, with $\|\mathbf{w}\| = \sqrt{36 + 64} = 10$:
+
+$$
+\begin{aligned}
+(6, 0, 8) - (0, 3, 4) &= (6, -3, 4) && \text{the difference} \\
+\sqrt{6^{2} + (-3)^{2} + 4^{2}} &= \sqrt{61} && \text{its length} \\
+&\approx 7.810 \\
+\frac{6 \cdot 0 + 0 \cdot 3 + 8 \cdot 4}{10 \cdot 5} &= \frac{32}{50} && \text{the cosine} \\[6pt]
+&= 0.64
+\end{aligned}
+$$
+
+By distance, $\mathbf{u}$ is nearer $\mathbf{v}$: $4.243$ against $7.810$. By cosine similarity they tie at $0.64$. The
+vector $\mathbf{w}$ is $\mathbf{u}$ doubled: it points the same way, so its cosine with $\mathbf{v}$ is the same, but it
+is longer, and its end lies farther from $\mathbf{v}$'s. The distance depends on the lengths as well as the directions;
+the cosine, on the directions only ([section 1 of the concept page](l26_concept_vector_search.qmd#c1-distance)).
+
+**(c)** For vectors $\mathbf{x}$ and $\mathbf{y}$ of length 1, $\|\mathbf{x} - \mathbf{y}\|^{2} = 2 - 2\cos(\mathbf{x},
+\mathbf{y})$ ([section 1 of the concept page](l26_concept_vector_search.qmd#c1-length-one)):
+
+$$
+\begin{aligned}
+2 - 2 \cdot 0.6 &= 0.8 && \text{the squared distance} \\
+\sqrt{0.8} &\approx 0.894 && \text{the distance}
+\end{aligned}
+$$
+
+With `"l2"`, LanceDB's `_distance` is the squared distance, $2 - 2\cos$ on these vectors; with `"cosine"`, it is
+$1 - \cos$. Each is turned back into the similarity:
+
+$$
+\begin{aligned}
+1 - \frac{0.5}{2} &= 0.75 && \text{from } 2 - 2\cos = 0.5 \\[6pt]
+1 - 0.3 &= 0.7 && \text{from } 1 - \cos = 0.3
+\end{aligned}
+$$
+
+In both, a smaller `_distance` is a nearer row and a higher similarity.
+
+**(d)** Dividing by 5 leaves the directions, so the cosine is still $0.64$:
+
+$$
+\begin{aligned}
+2 - 2 \cdot 0.64 &= 0.72 && \text{the squared distance} \\
+\sqrt{0.72} &\approx 0.849 && \text{the distance}
+\end{aligned}
+$$
+
+The same by components: $\tfrac{\mathbf{u}}{5} - \tfrac{\mathbf{v}}{5} = (0.6, -0.6, 0)$, whose squared length is
+$0.36 + 0.36 = 0.72$. The distance is (a)'s divided by 5, since both vectors were.
+:::
+
+Exercises 2 and 4 use a help center's six articles, each with a topic and a vector of two numbers, in the table
+`articles (id INTEGER PRIMARY KEY, topic VARCHAR, v FLOAT[2])`. A question's vector is $\mathbf{q} = (3, 1)$, written
+`[3, 1]::FLOAT[2]` in DuckDB. Below, $\mathbf{v}_i$ is article $i$'s vector.
+
+| `id` | `topic` | `v` |
+|---:|---|---|
+| 1 | billing | $(6, 0)$ |
+| 2 | shipping | $(6, 4)$ |
+| 3 | billing | $(3, 5)$ |
+| 4 | returns | $(6, 3)$ |
+| 5 | billing | $(0, 5)$ |
+| 6 | shipping | $(1, 1)$ |
+
+::: {.sql-data name=help}
+```sql
+CREATE TABLE articles (id INTEGER PRIMARY KEY, topic VARCHAR, v FLOAT[2]);
+INSERT INTO articles VALUES
+  (1, 'billing', [6, 0]),
+  (2, 'shipping', [6, 4]),
+  (3, 'billing', [3, 5]),
+  (4, 'returns', [6, 3]),
+  (5, 'billing', [0, 5]),
+  (6, 'shipping', [1, 1]);
+```
+:::
+
+#### Exercise 2 (Basic)
+
+**(a)** In the box: the three articles nearest $\mathbf{q}$ by distance, nearest first, with the columns `id` and `d`,
+the distance rounded to two decimals. The box compares the rows your query returns with the right ones, in order.
+
+::: {.sql-box engine=duckdb data=help ordered=yes}
+```sql
+SELECT id
+FROM articles;
+```
+
+```{.sql .wrong}
+SELECT id, round(array_distance(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+FROM articles
+ORDER BY d DESC
+LIMIT 3;
+```
+
+```{.sql .wrong}
+SELECT id, round(array_cosine_similarity(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+FROM articles
+ORDER BY d DESC
+LIMIT 3;
+```
+:::
+
+**(b)** By hand: the three articles nearest $\mathbf{q}$ by cosine similarity. Why does article 6 leave them?
+
+**(c)** By hand: divide every vector, $\mathbf{q}$ included, by its length. Which three articles are now nearest
+$\mathbf{q}$ by distance?
+
+::: {.solucion}
+**Answer:** (a) Articles 6 ($d = 2$), 1 ($d = 3.16$) and 4 ($d = 3.61$). (b) Articles 4 ($0.99$), 2 ($0.965$) and 1
+($0.949$). Article 6 is short, of length $\sqrt{2} \approx 1.41$: its end lies near $\mathbf{q}$'s, but it points
+elsewhere. (c) Articles 4, 2 and 1: the cosine's order.
+
+**(a)**
+
+```sql
+SELECT id, round(array_distance(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+FROM articles
+ORDER BY d
+LIMIT 3;
+```
+
+~~~text
+id  d
+6   2.0
+1   3.16
+4   3.61
+~~~
+
+The six distances, from each difference $\mathbf{v}_i - \mathbf{q}$:
+
+| `id` | $\mathbf{v}_i - \mathbf{q}$ | distance |
+|---:|---|---|
+| 1 | $(3, -1)$ | ${\sqrt{10} \approx 3.16}$ |
+| 2 | $(3, 3)$ | ${\sqrt{18} \approx 4.24}$ |
+| 3 | $(0, 4)$ | $4$ |
+| 4 | $(3, 2)$ | ${\sqrt{13} \approx 3.61}$ |
+| 5 | $(-3, 4)$ | $5$ |
+| 6 | $(-2, 0)$ | $2$ |
+
+A smaller distance is a nearer article, so `ORDER BY d` goes up from the smallest: 6, 1, 4, then 3, 2 and 5. With
+`DESC`, the query returns the three farthest, 5, 2 and 3. Ordered by `array_cosine_similarity` it answers another
+question, the one of part (b).
+
+**(b)** The cosine of each article with $\mathbf{q}$, whose length is $\sqrt{10}$:
+
+$$
+\begin{aligned}
+\frac{6 \cdot 3 + 3 \cdot 1}{\sqrt{45}\,\sqrt{10}} &\approx 0.99 && \text{article 4} \\[12pt]
+\frac{6 \cdot 3 + 4 \cdot 1}{\sqrt{52}\,\sqrt{10}} &\approx 0.965 && \text{article 2} \\[12pt]
+\frac{6 \cdot 3 + 0 \cdot 1}{6\,\sqrt{10}} &\approx 0.949 && \text{article 1} \\[12pt]
+\frac{1 \cdot 3 + 1 \cdot 1}{\sqrt{2}\,\sqrt{10}} &\approx 0.894 && \text{article 6}
+\end{aligned}
+$$
+
+Articles 3 and 5 follow, at about $0.759$ and $0.316$. Article 6 is the fourth by cosine: it points at 45 degrees,
+further from $\mathbf{q}$'s direction than articles 4, 2 and 1. It was the nearest by distance because it is short: its
+end lies $2$ from $\mathbf{q}$'s, while the three that point most like $\mathbf{q}$ have lengths between 6 and 7.3, so
+their ends lie more than 3 away. The two orders differ; neither stands in for the other.
+
+**(c)** For vectors of length 1, the squared distance is $2 - 2\cos$: the higher the cosine, the smaller the distance.
+Dividing by the lengths keeps every cosine, so the distance now orders the articles as the cosine does: 4, 2, 1. Article
+6, of length 1 like the rest, is no longer near $\mathbf{q}$ for being short.
+:::
+
+## Parts and filters
+
+#### Exercise 3 (Basic)
+
+A page has five sections, with these word pieces, the marks not counted:
+
+| Section | Word pieces |
+|---|---:|
+| title | 12 |
+| Learning objectives | 300 |
+| Why this matters | 254 |
+| 1. Keys and values | 520 |
+| Common errors | 60 |
+
+Each section is cut as in [section 2 of the concept page](l26_concept_vector_search.qmd#c2-parts): into the fewest parts
+of at most a given size, of nearly equal size.
+
+**(a)** At size 254: into how many parts is each section cut, and how many word pieces does each part hold? How many
+parts has the page?
+
+**(b)** At size 128: how many parts has the page? How many word pieces does each part of "1. Keys and values" hold?
+
+**(c)** [Lesson 25](l25_concept_text_embeddings.qmd)'s one vector for the whole page: the model reads the page's pieces
+in order, the sections' one after another. Which sections' words does that vector hold, and how many of the objectives'
+pieces?
+
+::: {.solucion}
+**Answer:** (a) 8 parts: the title 1 (12 pieces), the objectives 2 (150 and 150), "Why this matters" 1 (254), "1. Keys
+and values" 3 (174, 174 and 172), "Common errors" 1 (60). (b) 12 parts; "1. Keys and values" has 5 parts of 104
+pieces. (c) The title's and the objectives' first 242 pieces, nothing after; 58 of the objectives' pieces are left out.
+
+**(a)** A section of $p$ pieces cut at size $s$ gets $n = \lceil p / s \rceil$ parts, rounded up, of at most
+$\lceil p / n \rceil$ pieces each. For "1. Keys and values":
+
+$$
+\begin{aligned}
+n &= \left\lceil \frac{520}{254} \right\rceil \\[6pt]
+&= 3 \\
+\left\lceil \frac{520}{3} \right\rceil &= 174 \\
+520 - 174 - 174 &= 172
+\end{aligned}
+$$
+
+The objectives: $\lceil 300 / 254 \rceil = 2$ parts of $150$. The title, "Why this matters" and "Common errors" fit in
+one part each: "Why this matters" has exactly 254 pieces. The page has $1 + 2 + 1 + 3 + 1 = 8$ parts.
+
+**(b)** At size 128: the title 1 part, the objectives $\lceil 300 / 128 \rceil = 3$, "Why this matters"
+$\lceil 254 / 128 \rceil = 2$, "1. Keys and values" $\lceil 520 / 128 \rceil = 5$ and "Common errors" 1, so
+$1 + 3 + 2 + 5 + 1 = 12$ parts. "1. Keys and values" gives $520 / 5 = 104$ pieces to each of its 5 parts.
+
+**(c)** The model reads 256 pieces, two of them the marks, so 254 of the page's own pieces: the title's 12, then
+$254 - 12 = 242$ of the objectives' 300. The other $300 - 242 = 58$, and the three sections after them, are not in the
+page's vector. Cut into parts, the page keeps all its text, each part with its own vector.
+:::
+
+#### Exercise 4 (Intermediate)
+
+The articles of Exercise 2 again.
+
+**(a)** In the box: the two billing articles nearest $\mathbf{q}$ by distance, nearest first, with the columns `id` and
+`d`, the distance rounded to two decimals. The order counts.
+
+::: {.sql-box engine=duckdb data=help ordered=yes}
+```sql
+SELECT id
+FROM articles
+WHERE topic = 'billing';
+```
+
+```{.sql .wrong}
+SELECT *
+FROM (SELECT id, topic,
+             round(array_distance(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+      FROM articles
+      ORDER BY d
+      LIMIT 2)
+WHERE topic = 'billing';
+```
+
+```{.sql .wrong}
+SELECT id, round(array_distance(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+FROM articles
+ORDER BY d
+LIMIT 2;
+```
+:::
+
+**(b)** By hand: a filter after the search, with k = 2. Take the two articles nearest $\mathbf{q}$ of all six, then keep
+the billing ones. Which ids are left?
+
+**(c)** The same with k = 6. Does it return what a filter first returns with k = 6? When do the two filters return the
+same rows?
+
+::: {.solucion}
+**Answer:** (a) Articles 1 ($d = 3.16$) and 3 ($d = 4$). (b) Article 1 only: one row of the two asked. (c) Articles 1,
+3 and 5, nearest first, the filter first's rows too, since only three articles pass. The two agree whenever the
+filter's own k nearest (all that pass, when fewer do) are among the k nearest of all. k reaching every row is one case;
+`topic = 'shipping'` with k = 1 is another, where both ways return article 6.
+
+**(a)**
+
+```sql
+SELECT id, round(array_distance(v, [3, 1]::FLOAT[2])::DOUBLE, 2) AS d
+FROM articles
+WHERE topic = 'billing'
+ORDER BY d
+LIMIT 2;
+```
+
+~~~text
+id  d
+1   3.16
+3   4.0
+~~~
+
+The `WHERE` runs before the `ORDER BY` and the `LIMIT`, so the two nearest are taken among the billing articles, 1, 3
+and 5, at distances $3.16$, $4$ and $5$ (Exercise 2's table). This is a filter first.
+
+**(b)** The two nearest of all are article 6 (shipping, $2$) and article 1 (billing, $3.16$). Keeping the billing ones
+leaves article 1: one row, though two were asked. The first common error in the box is this search, with the `WHERE`
+outside the `LIMIT`.
+
+**(c)** With k = 6, the nearest of all are the six articles, 6, 1, 4, 3, 2, 5; the billing ones among them are 1, 3 and
+5, in that order. A filter first with k = 6 takes the six nearest among the articles that pass, and only three pass: it
+returns the same 1, 3 and 5.
+
+A filter after keeps those of the k nearest that pass. It returns all the filter first's rows when each of them is
+among the k nearest of all, and then nothing else. With `topic = 'shipping'` and k = 1, the nearest of all is article
+6, a shipping one, so both ways return article 6. With billing and k = 2, article 3 is not among the two nearest of all,
+and the two ways differ, as in (b).
+:::
+
+## Measuring a search
+
+#### Exercise 5 (Intermediate)
+
+Five questions of a gold set, each with the lesson that answers it, and the lessons of the three parts a search put
+first:
+
+| Question | Answer | 1st part | 2nd part | 3rd part |
+|---:|---:|---:|---:|---:|
+| 1 | 8 | 8 | 17 | 21 |
+| 2 | 12 | 13 | 12 | 12 |
+| 3 | 20 | 18 | 19 | 18 |
+| 4 | 22 | 22 | 22 | 22 |
+| 5 | 4 | 3 | 5 | 4 |
+
+For two questions, A and B, here are the five parts exact search returns and the five an approximate index returns, by
+part number, nearest first:
+
+| Question | Exact search | Index |
+|---|---|---|
+| A | 11, 42, 7, 90, 15 | 11, 42, 90, 63, 15 |
+| B | 5, 8, 21, 33, 34 | 5, 8, 21, 34, 33 |
+
+**(a)** Compute hit@1 and hit@3 of the five questions. Which question does no k up to 3 answer?
+
+**(b)** Compute the index's recall@5 over questions A and B.
+
+**(c)** Can an index whose recall@5 is under 1 keep the hit@1 of exact search? Why?
+
+::: {.solucion}
+**Answer:** (a) hit@1 $= 0.4$ and hit@3 $= 0.8$; question 3, whose answer is Lesson 20. (b) recall@5 $= 0.9$. (c) Yes,
+while the index still ranks first the exact first part, or another part of its lesson: recall counts parts, hit@k
+counts questions answered.
+
+**(a)** A question counts once if its answer's lesson is among its first k parts. At k = 1, questions 1 and 4 have it
+first. At k = 3, questions 2 and 5 join them: question 2's answer is second, question 5's third. Question 3's three parts
+are of Lessons 18, 19 and 18, none of them 20.
+
+$$
+\begin{aligned}
+\frac{2}{5} &= 0.4 && \text{hit@1} \\[6pt]
+\frac{4}{5} &= 0.8 && \text{hit@3}
+\end{aligned}
+$$
+
+**(b)** Question A's index returns four of the exact five: it lost part 7 and returned part 63 in its place. Question
+B's returns all five, two of them in another order, which recall does not count.
+
+$$
+\begin{aligned}
+\frac{4 + 5}{5 \cdot 2} &= 0.9 && \text{recall@5}
+\end{aligned}
+$$
+
+**(c)** Question A shows it: the index lost part 7, but part 11 is still first, so its first part's lesson, and its
+hit@1, did not change. hit@1 reads only the lesson of the first part, and it stays the same while the index's first
+part is the exact first part or another part of the same lesson. It can change only for a question whose index puts
+first a part of another lesson than the exact first part's.
+:::
+
+#### Exercise 6 (Intermediate)
+
+The lab's searches gave these results:
+
+- [Step 3 of the lab](l26_lab_vector_search.md#step-3-a-vector-store), "the last seat": the three nearest parts have a
+  `"cosine"` `_distance` of $0.55$, $0.60$ and $0.62$, and an `"l2"` `_distance` of $1.11$, $1.21$ and $1.24$. With
+  `lesson >= 21` and k = 5, the filter first found parts of Lessons 21, 21, 21, 21 and 23; the filter after, of
+  Lessons 21 and 21.
+- [Step 4 of the lab](l26_lab_vector_search.md#step-4-twenty-questions-pages-against-parts), the gold set of 20
+  questions:
+
+  | k | hit@k, pages | hit@k, parts |
+  |---:|---:|---:|
+  | 1 | 0.60 | 0.80 |
+  | 3 | 0.75 | 0.90 |
+  | 5 | 0.85 | 0.90 |
+
+- [Step 5 of the lab](l26_lab_vector_search.md#step-5-an-approximate-index): the index alone did not return all 100
+  exact parts (five for each of the 20 questions; recall@5 below 1, in every build); with `refine_factor(10)`, it
+  returned every one of them.
+
+True or false? Give the number or the reason that decides each one, and correct the false ones.
+
+**(1)** For vectors of length 1, the nearest by distance are the most similar by cosine.
+
+**(2)** Of two vectors, the one nearer a third (the question) by distance always has the higher cosine with it.
+
+**(3)** A filter after the search always returns k rows.
+
+**(4)** Pages and parts put the right lesson first equally often.
+
+**(5)** LanceDB's `"l2"` `_distance` is the distance.
+
+**(6)** With `refine_factor(10)`, the lab's index found every part exact search found.
+
+::: {.solucion}
+**Answer:** (1) true, (2) false, (3) false, (4) false, (5) false, (6) true.
+
+**(1) True.** For vectors of length 1, $\|\mathbf{a} - \mathbf{b}\|^{2} = 2 - 2\cos(\mathbf{a}, \mathbf{b})$: the
+higher the cosine, the smaller the distance, so the two give one order
+([section 1 of the concept page](l26_concept_vector_search.qmd#c1-length-one)).
+
+**(2) False.** Lesson 25's toy: a $= (4, 3)$, b $= (3, 4)$, d $= (8, 6)$. b is nearer a by distance, $1.41$ against
+$5$, but d has the higher cosine with a, $1$ against $0.96$. The distance also sees the lengths, and d is twice as long
+as a. True: for vectors of length 1, the one nearer the question has the higher cosine.
+
+**(3) False.** In Step 3, the filter after returned two rows of the five asked. True: a filter after returns at most k
+rows, and k only when all k nearest pass; a filter first returns k whenever at least k rows pass.
+
+**(4) False.** At k = 1, pages put the right lesson first for 12 of the 20 questions (hit@1 $= 0.60$), parts for 16
+(hit@1 $= 0.80$). True: on this gold set, parts put it first more often.
+
+**(5) False.** It is the squared distance. On vectors of length 1 it is $2 - 2\cos$, twice the `"cosine"`
+`_distance`, $1 - \cos$: Step 3's $1.11$, $1.21$ and $1.24$ are twice $0.55$, $0.60$ and $0.62$, up to rounding. The
+distance of the first part is $\sqrt{1.11} \approx 1.05$.
+
+**(6) True.** Step 5: with `refine_factor(10)`, the index returned all 100 of exact search's parts (five for each
+question). Without it, recall@5 fell below 1.
+:::
+
+## Choosing
+
+#### Exercise 7 (Advanced)
+
+CafeCoop, a coffee cooperative, keeps 300 agronomy manuals, of 40 to 120 pages each, and its agents' visit notes, a
+paragraph each, with the town of the farm visited. Choose, and justify from what this lesson measured:
+
+**(a)** A farmer types "orange powder under the leaves" and must get the manual's paragraph that answers it. What do you
+embed, and how do you search?
+
+**(b)** An agent wants only the notes of one town.
+
+**(c)** An agent asks for "notes like this one", for a visit note.
+
+**(d)** How do you choose between parts of 128 and of 254 word pieces?
+
+**(e)** The archive grows to five million parts.
+
+**(f)** Where do you keep the vectors: in NumPy, in DuckDB or in LanceDB?
+
+::: {.solucion}
+**Answer:** (a) Parts of the manuals, each with its manual and section as metadata; a search by meaning, a small k,
+exact search. (b) The town as each note's metadata, and a filter first. (c) One vector a note: a note fits whole. (d) A
+gold set from the agents' questions, and hit@1 and hit@3 of both sizes on it. (e) An index with `refine_factor`, its
+recall measured against exact search on the gold set. (f) A vector store such as LanceDB: on disk with the metadata,
+filtered first, indexed as it grows.
+
+**(a)** The answer is one paragraph of a long manual. One vector a manual would stand for its first 254 pieces only
+([Exercise 3](#exercise-3-basic) (c)), and a paragraph past them is not in it. Cut each manual into parts that the
+model reads whole, each keeping its manual and section, so the farmer is sent to the right page. Search by meaning: the
+manual may name the disease where the farmer describes what the leaves show. A small k, such as 3, gives the farmer a few paragraphs to read; exact search,
+while it answers quickly enough.
+
+**(b)** Keep each note's town as metadata and filter first, `where(...)` with the town: the k nearest are then taken
+among that town's notes. A filter after would keep only those of the k nearest of all that are of the town: often fewer,
+maybe none ([Exercise 4](#exercise-4-intermediate)).
+
+**(c)** A note is one paragraph, which the model reads whole: one vector a note, as Lesson 25 kept one a page, and
+the note's own vector as the question. The note itself comes back first, at distance 0: leave it out.
+
+**(d)** Measure: write a gold set from questions the agents really ask, each with the manual section that answers it;
+cut the manuals at both sizes, search each with the same questions, and compare hit@1 and hit@3. Keep the size that
+answers more, and read its misses, as in [Exercise 1 of the lab](l26_lab_vector_search.md#exercise-1-the-misses-and-lesson-25s-questions).
+Neither size wins by rule.
+
+**(e)** Exact search compares the question with all five million vectors. An approximate index compares it with short
+codes in the partitions nearest it, so its k may differ from exact search's: build it, add `refine_factor`, and measure
+its recall@k against exact search on the gold set's questions before trusting it. Check that hit@k has not dropped.
+
+**(f)** LanceDB keeps the vectors on disk with their text and metadata, filters first with `where(...)` and builds the
+index of (e) on the same table. A NumPy array holds them only while a program runs, with the metadata kept apart. DuckDB
+keeps them in a table with the metadata and searches them exactly with `array_distance`, as in [Exercise 2](#exercise-2-basic):
+while exact search is quick enough, a DuckDB file would serve as well. What decides is (e): at five million parts an
+index is needed, and the index this course builds and measures is LanceDB's.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+$$
+\begin{aligned}
+\|\mathbf{u} - \mathbf{v}\| &= 18 && \text{Incorrect: 18 is the squared distance}
+\end{aligned}
+$$
+
+The distance is its square root, $\sqrt{18} \approx 4.243$. In the same way, LanceDB's `"l2"` `_distance` is the
+squared distance, and a `"cosine"` `_distance` of $0.3$ is a similarity of $1 - 0.3 = 0.7$, not $0.3$
+([Exercise 1](#exercise-1-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** `ORDER BY d DESC` puts the nearest first. A smaller distance is a nearer row, so `DESC` lists the
+farthest first; it is a similarity that goes in `DESC` order. The two orders are not one either: article 6 is the
+nearest by distance and the fourth by cosine ([Exercise 2](#exercise-2-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** cutting the 520 pieces of "1. Keys and values" at size 254 into parts of 254, 254 and a short rest of 12.
+The section is cut into the fewest parts, 3, of nearly equal size: 174, 174 and 172
+([Exercise 3](#exercise-3-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** the filter as a `WHERE` outside the `LIMIT`. It keeps those of the k nearest that pass, here one row of
+two; the `WHERE` before the `ORDER BY` and the `LIMIT` takes the k nearest among the rows that pass
+([Exercise 4](#exercise-4-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** hit@3 as the share of the right parts among all first three, $\frac{7}{15}$ in Exercise 5. hit@k counts
+each question once, answered or not: $\frac{4}{5} = 0.8$. In the same way, recall@5 is over both
+questions' parts, $\frac{9}{10}$, not over one question's five ([Exercise 5](#exercise-5-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** the vector nearer the question by distance has the higher cosine with it. That holds when the vectors
+compared have the same length, as the model's do (length 1); with different lengths it can fail. In Lesson 25's toy,
+b is nearer a by distance and d has the higher cosine ([Exercise 6](#exercise-6-intermediate)).
+:::
