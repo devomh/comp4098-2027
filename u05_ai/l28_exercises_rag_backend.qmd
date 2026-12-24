@@ -1,0 +1,552 @@
+---
+title: "A RAG Backend: Ingestion That Runs Again and Search Behind One Interface: exercises"
+unit: "V"
+lesson: 28
+type: exercises
+tags: [backend, ingestion, interface, plan, hash, old parts, versions, regression check, gold set, anti-join, DuckDB]
+difficulty: intermediate
+---
+
+# A RAG Backend: Ingestion That Runs Again and Search Behind One Interface: exercises
+
+> **Concept page:** [A RAG Backend: Ingestion That Runs Again and Search Behind One Interface](l28_concept_rag_backend.qmd).
+> Read it first. The [lab](l28_lab_rag_backend.md) builds the backend on the course's own pages.
+
+Try each exercise before you open its solution. Exercise 3 has a box that runs DuckDB inside this page: nothing to
+install, save or send. Everything else is worked by hand, and no model runs in the page. Exercise 4 asks which file's
+parts come nearest a question: reason from what the store holds; its solution gives the nearest parts found when the
+lesson's code ran the café's files. Exercise 6 prints the lab's own outputs; the stores, folders and hashes of the other
+exercises are made up, and a made-up hash is shown by four hexadecimal characters.
+
+## Planning an ingestion
+
+#### Exercise 1 (Basic)
+
+A hiking club keeps its texts in a store built by the lab's backend. The store holds these files, made up:
+
+| file | parts | hash |
+|------|--:|------|
+| `bylaws.md` | 4 | `1a2b` |
+| `calendar.md` | 2 | `3c4d` |
+| `minutes-may.md` | 3 | `5e6f` |
+| `faq.md` | 2 | `7a8b` |
+
+A month later the club's folder holds these files (the parts are what the cut gives each file now):
+
+| file | hash | parts |
+|------|------|--:|
+| `bylaws.md` | `1a2b` | 4 |
+| `calendar.md` | `9c0d` | 3 |
+| `faq.md` | `7a8b` | 2 |
+| `minutes-june.md` | `2e3f` | 3 |
+
+**(a)** Write the plan's four lists: new, changed, removed, unchanged.
+
+**(b)** The backend's ingestion runs. How many parts does it delete, how many does it add, and how many are stored
+after it?
+
+**(c)** The next day `faq.md` is saved again with no change to its text, and nothing else changes. What is the plan,
+and how many parts does the next ingestion add?
+
+**(d)** Then the embedding model is replaced (made up: its cut gives each file as many parts as now). Which files does
+the plan call changed, and how many parts does the ingestion delete and add?
+
+::: {.solucion}
+**Answer:** (a) new: `minutes-june.md`; changed: `calendar.md`; removed: `minutes-may.md`; unchanged: `bylaws.md` and
+`faq.md`. (b) $5$ parts deleted, $6$ added, $12$ stored after. (c) Every file unchanged: `bylaws.md`, `calendar.md`,
+`faq.md`, `minutes-june.md`; $0$ parts added. (d) Every file changed: `bylaws.md`, `calendar.md`, `faq.md`,
+`minutes-june.md`; $12$ parts deleted and $12$ added.
+
+**(a)** The plan compares each file of the folder with the store by its name, the hash of its text and the embedding
+model ([section 2 of the concept page](l28_concept_rag_backend.qmd#c2-plan)):
+
+- `minutes-june.md` has no stored part: **new**;
+- `calendar.md` is stored with the hash `3c4d`, and its text now has `9c0d`: **changed**;
+- `minutes-may.md` is stored and no longer in the folder: **removed**;
+- `bylaws.md` and `faq.md` have the same hash, and the model has not changed: **unchanged**.
+
+**(b)** The ingestion deletes the parts of changed and removed files, then adds the parts of new and changed ones. The
+store held $4 + 2 + 3 + 2 = 11$ parts.
+
+$$
+\begin{aligned}
+2 + 3 &= 5 && \text{deleted: calendar.md's old parts and minutes-may.md's} \\
+3 + 3 &= 6 && \text{added: minutes-june.md's and calendar.md's new parts} \\
+11 - 5 + 6 &= 12 && \text{stored after: those before, less those deleted, plus those added}
+\end{aligned}
+$$
+
+`calendar.md` is deleted and added: its $2$ old parts go, and its $3$ new ones come in.
+
+**(c)** Saving a file again changes its date, not its text, so its hash is the same. The plan does not compare dates:
+after (b), every file of the folder is stored with its own hash and the same model, so all four are unchanged and
+the ingestion writes nothing.
+
+**(d)** A stored vector was made by one model, and the plan compares the model stored with each part. With another
+model, every stored file still in the folder is changed, and nothing is new or removed. All $12$ parts are deleted, and
+each file is cut and embedded again:
+
+$$
+\begin{aligned}
+4 + 3 + 2 + 3 &= 12 && \text{bylaws.md, calendar.md, faq.md, minutes-june.md}
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+**Incorrect:** `calendar.md` is new, since its hash is not in the store. A new file has no stored part at all; a file
+stored with another hash is changed. Counted new, its $2$ old parts are never deleted: the store would hold $14$ parts,
+$2$ of them old.
+:::
+
+#### Exercise 2 (Intermediate)
+
+A help center's store holds `billing.md` ($10$ parts), `login.md` ($6$), `orders.md` ($8$) and `returns.md` ($4$),
+made up. Then `login.md` is edited (now $7$ parts, a paragraph added at its end), `returns.md` is removed and
+`shipping.md` is new ($5$ parts); `billing.md` and `orders.md` are unchanged.
+
+**(a)** The backend's ingestion runs. How many parts are stored after it?
+
+**(b)** An ingestion that plans but only adds runs instead. How many parts are stored after it, how many of them are
+old parts, and how many of those hold a current part's text? ($5$ of `login.md`'s $6$ old parts are word for word in
+its new version.)
+
+**(c)** An ingestion that adds every file at each run, with no plan, runs instead. How many parts are stored after
+it, how many are old parts, and how many are stored twice? (A part stored twice has the same file, hash and text
+twice; `login.md`'s $5$ identical texts carry its old hash, so they are old parts.)
+
+**(d)** (c)'s ingestion runs once more, with no change to the folder. How many parts are stored after it?
+
+::: {.solucion}
+**Answer:** (a) $30$. (b) $40$ parts, $10$ old parts, $5$ with a current part's text. (c) $58$ parts, $10$ old parts,
+$18$ stored twice. (d) $88$.
+
+The store held $10 + 6 + 8 + 4 = 28$ parts. An old part is one whose file is gone, or whose hash or model is no longer
+its file's ([section 2 of the concept page](l28_concept_rag_backend.qmd#c2-again)).
+
+**(a)**
+
+$$
+\begin{aligned}
+6 + 4 &= 10 && \text{deleted: login.md's and returns.md's} \\
+7 + 5 &= 12 && \text{added: login.md's and shipping.md's} \\
+28 - 10 + 12 &= 30
+\end{aligned}
+$$
+
+**(b)** The same $12$ parts are added and nothing is deleted: $28 + 12 = 40$. The old parts are `login.md`'s $6$, which
+carry its old hash, and `returns.md`'s $4$: $6 + 4 = 10$. Of these, $5$ hold a current part's text, yet they are old:
+their hash is no longer their file's.
+
+**(c)** Every file of the folder is added: $10 + 7 + 8 + 5 = 30$ parts, and $28 + 30 = 58$. The old parts are the same
+$10$ as in (b). `billing.md` and `orders.md` are now stored twice with the same hash and text: $10 + 8 = 18$ parts
+stored twice.
+
+**(d)** The same $30$ parts are added once more: $58 + 30 = 88$.
+
+The backend's plan would not clean the copies of (c): each copy of `billing.md` carries the same hash and model, so the
+plan calls it unchanged and leaves both. A store like (c)'s is built again.
+:::
+
+::: {.error-comun}
+**Incorrect:** in (b), `login.md`'s $5$ identical old parts are current, since their text is. A part is current when its
+hash and model are its file's now; these carry the old hash. A search can return one of them beside its new copy, and
+nothing tells the two apart but the hash.
+:::
+
+The tables of Exercise 3, made up: `stored` holds one row a part, with its file's hash; `folder` holds one row a file of
+the folder now. The hashes are made up and shortened to two characters.
+
+`stored`:
+
+| file | section | file_md5 |
+|------|---------|------|
+| `guide.md` | Start | `a1` |
+| `guide.md` | Accounts | `a1` |
+| `faq.md` | Prices | `b2` |
+| `faq.md` | Refunds | `b2` |
+| `faq.md` | Contact | `b2` |
+| `news.md` | March | `c3` |
+| `rules.md` | Members | `d4` |
+| `rules.md` | Guests | `d4` |
+
+`folder`:
+
+| file | md5 |
+|------|------|
+| `faq.md` | `b9` |
+| `guide.md` | `a1` |
+| `hours.md` | `e5` |
+| `rules.md` | `d4` |
+
+::: {.sql-data name=planning}
+```sql
+CREATE TABLE stored (file VARCHAR, section VARCHAR, file_md5 VARCHAR);
+INSERT INTO stored VALUES
+  ('guide.md', 'Start', 'a1'),
+  ('guide.md', 'Accounts', 'a1'),
+  ('faq.md', 'Prices', 'b2'),
+  ('faq.md', 'Refunds', 'b2'),
+  ('faq.md', 'Contact', 'b2'),
+  ('news.md', 'March', 'c3'),
+  ('rules.md', 'Members', 'd4'),
+  ('rules.md', 'Guests', 'd4');
+CREATE TABLE folder (file VARCHAR PRIMARY KEY, md5 VARCHAR);
+INSERT INTO folder VALUES
+  ('faq.md', 'b9'),
+  ('guide.md', 'a1'),
+  ('hours.md', 'e5'),
+  ('rules.md', 'd4');
+```
+:::
+
+#### Exercise 3 (Intermediate)
+
+**(a)** In the box: the folder's files to cut and embed (new or changed), by name, in the order of `file`. Use the rows
+with no partner of [Lesson 11](../u02_analytical/l11_concept_outer_joins.qmd#c2-anti), matched on the file and the hash.
+
+::: {.sql-box engine=duckdb data=planning ordered=yes}
+```sql
+SELECT f.file
+FROM folder AS f
+ORDER BY f.file;
+```
+
+```{.sql .wrong}
+SELECT f.file
+FROM folder AS f
+LEFT JOIN stored AS s ON s.file = f.file
+WHERE s.file IS NULL
+ORDER BY f.file;
+```
+
+```{.sql .wrong}
+SELECT f.file
+FROM folder AS f
+JOIN stored AS s ON s.file = f.file
+WHERE s.file_md5 <> f.md5
+ORDER BY f.file;
+```
+:::
+
+**(b)** By hand: which files' parts must the ingestion delete, and how many parts is that?
+
+::: {.solucion}
+**Answer:** (a) `faq.md` and `hours.md`. (b) `faq.md` and `news.md`: $4$ parts.
+
+**(a)** With one hash stored for each file, as here, a file of the folder needs embedding when no stored part has both
+its name and its hash: a new file has no stored part, and a changed one has parts with another hash only. The `LEFT JOIN` keeps every file of the folder, and
+`s.file IS NULL` keeps those with no partner on both columns.
+
+```sql
+SELECT f.file
+FROM folder AS f
+LEFT JOIN stored AS s ON s.file = f.file AND s.file_md5 = f.md5
+WHERE s.file IS NULL
+ORDER BY f.file;
+```
+
+~~~text
+file
+faq.md
+hours.md
+~~~
+
+The rows come in the order of `file`, as the `ORDER BY` sets, and the box checks that order. `faq.md` is stored with
+`b2` and is `b9` now: changed. `hours.md` has no stored part: new. `guide.md` and `rules.md` find partners. A query that
+returns the same rows another way (`NOT EXISTS`, or `EXCEPT`) is right too.
+
+The box marks two other queries wrong. Matching on the file alone misses the changed file (below). An inner join kept
+only where the hashes differ drops `hours.md`, a file with no stored row to join, and returns `faq.md` once for each of
+its $3$ parts.
+
+**(b)** The parts to delete are those of changed and removed files. `faq.md` is changed ($3$ parts) and `news.md` is
+removed: it is stored and not in the folder ($1$ part). $3 + 1 = 4$ parts.
+
+The anti-join assumes each file is stored with one hash and one model. A file stored with two hashes, one of them
+current, finds a partner and is missed: that is the state of [Exercise 4](#exercise-4-intermediate) (b). The backend's
+plan compares every (hash, model) pair stored for a file, and calls such a file changed.
+:::
+
+::: {.error-comun}
+**Incorrect:** matching on the file alone, `ON s.file = f.file`. A changed file still has stored parts under its name,
+so it finds partners and is missed: the query returns `hours.md` only, and `faq.md`'s old parts would stay.
+:::
+
+## What the backend does not guarantee
+
+#### Exercise 4 (Intermediate)
+
+A café's collection has two files. `menu.md` has a title and three sections, Coffee, Tea and Cake, each one sentence such as "A cup of
+coffee costs 2.50 dollars.", with the prices $2.50$, $3.00$ and $4.25$. The cut gives the title and each section one
+part: $4$ parts. `hours.md` has two sections. The lab's backend ingests the folder; then `menu.md` is edited, the coffee
+now at $2.75$, and an ingestion starts.
+
+For each case, give `menu.md`'s parts in the store, the files of the two parts nearest "How much is a cup of coffee?",
+and the next plan's list for `menu.md`. (The nearest parts are given in the solution: no model runs in the page.)
+
+**(a)** The backend's order, stopped after the delete.
+
+**(b)** An add made first, stopped after it.
+
+**(c)** An add first, then a delete with `file = 'menu.md'`, with no stop.
+
+**(d)** Why does the backend delete first?
+
+::: {.solucion}
+**Answer:** (a) $0$ parts; `hours.md` and `hours.md`; new. (b) $8$ parts; `menu.md` and `menu.md`, with both prices,
+$2.50$ and $2.75$; changed. (c) $0$ parts; `hours.md` and `hours.md`; new. (d) A stop leaves no price rather than an
+old one, and the next plan repairs either state.
+
+An ingestion writes at most twice, a delete then an add, and the store commits each by itself as a new version of the
+table: there is no transaction around the two ([section 2 of the concept page](l28_concept_rag_backend.qmd#c2-order)).
+
+**(a)** The delete took `menu.md`'s $4$ old parts and the add never came: $0$ parts. The two parts nearest the coffee
+question are `hours.md`'s, and no price is in the store at all. The next plan finds no stored part for `menu.md`: new,
+and the next ingestion adds its $4$ parts.
+
+**(b)** The add came, and the delete never did: $4$ old parts and $4$ new ones, $8$. The two nearest are `menu.md`'s two
+Coffee parts, one at $2.50$ and one at $2.75$: a reply can cite either price, both versions. The next plan finds two
+hashes stored for `menu.md`, one of them current, and calls it changed: the next ingestion deletes all $8$ and adds the
+$4$ new parts.
+
+**(c)** The delete with `file = 'menu.md'` takes every part with that name: the $4$ new parts as well as the $4$ old ones.
+The run ends with no error and $0$ parts; the two nearest are `hours.md`'s, and `menu.md` is out of every search until
+the next ingestion, whose plan calls it new.
+
+**(d)** Either stop is repaired by the next ingestion, so the question is what a search finds in between. Deleting
+first, the café's coffee question gets no price; adding first, it can get the old price beside the new one.
+:::
+
+::: {.error-comun}
+**Incorrect:** in (b), the next plan calls `menu.md` unchanged, since its current hash is in the store. The plan
+compares every hash stored for the file, and `menu.md` has two: changed. The anti-join of
+[Exercise 3](#exercise-3-intermediate) would make this mistake, since one current part is a partner.
+:::
+
+#### Exercise 5 (Intermediate)
+
+These six lines are each run after Steps 1 to 3 of the lab, with `backend`, `question`, `STORE` and `COLLECTION` as
+there:
+
+```python
+found = backend.search(question, k=5)                                    # (1)
+backend.db.open_table('parts').search(                                   # (2)
+    backend.model.encode(question)).limit(3)
+table = lancedb.connect(STORE).open_table('parts')                       # (3)
+backend.ingest(COLLECTION)                                               # (4)
+best = backend.search(question)['_distance'].min()                       # (5)
+cited = backend.search(question)[['file', 'section']]                    # (6)
+```
+
+For each line, say whether it goes through the backend's interface or past it. For each line past it, say what breaks
+when the store or the model changes, and write the line through the interface.
+
+::: {.solucion}
+**Answer:** (1) through, (2) past, (3) past, (4) through, (5) past, (6) through.
+
+The interface is the backend's methods: a caller gives a folder or a question and gets Python values back, counts or a
+DataFrame with `file`, `section`, `text` and `similarity`, never the store's table or a vector
+([section 1 of the concept page](l28_concept_rag_backend.qmd#c1-interface)).
+
+| line | verdict | why |
+|--:|------|------------------------|
+| 1 | through | a method, with its own `k` |
+| 2 | past | it opens the store and calls the model itself |
+| 3 | past | it opens the store's table itself |
+| 4 | through | a method that takes a folder |
+| 5 | past | it reads a column the interface does not return |
+| 6 | through | it reads two of the DataFrame's columns |
+
+**(2)** The line holds the store's library, its table's name and how a question is encoded. Another store, another
+table or another way of searching in the backend leaves this line behind. Through the interface:
+`backend.search(question)`.
+
+**(3)** The same dependence on the store, and one more: a table opened outside stays at its version after an
+ingestion. In Step 4 of the lab, the table kept since Step 2 still counted $1{,}201$ parts after Step 3. Through the
+interface: `backend.search(question)`, which opens the table at each call.
+
+**(5)** `search`'s DataFrame has no `_distance` column, so the line fails now, with a `KeyError`. The nearest part is the
+one with the largest similarity: `best = backend.search(question)['similarity'].max()`.
+:::
+
+::: {.error-comun}
+**Incorrect:** line (6) goes past the interface, since it picks columns out of a DataFrame. The DataFrame is what
+`search` returns, and its columns are part of the interface; the store's own columns, such as `_distance` and `vector`,
+are not.
+:::
+
+#### Exercise 6 (Intermediate)
+
+These are the lab's outputs. Step 1, the first ingestion and the same ingestion again:
+
+~~~text
+24 new, 0 changed, 0 removed, 0 unchanged; parts: 1,201 added, 0 deleted
+1,201 parts stored
+0 new, 0 changed, 0 removed, 24 unchanged; parts: 0 added, 0 deleted
+1,201 parts stored
+~~~
+
+Step 2, the gold set:
+
+~~~text
+hit@1, hit@3, hit@5: [0.8, 0.9, 0.9]
+~~~
+
+Step 3, after Lessons 25-27's pages were copied in, a line appended to Lesson 9's page and Lesson 15's page deleted:
+
+~~~text
+3 new, 1 changed, 1 removed, 22 unchanged; parts: 203 added, 113 deleted
+version 1 holds 1201 parts
+version 2 holds 1088 parts
+version 3 holds 1291 parts
+~~~
+
+Step 4, another program, the table kept since Step 2, and a new backend on the same folder:
+
+~~~text
+another program: 1291 parts
+kept since Step 2: 1201 parts
+{'new': 0, 'changed': 0, 'removed': 0, 'unchanged': 26}
+opened in under a tenth of Step 1's ingestion: True
+~~~
+
+Step 5, the gold set run again:
+
+~~~text
+hit@1, hit@3, hit@5: [0.8, 0.9, 0.9]
+2 of 20 gold questions have other nearest parts
+~~~
+
+True or false?
+
+1. In Step 1 of the lab, the second ingestion added no part.
+2. In Step 3, the line appended to Lesson 9's page made the backend embed one part again.
+3. In Step 5, hit@1, hit@3 and hit@5 were Step 2's.
+4. In Step 5, no gold question's three nearest files and sections changed.
+5. In Step 4, the table kept since Step 2 counted Step 3's parts.
+6. In Step 4, a new backend on the same folder had to embed every file again.
+
+::: {.solucion}
+**Answer:** (1) true, (2) false, (3) true, (4) false, (5) false, (6) false.
+
+1. **True.** The second report says $24$ unchanged and $0$ added: a second run with no change writes nothing.
+2. **False.** The hash is the file's, so one appended line makes Lesson 9's page changed, the "1 changed" of the
+   report. Its parts are all deleted and the whole page is cut and embedded again, not one part: the work follows the
+   file, not the size of the change. [Exercise 2 of the lab](l28_lab_rag_backend.md#exercise-2-a-sections-hash-or-a-files)
+   weighs a section's hash.
+3. **True.** Step 2's line and Step 5's line are both `[0.8, 0.9, 0.9]`.
+4. **False.** $2$ of $20$ gold questions have other nearest parts, though hit@k did not move: the added pages entered
+   some old questions' nearest parts ([section 4 of the concept page](l28_concept_rag_backend.qmd#c4-check)).
+5. **False.** It counted $1{,}201$ parts, version 1's, while another program counted $1{,}291$, version 3's. A table
+   opened before an ingestion keeps answering from the version it opened.
+6. **False.** Its plan found all $26$ files unchanged, so it embedded nothing: the store is a folder, and a new session
+   opens it as it is ([section 3 of the concept page](l28_concept_rag_backend.qmd#c3-sessions)).
+:::
+
+::: {.error-comun}
+**Incorrect:** hit@k is the same in Steps 2 and 5, so the added pages changed nothing for the old questions. hit@k says
+whether a question's lesson is among its nearest parts; $2$ of $20$ questions have other nearest parts with the same
+hit@k. The regression check compares each question's nearest parts too.
+:::
+
+## Choosing
+
+#### Exercise 7 (Advanced)
+
+CasaLegal, a legal aid clinic, has volunteers who ask questions each morning in a Colab notebook, on a new runtime. Its
+library holds $600$ Markdown guides of about $50$ parts each, and a few are edited a week. Each night a word processor
+exports them, and it writes the date in each guide's first section (one part). A guide withdrawn when a law changes must
+never be a source again.
+
+With Step 1's rate ($1{,}201$ parts in about two and a half minutes), choose and justify:
+
+**(a)** a file's hash or a section's, with the parts each embeds after a night with no edit;
+
+**(b)** when to ingest;
+
+**(c)** where the store lives, with a rebuild's minutes for $30{,}000$ parts;
+
+**(d)** how a withdrawn guide leaves every reply's sources, and how to check it;
+
+**(e)** the check after each ingestion.
+
+::: {.solucion}
+**Answer:** (a) A section's hash (or a file's hash of the text without its date): after a night with no edit, a file's
+hash embeds $30{,}000$ parts, about $62$ minutes, and a section's the $600$ first sections, about $1.2$
+minutes. (b) Each morning, after the night's export and before the questions. (c) A folder kept off the runtime, such as a
+Google Drive folder: a rebuild on each morning's new runtime takes about $62$ minutes. (d) Its file is deleted from the
+folder, and the ingestion deletes its parts as removed; `files()` then no longer lists it. Never an ingestion that only
+adds. (e) A gold set of the volunteers' questions, run after each ingestion: hit@k and each question's nearest parts,
+compared with the last run.
+
+**(a)** The export writes a new date into every guide each night, so every file's text, and its hash, is new each
+morning. With a file's hash, the plan calls all $600$ guides changed, and the ingestion embeds all their parts:
+
+$$
+\begin{aligned}
+600 \cdot 50 &= 30{,}000 && \text{parts} \\
+\frac{30{,}000}{1{,}201} \cdot 2.5 &\approx 62 && \text{minutes}
+\end{aligned}
+$$
+
+A hash per section changes only where the text did: the $600$ first sections, one part each, and the sections of the
+few guides edited.
+
+$$
+\begin{aligned}
+\frac{600}{1{,}201} \cdot 2.5 &\approx 1.2 && \text{minutes}
+\end{aligned}
+$$
+
+A file's hash computed on the text without its date line works as well for a night with no edit; an edited guide is
+then embedded whole.
+
+**(b)** The questions must find last night's texts, so the ingestion runs each morning, after the export and before
+the volunteers start. After a night with no edit, a section's hash makes that run embed only the $600$ dated parts.
+
+**(c)** On Colab the store's folder lasts as long as the runtime, and each morning is a new runtime: kept on its disk,
+the store is rebuilt each morning, about $62$ minutes before the first question. A folder kept elsewhere, such as Google
+Drive (it asks for a Google login), lasts across runtimes, and each morning's ingestion is then the short run of (a).
+
+**(d)** The guide's file is deleted from the folder. The next plan finds it stored and not in the folder, removed, and
+the ingestion deletes its parts, so no search can return them ([section 2 of the concept page](l28_concept_rag_backend.qmd#c2-again)).
+The check: `backend.files()` no longer lists the guide. An ingestion that only adds would leave its parts, and a reply
+could cite a law that changed.
+
+**(e)** The regression check of [section 4 of the concept page](l28_concept_rag_backend.qmd#c4-check): a gold set of
+questions the volunteers ask, each with the guide that should answer it, run after each ingestion. Compare hit@k and
+each question's nearest parts with the last run; hit@k alone can stay the same while a question's nearest parts change,
+as in Step 5 of the lab.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+**Incorrect:** a file whose hash is not in the store is new. It is new only when the store has no part of it; stored
+with another hash, it is changed, and its old parts must be deleted. Nor does the plan look at a file's date: a file
+saved again with the same text keeps its hash ([Exercise 1](#exercise-1-basic)).
+:::
+
+::: {.error-comun}
+**Incorrect:** an edited file's old parts whose text did not change are current. A part is current when its hash and
+model are its file's now; an ingestion that only adds leaves them as old parts beside the new copies
+([Exercise 2](#exercise-2-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** the anti-join matches on the file alone. Every changed file still has parts under its name, so it finds
+a partner and is missed: match on the file and the hash ([Exercise 3](#exercise-3-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** the plan sees one hash for each file. After an add made first and a stop, a file is stored with two
+hashes; the anti-join finds the current one and misses it, while the backend's plan compares every stored hash and
+calls it changed ([Exercise 3](#exercise-3-intermediate), [Exercise 4](#exercise-4-intermediate)).
+:::
+
+::: {.error-comun}
+**Incorrect:** `backend.search(question)['_distance']`. The interface returns `file`, `section`, `text` and
+`similarity`; `_distance` is the store's own column, and the line fails with a `KeyError`. The nearest part has the
+largest `similarity` ([Exercise 5](#exercise-5-intermediate)).
+:::

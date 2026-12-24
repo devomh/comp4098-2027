@@ -1,0 +1,4 @@
+lesson,title,file,url,characters,words
+25,Unstructured Data and Embeddings: Text as Vectors,l25_concept_text_embeddings.md,https://devomh.github.io/comp4098-2027/u05_ai/l25_concept_text_embeddings.html,34879,5867
+26,"Vector Similarity Search: Distances, Parts of a Text and a Vector Store",l26_concept_vector_search.md,https://devomh.github.io/comp4098-2027/u05_ai/l26_concept_vector_search.html,35769,6024
+27,Retrieval-Augmented Generation: A Language Model Answers from the Course's Pages,l27_concept_rag_concepts.md,https://devomh.github.io/comp4098-2027/u05_ai/l27_concept_rag_concepts.html,35977,5931

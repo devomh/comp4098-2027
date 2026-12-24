@@ -1,0 +1,4 @@
+The course's concept pages L25-L27, added to the site after 9c36f82, as Markdown text, 3 files, 106,625 characters, 17,822 words.
+Source: https://github.com/devomh/comp4098-2027 at commit a864d43 (the pages as published with L27), CC-BY-4.0.
+Made by COMP4098/_data/build_texts.py --update, by the same rules as pages/ (pages.provenance.txt).
+No page of pages/ changed between 9c36f82 and a864d43.

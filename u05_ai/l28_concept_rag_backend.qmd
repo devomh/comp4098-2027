@@ -1,0 +1,691 @@
+---
+title: "A RAG Backend: Ingestion That Runs Again and Search Behind One Interface"
+unit: "V"
+lesson: 28
+type: concept
+tags: [RAG, backend, ingestion, interface, vector store, LanceDB, hash, plan, old parts, table versions, regression check, gold set, final project, course pages]
+difficulty: intermediate
+duration: "80 mins"
+---
+
+## Learning objectives
+
+By the end of this lesson you will be able to:
+
+- **Build** the project's backend: (a) ingest a folder of texts into a vector store, each part stored with its file, its
+  section, the file's hash and the embedding model; (b) search it through the backend's interface, which returns the
+  nearest parts with their file, section and similarity and nothing of the store. *(Apply)*
+- **Keep** the store current: (a) plan an ingestion from the files' hashes and the model: new, changed, removed,
+  unchanged; (b) run it again after the texts change, so that no part is added twice and no old part is left. *(Apply)*
+- **Examine** what the backend does not guarantee by itself: (a) what an ingestion that only adds leaves; (b) a run
+  stopped between its two writes; (c) what lasts between sessions and runtimes; (d) how added texts change old
+  questions' nearest parts, by the gold set run after each ingestion. *(Analyze)*
+- **Judge** a backend's design for a collection: what marks a text changed (a file's hash or a section's), when to
+  ingest, where the store lives, and which check runs after each ingestion. *(Evaluate)*
+
+> **Where this sits:** the fourth lesson of Module 5. [Lesson 27](l27_concept_rag_concepts.qmd) ran a RAG system's two
+> pipelines on the course's pages and built its store again in every session. This lesson turns the indexing pipeline
+> and the search into the final project's backend, whose store is kept. Lesson 29 puts the language model after it.
+
+> **Practice:** [Lab — A RAG backend](l28_lab_rag_backend.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ai/l28_lab_rag_backend.ipynb) ·
+> [Exercises with solutions](l28_exercises_rag_backend.qmd)
+
+> **In class and afterwards.** Run the lab's install cell and its [Setup](l28_lab_rag_backend.md#setup) at the class's
+> opening (about ten seconds) while you read Why this matters; section 1 follows. Then start
+> [Step 1 of the lab](l28_lab_rag_backend.md#step-1-the-backend-and-a-first-ingestion), which embeds every part of the
+> 24 pages (about two and a half minutes), and work the made-up store of "New, changed, removed, unchanged" by hand
+> while it runs. Sections 2 to 4 go with the lab's Steps 2 to 5; Step 3 runs about half a minute. Before each Step, a
+> line asks you to run it and to predict its (a) first; this page quotes whole the cells it needs. For afterwards:
+> **Three more things**, the common errors and the frequent question; the lab's two exercises (the first runs about
+> half a minute); and the exercise page.
+
+Lesson 27's system answered from the pages, but each session cut and embedded all of them again before the first
+question; this lesson keeps the store, and asks what it takes to keep it right when the pages change.
+
+## Why this matters {#why-this-matters}
+
+Lessons 26 and 27 cut and embedded all 1,201 parts of the pages again in every session. Given three new pages, one
+revised and one removed, this lesson's backend embedded only the 203 parts of the four new or changed files, deleted
+the 113 parts of the revised and the removed page, and, run again, wrote nothing: 0 parts added.
+
+A backend keeps the store between runs, and while the store is kept, an ingestion embeds only the files that are new or
+changed. The final project, "chat with your data", is this backend with Lesson 29's language model after it. This lesson
+builds the backend on the course's pages; the project applies it to a collection you choose, and its brief is given
+separately.
+
+Four questions follow, one a section:
+
+1. What does the backend offer the program that calls it, and what does it keep to itself?
+2. How does an ingestion know which files changed, what must it delete, and what if it stops between its two writes?
+3. What does the backend not guarantee by itself between two sessions, and what does a new runtime lose?
+4. How do we check it after each ingestion, and how would you set it up for your own collection?
+
+## 1. The backend
+
+### Lesson 27's pipelines, as a backend {#c1-backend}
+
+[Lesson 27](l27_concept_rag_concepts.qmd) built a RAG system from two pipelines. The indexing pipeline loaded the pages,
+cut them into parts, embedded each part and stored it. The answering pipeline embedded the question, retrieved the
+nearest parts, assembled the prompt, generated the reply and showed its sources.
+
+The final project's **backend** is the first pipeline and the retrieval stage of the second, behind one interface. Its
+**ingestion** is the indexing pipeline run on a folder of texts: load, cut, embed, store; to *ingest* a folder is to run
+it. Its search is retrieval: embed the question, retrieve the nearest parts. Assembling the prompt, generating the reply
+and showing the sources are Lesson 29's: the program that answers questions calls the backend's search and builds its
+prompt from what comes back.
+
+Two things are new. The store is kept between runs instead of built again in every session, and an ingestion runs again
+when the texts change.
+
+```{mermaid}
+%%| label: fig-backend
+%%| fig-cap: "Callers reach the store and the embedding model only through the backend's four methods."
+%%| fig-alt: "A flow chart from left to right. The collection, .md files, goes to ingest(folder); a question goes to search(question, k). Both sit in a box titled Backend: the interface, with plan(folder) and files(). Arrows go from the box to the embedding model (L25) and to the store, a LanceDB folder (L26). From search an arrow goes to parts: file, section, text, similarity, and a dashed arrow from there to Lesson 29: prompt, language model."
+flowchart LR
+    C["collection: .md files"] --> I
+    Q["question"] --> S
+    subgraph B["Backend: the interface"]
+        I["ingest(folder)"]
+        S["search(question, k)"]
+        P["plan(folder)"]
+        F["files()"]
+    end
+    B --> M["embedding model (L25)"]
+    B --> D["store: a LanceDB folder (L26)"]
+    S --> R["parts: file, section, text, similarity"]
+    R -.-> G["Lesson 29: prompt, language model"]
+    classDef method fill:#fff3e0
+    classDef kept fill:#e8f5e9
+    classDef next fill:#e3f2fd
+    class I,S,P,F method
+    class M,D kept
+    class G next
+```
+
+Read the figure from the left. A folder of texts enters through `ingest`, a question through `search`; `plan` and
+`files` report on the store. The arrows to the embedding model and to the store leave from the box, not from the
+callers: the four methods are the only way in. What `search` hands back is plain values, each part's file, section, text
+and similarity. The dashed arrow is the next lesson's: a prompt and a language model after the search.
+
+### One place talks to the store {#c1-interface}
+
+[Lesson 23](../u04_data_access/l23_concept_data_access_layer.qmd)'s data access layer was the set of functions through
+which the rest of an application reached its database, and [Lesson 24](../u04_data_access/l24_concept_dao_orm.qmd)'s
+repository was a class for one kind of object. The backend is the same idea for a vector store. Its **interface** is its
+four methods. In the backend's design only these methods open the store and call the embedding model: a caller gives a
+folder or a question and gets Python values back, counts or a DataFrame, never the store's table or a vector.
+
+| Method | Takes | Gives back |
+|---|---|---|
+| `plan(folder)` | a folder of `.md` files | four sorted lists of file names |
+| `ingest(folder)` | a folder | six counts: the plan's four, parts added, parts deleted |
+| `search(question, k=3)` | a question | a DataFrame, nearest first: `file`, `section`, `text`, `similarity` |
+| `files()` | nothing | the parts stored for each file |
+
+The lab's `report` prints `ingest`'s six counts on one line. The similarity is
+[Lesson 26](l26_concept_vector_search.qmd)'s, one minus the cosine distance LanceDB returns as `_distance`; `search` keeps
+neither `_distance` nor the vector in what it returns.
+
+Inside the class, three helpers whose names start with an underscore are not part of the interface: `_table` opens the
+table of parts, `_parts_of` is Lesson 26's cut, and `_stored` reads each stored file's hashes. A stored part is a row
+with six columns: `file`, `section`, `text`, `file_md5` (the hash of its file's whole text), `model` (the embedding model
+that made its vector) and `vector`.
+
+Since a caller sees only these values, the store, the cut or the embedding model can change behind the four methods with
+no caller changed. A caller that reaches past them, to `backend.db` or to `_distance`, is tied to LanceDB.
+
+## 2. An ingestion that runs again
+
+### New, changed, removed, unchanged {#c2-plan}
+
+Before it writes, an ingestion asks what each file needs, and the store can answer: each stored part carries its file's
+name, the hash of its file's text and the model that embedded it. In a store that only this backend's ingestion writes,
+a file's text hash, with the embedding model, says whether its stored parts are still the right ones.
+
+The **plan** compares each file of the folder with the store by its name, the hash of its text and the embedding model:
+
+- **new**: a file of the folder with no stored part;
+- **changed**: a file whose stored parts carry any other hash or model;
+- **removed**: a stored file no longer in the folder;
+- **unchanged**: the others, files whose stored parts all carry their hash and the model.
+
+Only new and changed files are cut and embedded. The counts follow from the plan: deleted, the parts of changed and
+removed files; added, the parts of new and changed files; parts after an ingestion, those before, less those deleted,
+plus those added.
+
+**By hand.** A made-up store and its folder now; each hash is shown by four hexadecimal characters (made up; the lab's
+are MD5's 32, as in [Lesson 25](l25_concept_text_embeddings.qmd)), and the model is the same throughout.
+
+| The store: file | parts | hash |
+|---|---|---|
+| a.md | 3 | 3f1c |
+| b.md | 2 | 9e07 |
+| c.md | 4 | 51ad |
+| d.md | 1 | c2b8 |
+
+| The folder now: file | hash | parts |
+|---|---|---|
+| a.md | 3f1c | 3 |
+| b.md | 7d42 | 3 |
+| d.md | c2b8 | 1 |
+| e.md | 08f5 | 2 |
+
+b.md was rewritten whole, so none of its old parts' texts is in its new ones. The plan:
+
+- new: e.md, in the folder with no stored part;
+- changed: b.md, stored with 9e07, now 7d42;
+- removed: c.md, stored and gone from the folder;
+- unchanged: a.md and d.md, the same hash and model.
+
+The ingestion deletes b.md's 2 and c.md's 4 parts and adds e.md's 2 and b.md's 3:
+
+- parts deleted, $2 + 4 = 6$;
+- parts added, $2 + 3 = 5$;
+- parts stored before, $3 + 2 + 4 + 1 = 10$;
+- parts stored after, $10 - 6 + 5 = 9$: a.md's 3, b.md's 3, d.md's 1 and e.md's 2.
+
+Two things the plan does not look at, and one it does. It reads each file's text and never its date. It does not
+compare the cut: a store cut another way is built again, in a new folder. And it does compare the embedding model: with
+another model, each stored file still in the folder is changed, since Lesson 25's vectors are compared only with vectors
+of the same model.
+
+Run [Step 1 of the lab](l28_lab_rag_backend.md#step-1-the-backend-and-a-first-ingestion) now; predict its (a) first.
+The lab reads `plan`'s set expressions aloud, one by one, after its list of the four methods.
+
+```python
+class Backend:
+    """The project's backend: the one place that reads and writes the store.
+    Callers give folders and questions and get Python values back."""
+
+    def __init__(self, store, model_name=MODEL, revision=REVISION):
+        self.model = SentenceTransformer(model_name, revision=revision,
+                                         device="cpu")
+        self.model_id = f"{model_name}@{revision[:7]}"   # as in Lesson 25
+        self.db = lancedb.connect(store)                  # a folder on disk
+
+    def _table(self):
+        """The table of parts, opened now; None before the first ingestion."""
+        if "parts" in self.db:
+            return self.db.open_table("parts")
+        return None
+
+    def _parts_of(self, text, size=254):
+        """Lesson 26's cut: each section (a heading and the text under it)
+        cut into the fewest parts of at most `size` word pieces."""
+        found = []
+        for section in re.split(r"\n(?=##+ [^\n]*\n\n[^#])", text):
+            heading = section.split("\n")[0].lstrip("# ")
+            spans = self.model.tokenizer(section, add_special_tokens=False,
+                                         return_offsets_mapping=True)
+            spans = spans["offset_mapping"]
+            if not spans:                          # no text: no part
+                continue
+            n = math.ceil(len(spans) / size)       # parts in this section
+            step = math.ceil(len(spans) / n)       # word pieces a part, at most
+            for i in range(0, len(spans), step):
+                last = min(i + step, len(spans)) - 1
+                found.append((heading, section[spans[i][0]:spans[last][1]]))
+        return found
+
+    def _stored(self):
+        """Each stored file's set of (hash, model) pairs."""
+        table = self._table()
+        if table is None:
+            return {}
+        pairs = {}
+        for r in table.to_pandas()[["file", "file_md5", "model"]].itertuples():
+            pairs.setdefault(r.file, set()).add((r.file_md5, r.model))
+        return pairs
+
+    def plan(self, folder):
+        """What an ingestion must do with each file of the folder and each
+        stored file: new, changed, removed or unchanged."""
+        now = {f.name: md5(f.read_text(encoding="utf-8"))
+               for f in Path(folder).glob("*.md")}
+        before = self._stored()
+        same = {f for f in now if before.get(f) == {(now[f], self.model_id)}}
+        return {"new": sorted(now.keys() - before.keys()),
+                "changed": sorted(now.keys() & before.keys() - same),
+                "removed": sorted(before.keys() - now.keys()),
+                "unchanged": sorted(same)}
+
+    def ingest(self, folder):
+        """Bring the store up to the folder: first delete the parts of changed
+        and removed files, then add the parts of new and changed ones."""
+        todo = self.plan(folder)
+        gone = todo["changed"] + todo["removed"]
+        deleted = 0
+        if gone:                                    # a quote doubled: Lesson 22
+            names = ", ".join("'" + f.replace("'", "''") + "'" for f in gone)
+            deleted = self._table().count_rows(f"file IN ({names})")
+            self._table().delete(f"file IN ({names})")   # the first write
+        rows = []
+        for file in todo["new"] + todo["changed"]:
+            text = (Path(folder) / file).read_text(encoding="utf-8")
+            rows += [(file, heading, part, md5(text), self.model_id)
+                     for heading, part in self._parts_of(text)]
+        if rows:                                    # the second write
+            new = pd.DataFrame(rows, columns=["file", "section", "text",
+                                              "file_md5", "model"])
+            new["vector"] = list(self.model.encode(new["text"].tolist()))
+            if self._table() is None:
+                self.db.create_table("parts", new)
+            else:
+                self._table().add(new)
+        counts = {what: len(files) for what, files in todo.items()}
+        return {**counts, "added": len(rows), "deleted": deleted}
+
+    def search(self, question, k=3):
+        """The k parts nearest the question, nearest first: file, section,
+        text and cosine similarity, in a DataFrame; nothing of the store."""
+        found = (self._table().search(self.model.encode(question))
+                 .distance_type("cosine").limit(k).to_pandas())
+        found["similarity"] = (1 - found["_distance"]).round(2)
+        return found[["file", "section", "text", "similarity"]]
+
+    def files(self):
+        """How many parts the store holds for each file."""
+        table = self._table()
+        if table is None:
+            return {}
+        return table.to_pandas()["file"].value_counts().sort_index().to_dict()
+
+def report(done):
+    """One line for what an ingestion found and did."""
+    kinds = ", ".join(f"{done[k]} {k}"
+                      for k in ("new", "changed", "removed", "unchanged"))
+    print(f"{kinds}; parts: {done['added']:,} added, {done['deleted']:,} deleted")
+
+backend = Backend(STORE)
+print({what: len(files) for what, files in backend.plan(COLLECTION).items()})
+start = time.perf_counter()
+report(backend.ingest(COLLECTION))              # about two and a half minutes
+first = time.perf_counter() - start             # Step 4 compares with it
+print(f"{sum(backend.files().values()):,} parts stored")
+report(backend.ingest(COLLECTION))              # again, nothing changed
+print(f"{sum(backend.files().values()):,} parts stored")
+```
+
+~~~text
+{'new': 24, 'changed': 0, 'removed': 0, 'unchanged': 0}
+24 new, 0 changed, 0 removed, 0 unchanged; parts: 1,201 added, 0 deleted
+1,201 parts stored
+0 new, 0 changed, 0 removed, 24 unchanged; parts: 0 added, 0 deleted
+1,201 parts stored
+~~~
+
+On an empty store the plan finds the 24 pages new. The ingestion stores 1,201 parts, Lesson 26's count for the same cut
+of the same pages. Run again with nothing changed, the plan calls all 24 unchanged, and nothing is added or deleted.
+
+Step 2 checks `search` against Lesson 26's hit@k on the gold set, and keeps two things before Step 3 changes the
+texts: `last`, each gold question's nearest parts, for Step 5, and `kept`, a table opened outside the backend, for
+Step 4.
+
+Run [Step 2 of the lab](l28_lab_rag_backend.md#step-2-search-through-the-interface) now; predict its (a) first.
+
+```python
+def show(found):
+    """The parts' file, section (its first 30 characters) and similarity."""
+    shown = found.assign(section=found["section"].str[:30])
+    print(shown[["file", "section", "similarity"]].to_string(index=False))
+
+question = "How many bytes does a PostgreSQL page hold?"
+found = backend.search(question)
+print(type(found).__name__, list(found.columns))
+show(found)
+
+GOLD = {  # Lesson 26's gold set: a question, the lesson that answers it
+    "my earlier changes when one statement in a transaction is refused": 8,
+    "count the customers who never ordered as zero": 11,
+    "pandas drops the rows whose group is missing": 12,
+    "tied rows get the same rank and the next number is skipped": 13,
+    "months with no data are missing from the moving average": 14,
+    "read a query plan from the most indented step": 16,
+    "a server alone cannot become primary": 17,
+    "a field renamed after the reader's sample shortens the answer": 18,
+    "a document with no customer field against one with null": 20,
+    "a slow reader puts the old value back after the delete": 21,
+    "a password with an at sign breaks the connection string": 22,
+    "the pool runs dry when a connection is not given back": 23,
+    "the INSERT is sent only at the flush": 24,
+    "a dependency the rows can refute but never prove": 5,
+    "a professor who teaches no section yet": 3,
+    "a mobile phone number kept in its own table": 4,
+    "the database cannot see a row that points to the wrong person": 2,
+    "a load that stops halfway without a transaction": 1,
+    "the minimum and maximum of each row group let a query skip it": 10,
+    "the fact table in the middle of a star schema": 6,
+}
+
+def lesson_of(file):
+    """A course page's lesson, from its file's name: l09_... is 9."""
+    return int(file[1:3])
+
+def nearest():
+    """For each gold question, its three nearest parts: file and section."""
+    return {q: backend.search(q)[["file", "section"]].values.tolist()
+            for q in GOLD}
+
+def hit_at(k):
+    """Lesson 26's hit@k: the share of the gold questions whose lesson is
+    the lesson of one of their k nearest parts."""
+    return sum(lesson in [lesson_of(f) for f in backend.search(q, k)["file"]]
+               for q, lesson in GOLD.items()) / len(GOLD)
+
+print("hit@1, hit@3, hit@5:", [hit_at(k) for k in (1, 3, 5)])
+last = nearest()                                # Step 5 compares with it
+kept = lancedb.connect(STORE).open_table("parts")   # outside the backend
+```
+
+~~~text
+DataFrame ['file', 'section', 'text', 'similarity']
+                            file                    section  similarity
+l09_concept_row_column_stores.md                      Pages        0.75
+        l16_concept_benchmark.md A whole table, or an index        0.60
+l09_concept_row_column_stores.md                    Summary        0.57
+hit@1, hit@3, hit@5: [0.8, 0.9, 0.9]
+~~~
+
+`search` returns a DataFrame with the four columns of section 1's table, nearest first: the part "Pages" of Lesson 9's
+page at 0.75. The gold set gives hit@1, hit@3 and hit@5 of 0.8, 0.9 and 0.9, Lesson 26's: new code, the same answers.
+The last line opens the table outside the backend, on purpose: Step 4 comes back to it.
+
+### Run it again {#c2-again}
+
+The backend's ingestion first deletes the parts of changed and removed files, then adds the parts of new and changed
+ones. A second run with no change then finds every file unchanged and writes nothing: the ingestion is **idempotent**,
+and running it twice leaves the store as running it once did.
+
+An **old part** is a stored part whose file is gone, or whose hash or model is no longer its file's. The hash is the
+file's, so after an edit every part stored from the earlier text is old, even one from a section the edit did not
+touch: [Exercise 2 on the exercise page](l28_exercises_rag_backend.qmd#exercise-2-intermediate) counts such parts. An
+ingestion that skips the delete, or the plan, leaves old parts or copies. On the made-up store:
+
+- one that plans but only adds stores b.md's 3 and e.md's 2 parts beside the rest: $10 + 5 = 15$ parts, 6 of them old
+  (b.md's 2 and c.md's 4), and 0 parts stored twice, since b.md was rewritten whole;
+- one that adds every file at each run, with no plan, stores all 9 parts of the folder again: $10 + 9 = 19$ parts, the
+  same 6 old ones, and 4 parts stored twice, a.md's 3 and d.md's 1, each with the same file, hash and text;
+- the backend's leaves 9 parts, none old and none twice.
+
+| Ingestion | Parts after | Old parts | Parts stored twice |
+|---|---|---|---|
+| plans, only adds | 15 | 6 | 0 |
+| adds every file | 19 | 6 | 4 |
+| the backend's | 9 | 0 | 0 |
+
+The copies of the second kind stay. Every hash stored for a.md and d.md is still their file's, so the next plan calls
+them unchanged and leaves their copies: such a store is built again. Old parts are
+[Lesson 5](../u01_relational/l05_concept_normalization.qmd)'s copies that disagree, the old text of a file beside its
+new one, or a text no longer in the collection. No error shows them: a search can return one.
+
+Run [Step 3 of the lab](l28_lab_rag_backend.md#step-3-the-texts-change) now; predict its (a) first.
+
+```python
+BEFORE = "/tmp/store_before"                    # a copy, for Exercise 1
+shutil.rmtree(BEFORE, ignore_errors=True)
+shutil.copytree(STORE, BEFORE)
+print(copy_texts("pages_update"), "files copied in")   # Lessons 25-27's pages
+nine = COLLECTION / "l09_concept_row_column_stores.md"
+old_nine = nine.read_text(encoding="utf-8")     # Lesson 9's text before
+nine.write_text(old_nine + "\nRevised for Lesson 28.\n", encoding="utf-8")
+(COLLECTION / "l15_concept_data_at_scale.md").unlink()   # as if withdrawn
+todo = backend.plan(COLLECTION)
+for what in ("new", "changed", "removed"):
+    for file in todo[what]:
+        print(f"{what:8} {file}")
+print(len(todo["unchanged"]), "unchanged")
+report(backend.ingest(COLLECTION))
+for v in backend._table().list_versions():      # a look inside the store
+    print("version", v["version"], "holds", v["metadata"]["total_rows"], "parts")
+```
+
+~~~text
+3 files copied in
+new      l25_concept_text_embeddings.md
+new      l26_concept_vector_search.md
+new      l27_concept_rag_concepts.md
+changed  l09_concept_row_column_stores.md
+removed  l15_concept_data_at_scale.md
+22 unchanged
+3 new, 1 changed, 1 removed, 22 unchanged; parts: 203 added, 113 deleted
+version 1 holds 1201 parts
+version 2 holds 1088 parts
+version 3 holds 1291 parts
+~~~
+
+Step 3 first copies the store, for [Exercise 1 of the lab](l28_lab_rag_backend.md#exercise-1-an-ingestion-that-only-adds).
+Then it changes the lab's copy of the pages, never the course's: Lessons 25-27's pages come in, the line "Revised for
+Lesson 28." is appended to l09_concept_row_column_stores.md, and l15_concept_data_at_scale.md is deleted, as if
+withdrawn. The plan finds 3 new files, 1 changed, 1 removed and 22 unchanged; the ingestion adds 203 parts and deletes
+113:
+
+$$
+1201 - 113 + 203 = 1291
+$$
+
+One line added to Lesson 9's page sent its whole file to be cut and embedded again: the hash is the file's, so any edit
+to a file changes it. [Exercise 2 of the lab](l28_lab_rag_backend.md#exercise-2-a-sections-hash-or-a-files) weighs a
+hash for each section instead.
+
+### Two writes, and no transaction {#c2-order}
+
+An ingestion writes at most twice, a delete and then an add, and the store commits each write by itself as a new
+**version** of the table. Step 3's three `version` lines are those commits: version 1 holds the first ingestion's 1201
+parts; version 2, after the delete, 1088; version 3, after the add, 1291. Step 1's second run wrote nothing, so it made
+no version. Between the two writes the table held neither Lesson 9's page's parts nor Lesson 15's, and no new one:
+
+$$
+1201 - 113 = 1088
+$$
+
+A run can stop between the two writes. On the made-up store:
+
+- stopped after the delete, the store holds a.md's 3 and d.md's 1 parts, 4 in all, and b.md has no part; the next plan
+  finds b.md and e.md new;
+- stopped after an add made first, by an ingestion that adds before it deletes, the store holds 15 parts, and b.md is
+  there in two versions, under 9e07 and 7d42; the next plan finds b.md changed and c.md removed.
+
+Either way the backend's next run, which deletes first, leaves the same 9 parts as the run that did not stop, which
+deleted 6 and added 5. Until then a search misses b.md, or returns both of its versions. The backend deletes first because a missing part gives no answer, where an old one can give a wrong one.
+
+[Lesson 8](../u01_relational/l08_concept_dml_transactions.qmd)'s transaction made a group of changes all or none. Here
+each write is committed by itself, as each statement of a session is by default, and nothing holds the two together.
+What repairs a stopped run is the next plan, which compares every hash stored for a file: a file with no part is new, a
+file stored under two hashes is changed, and the ingestion that follows deletes and adds what it must. After the
+add-first stop, b.md's stored pairs are `{("9e07", m), ("7d42", m)}`, with `m` the embedding model; `plan` calls b.md
+unchanged only when its set is exactly `{("7d42", m)}`, its hash now with the model; it holds two pairs, so b.md is changed. Step 4 (c) of
+the lab stops one.
+
+## 3. The store between sessions {#c3-sessions}
+
+The store is a folder, `/tmp/chat_store`. Another program, or a later session, opens it and finds every part there,
+with none embedded again.
+
+Run [Step 4 of the lab](l28_lab_rag_backend.md#step-4-another-session) now; predict its (a) first.
+
+```python
+program = ("import lancedb\n"
+           f"table = lancedb.connect({STORE!r}).open_table('parts')\n"
+           "print(table.count_rows(), 'parts')")
+out = subprocess.run([sys.executable, "-c", program], capture_output=True,
+                     text=True)
+print("another program:", out.stdout.strip())
+print("kept since Step 2:", kept.count_rows(), "parts")
+start = time.perf_counter()
+again = Backend(STORE)                          # a new session's backend
+print({what: len(files) for what, files in again.plan(COLLECTION).items()})
+print("opened in under a tenth of Step 1's ingestion:",
+      time.perf_counter() - start < first / 10)
+```
+
+~~~text
+another program: 1291 parts
+kept since Step 2: 1201 parts
+{'new': 0, 'changed': 0, 'removed': 0, 'unchanged': 26}
+opened in under a tenth of Step 1's ingestion: True
+~~~
+
+Another program, a new Python process, opens the folder and counts 1,291 parts, Step 3's last version. The table `kept`,
+opened in Step 2 outside the backend, still counts 1,201, its version: a table opened before an ingestion keeps
+answering, by default, from the version it opened, with no error. So `_table` opens the table at each call. A new
+backend on the same folder plans 26 files unchanged, with nothing to embed, in under a tenth of Step 1's time.
+
+[Lesson 15](../u02_analytical/l15_concept_data_at_scale.qmd) said a Colab
+session's files end with it; more exactly, they last as long as the runtime. *Runtime, Restart session* starts a new
+Python process on the same disk, and `/tmp/chat_store` is still there, though the lab's Setup, run again, empties it on purpose; a new runtime starts with an empty disk. A new
+runtime runs Setup and Step 1 again, about two and a half minutes, and that ingestion is the rebuild. Google Drive can keep a folder past the runtime
+(`from google.colab import drive`, then `drive.mount("/content/drive")`); it asks for your Google login, and the lab does
+not use it.
+
+## 4. Checking it, and your collection
+
+### Old questions after new texts {#c4-check}
+
+An ingestion's counts can all be right while what old questions find has changed. A **regression check** runs the gold
+set again after each ingestion and compares it with the run before: its hit@k, and each question's nearest parts.
+
+Run [Step 5 of the lab](l28_lab_rag_backend.md#step-5-old-questions-new-parts) now; predict its (a) first.
+
+```python
+print("hit@1, hit@3, hit@5:", [hit_at(k) for k in (1, 3, 5)])
+now = nearest()
+moved = [q for q in GOLD if now[q] != last[q]]
+print(len(moved), "of", len(GOLD), "gold questions have other nearest parts")
+for question in ["How many bytes does a PostgreSQL page hold?",
+                 "copies of each row with new keys by a cross join"]:
+    print(question)
+    show(backend.search(question))
+```
+
+~~~text
+hit@1, hit@3, hit@5: [0.8, 0.9, 0.9]
+2 of 20 gold questions have other nearest parts
+How many bytes does a PostgreSQL page hold?
+                            file                    section  similarity
+l09_concept_row_column_stores.md                      Pages        0.75
+     l27_concept_rag_concepts.md   The language model alone        0.62
+        l16_concept_benchmark.md A whole table, or an index        0.60
+copies of each row with new keys by a cross join
+                          file                        section  similarity
+    l11_concept_outer_joins.md Lesson 11: Outer Joins: Keepin        0.51
+  l05_concept_normalization.md  The same fact in several rows        0.50
+l06_concept_denormalization.md Built from the normalized tabl        0.49
+~~~
+
+hit@1, hit@3 and hit@5 are 0.8, 0.9 and 0.9, Step 2's line in section 2 again. Yet 2 of the 20 gold questions now have
+other nearest parts: their three nearest files and sections are not those of Step 2. The two questions printed after
+that line are not gold questions, so neither is one of the 2. The page question, Step 2's, still finds "Pages" first,
+at 0.75, but a part of a new page, l27_concept_rag_concepts.md, is now second at 0.62. The copies question is one that
+Lesson 15's page answered, and that page was removed: its three nearest parts now come from Lessons 11, 5 and 6, so
+no part of the removed page is left to find.
+
+Texts added can change old questions' nearest parts with no error, while hit@k stays the same; so the check compares
+both, and Step 5 (c) finds which questions moved.
+
+### Your collection {#c4-choose}
+
+The project applies this backend to a collection you choose; its brief, with what the collection may be, comes
+separately. The four methods stay the same on another collection; four decisions are made again for it.
+
+| Decision | The course's choice | Another choice, and when |
+|---|---|---|
+| What marks a change | a file's hash: the pages change rarely | a section's hash, when long files change often |
+| When to ingest | after each change of the texts, before each session's questions | none: until it runs, a search finds only what was stored before the change |
+| Where the store lives | the runtime's disk, with Step 1 as the rebuild (about two and a half minutes) | a folder kept elsewhere, when the rebuild is long |
+| The check after each ingestion | the 20 gold questions, compared with the last run | your own gold set, written for your collection |
+
+## Three more things {#to-read-later}
+
+1. **Another store behind the four methods.** A DuckDB table searched with `array_cosine_similarity`
+   ([Lesson 25](l25_concept_text_embeddings.qmd)), or ChromaDB ([Lesson 26](l26_concept_vector_search.qmd)), could hold
+   the parts instead of LanceDB; the methods would change and no caller would. This is not run here.
+2. **Other formats.** The backend reads `.md` files (`glob("*.md")`). A PDF or a Word file is converted to text first,
+   outside the backend; a collection of `.txt` files changes the pattern.
+3. **A kept table that follows the writes.** `lancedb.connect(STORE, read_consistency_interval=timedelta(0))` gives a
+   table that sees later writes. LanceDB also keeps a table's versions and can go back to one ("Tables", under Where to
+   go deeper).
+
+## Common errors {#common-errors}
+
+Five mistakes. The first four leave the store, or what is read from it, wrong with no error; the fifth ties a caller
+to the store:
+
+1. **Every file embedded at each run.** Its copies are ones the next plan calls unchanged: on the made-up store, 19
+   parts, 6 old and 4 stored twice. Plan first, and build such a store again.
+2. **The delete left out.** The parts of changed and removed files stay, and a search can return them
+   ([Exercise 1 of the lab](l28_lab_rag_backend.md#exercise-1-an-ingestion-that-only-adds)). Delete the changed and
+   removed files' parts before adding.
+3. **A file's date taken for a change.** A date says when a file was written, not what it holds
+   ([Step 1 of the lab](l28_lab_rag_backend.md#step-1-the-backend-and-a-first-ingestion), its (c)). Compare the hash of
+   its text.
+4. **A table opened once and kept.** It answers from the version it opened: Step 4's kept table counts 1,201 parts where
+   the store holds 1,291. Open it at each call, as `_table` does.
+5. **A caller reaching past the interface.** Code that calls `backend.db` breaks when the store changes; code that
+   reads `_distance` from `search`'s result fails at once, with a `KeyError`
+   ([Exercise 5 on the exercise page](l28_exercises_rag_backend.qmd#exercise-5-intermediate)). Call `search` and read
+   `similarity`.
+
+## A frequent question {#a-frequent-question}
+
+**"Why not build the store again every time?"** It is right and simple: an empty store and one ingestion of every file
+leaves no old part. But it embeds every part each time: Step 1's two and a half minutes for the 24 pages, against Step
+3's half a minute for four files. For a larger collection, or one that changes daily, the difference grows. And a new
+Colab runtime builds it again anyway (section 3).
+
+## Exercises
+
+- In the [lab](l28_lab_rag_backend.md), after its five steps, two tasks: *an ingestion that only adds*
+  ([Exercise 1 of the lab](l28_lab_rag_backend.md#exercise-1-an-ingestion-that-only-adds)), on what it leaves in the
+  store; and *a section's hash or a file's*
+  ([Exercise 2 of the lab](l28_lab_rag_backend.md#exercise-2-a-sections-hash-or-a-files)), on what should mark a change.
+- In the [exercises with solutions](l28_exercises_rag_backend.qmd), by hand and with one SQL box:
+    - *Planning an ingestion*: [Exercise 1 on the exercise page](l28_exercises_rag_backend.qmd#exercise-1-basic), the
+      plan by hand; [Exercise 2 on the exercise page](l28_exercises_rag_backend.qmd#exercise-2-intermediate), what an
+      ingestion that only adds leaves; and
+      [Exercise 3 on the exercise page](l28_exercises_rag_backend.qmd#exercise-3-intermediate), the files to embed, in
+      SQL.
+    - *What the backend does not guarantee*:
+      [Exercise 4 on the exercise page](l28_exercises_rag_backend.qmd#exercise-4-intermediate), a stop between two
+      writes; [Exercise 5 on the exercise page](l28_exercises_rag_backend.qmd#exercise-5-intermediate), through the
+      interface or past it; and
+      [Exercise 6 on the exercise page](l28_exercises_rag_backend.qmd#exercise-6-intermediate), true or false.
+    - *Choosing*: [Exercise 7 on the exercise page](l28_exercises_rag_backend.qmd#exercise-7-advanced), a legal aid
+      clinic's collection.
+
+## Summary
+
+| Concept | When | Call / formula |
+|---|----|---------------|
+| **Backend, ingestion** | the final project's retrieval | Lesson 27's indexing pipeline (an ingestion of a folder of texts) and the retrieval stage of its answering pipeline (a search), behind one interface; the program that answers questions (Lesson 29) calls it; its store is kept between runs, and an ingestion runs again when the texts change; `Backend(STORE)` |
+| **The backend's interface** | every caller | only its methods open the store and call the embedding model; a caller gives a folder or a question and gets Python values back (counts; a DataFrame of parts with their file, section, text and similarity), never the store's table or a vector; a method whose name starts with `_` is not part of it; `plan`, `ingest`, `search`, `files` |
+| **A plan by hashes** | before each ingestion | each file compared by its name, the hash of its text and the embedding model, not the cut and not its date: new (no stored part), changed (any other hash or model), removed (stored, not in the folder), unchanged; only new and changed files are cut and embedded; `backend.plan(folder)` |
+| **An ingestion that runs again, old parts** | when the texts change | delete the parts of changed and removed files, add those of new and changed ones, so a second run with no change writes nothing; one that only adds leaves old parts, one that adds every file stores copies the next plan leaves; a search can return either, with no error; `backend.ingest(folder)` |
+| **Two writes and no transaction** | a run stopped midway | a delete then an add, each committed as a version; stopped between them, a changed file has no part (the delete first) or two versions (an add first); the next plan finds it new or changed and the next ingestion repairs it |
+| **The store between sessions** | another program, a later session | a folder opened with no part embedded again; a table opened before an ingestion answers from its version, so open it at each call; on Colab the folder lasts as long as the runtime, and a new runtime runs the ingestion again; `lancedb.connect(STORE)` |
+| **Regression check** | after each ingestion | the gold set run again and compared with the run before: hit@k and each question's nearest parts; texts added can change old questions' nearest parts while hit@k stays the same; `hit_at(k)`, `nearest()` |
+| **Choosing a backend's design** | per collection | what marks a text changed (a file's hash, or a section's when long files change often), when to ingest (whenever the texts change, before the questions), where the store lives (the runtime's disk with a rebuild, or a folder kept elsewhere when the rebuild is long), and the gold set compared with the last run after each ingestion |
+
+## Key points
+
+- An ingestion compares each file's text hash, and the embedding model, with what the store holds: it embeds only new
+  and changed files, deletes the parts of changed and removed ones, and, run again with no change, writes nothing.
+- An ingestion that only adds leaves the old parts of changed and removed files, and one that adds every file at each
+  run stores the unchanged files' parts again (after one such run, twice: the same file, hash and text): a search can
+  return them, with no error.
+- No transaction holds an ingestion's delete and add: a run stopped between them leaves a changed file missing (the
+  delete first) or in two versions (an add first), and the next run repairs it; a table opened before an ingestion keeps
+  answering, by default, from its version.
+- Choose per collection what marks a text changed, when to ingest and where the store lives, and after each ingestion
+  compare the gold set with the last run; behind the interface, the store and the way a change is marked can change with
+  no caller changed.
+
+## Where to go deeper
+
+Optional: what the exercises need is on this page.
+
+- LanceDB, ["Tables"](https://docs.lancedb.com/tables): a table's versions, and going back to one.
+- LanceDB, ["Update rows"](https://docs.lancedb.com/tables/update): another handle on a table, and how soon it sees
+  writes (its read consistency).
+- Python, ["hashlib — Secure hashes and message digests"](https://docs.python.org/3/library/hashlib.html): MD5 and the
+  other hashes of a text's bytes.
