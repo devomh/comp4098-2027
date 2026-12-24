@@ -88,7 +88,7 @@
 - [L24 · Exercises](https://devomh.github.io/comp4098-2027/u04_data_access/l24_exercises_dao_orm.md)
 - [L24 · Lab](https://devomh.github.io/comp4098-2027/u04_data_access/l24_lab_dao_orm.md)
 
-## Unit V — Modern Architectures & AI (L25–L26)
+## Unit V — Modern Architectures & AI (L25–L27)
 
 - [L25 · Unstructured data and embeddings](https://devomh.github.io/comp4098-2027/u05_ai/l25_concept_text_embeddings.md)
 - [L25 · Exercises](https://devomh.github.io/comp4098-2027/u05_ai/l25_exercises_text_embeddings.md)
@@ -96,3 +96,6 @@
 - [L26 · Vector similarity search](https://devomh.github.io/comp4098-2027/u05_ai/l26_concept_vector_search.md)
 - [L26 · Exercises](https://devomh.github.io/comp4098-2027/u05_ai/l26_exercises_vector_search.md)
 - [L26 · Lab](https://devomh.github.io/comp4098-2027/u05_ai/l26_lab_vector_search.md)
+- [L27 · RAG concepts](https://devomh.github.io/comp4098-2027/u05_ai/l27_concept_rag_concepts.md)
+- [L27 · Exercises](https://devomh.github.io/comp4098-2027/u05_ai/l27_exercises_rag_concepts.md)
+- [L27 · Lab](https://devomh.github.io/comp4098-2027/u05_ai/l27_lab_rag_concepts.md)
