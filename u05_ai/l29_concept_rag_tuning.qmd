@@ -1,0 +1,716 @@
+---
+title: "Tuning RAG: k, a Similarity Threshold and the Prompt, Measured on a Gold Set"
+unit: "V"
+lesson: 29
+type: concept
+tags: [RAG, tuning, top-k, similarity threshold, prompt, instruction, gold set, hit@k, language model, backend, final project, course pages]
+difficulty: intermediate
+duration: "80 mins"
+---
+
+## Learning objectives
+
+By the end of this lesson you will be able to:
+
+- **Connect** the language model to the backend: (a) answer a question from the backend's `search`, each part's file and
+  section in the prompt and under the reply, with a fixed reply when no part passes the threshold; (b) count the right
+  replies on a gold set for one setting of k, the threshold and the prompt. *(Apply)*
+- **Measure** each setting on one gold set, one at a time: (a) k, by hit@k, the questions whose parts hold the value,
+  the word pieces and the right replies; (b) a threshold, by the nearest similarity of questions the collection answers
+  and of questions it does not; (c) the prompt, by two instructions' right replies. *(Apply)*
+- **Examine** what a measurement shows: (a) a reply that more parts turn wrong, or right; (b) the questions a threshold
+  refuses or keeps against its purpose; (c) a difference between two settings, by the replies that changed. *(Analyze)*
+- **Choose** k, a threshold and a prompt for a use and a collection from its measurements, weighing a wrong value
+  against a refusal and the sources against time. *(Evaluate)*
+
+> **Where this sits:** the fifth lesson of Module 5. [Lesson 28](l28_concept_rag_backend.qmd) built the final project's
+> backend: an ingestion that runs again, and a search behind one interface, over a store that is kept. This lesson puts
+> [Lesson 27](l27_concept_rag_concepts.qmd)'s language model after that search and chooses the system's settings by
+> measuring them. Lesson 30 is the presentations.
+
+> **Practice:** [Lab — Tuning RAG](l29_lab_rag_tuning.md) ·
+> [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{< var repo.org >}}/{{< var repo.name >}}/blob/{{< var repo.branch >}}/u05_ai/l29_lab_rag_tuning.ipynb) ·
+> [Exercises with solutions](l29_exercises_rag_tuning.qmd)
+
+> **In class and afterwards.** Run the lab's install cell and its [Setup](l29_lab_rag_tuning.md#setup) at the class's
+> opening (about three minutes: it ingests the pages) while you read Why this matters and section 1's first part. Then
+> start [Step 1 of the lab](l29_lab_rag_tuning.md#step-1-the-language-model-on-the-backend) (about two and a half
+> minutes: the language model's download and ten replies), and while it runs read "One gold set, one setting at a time"
+> and work section 2's made-up example by hand; then come back to section 1's quote.
+> [Step 2 of the lab](l29_lab_rag_tuning.md#step-2-how-many-parts) (about a minute) goes with the rest of section 2.
+> Work section 3's made-up example, then run [Step 3 of the lab](l29_lab_rag_tuning.md#step-3-a-similarity-threshold)
+> (about half a minute) for its quote. Read "The prompt" while
+> [Step 4 of the lab](l29_lab_rag_tuning.md#step-4-the-prompt) runs (about two minutes), then "Choosing, and your
+> collection". Before each Step, a line asks you to run it and to predict its (a) first; this page quotes whole the
+> cells it needs. For afterwards: **Three more things**, the common errors and the frequent question; the lab's two
+> exercises (the first under a minute, the second about half a minute); and the exercise page.
+
+Lesson 28's backend finds the parts nearest a question and says where each one comes from; this lesson hands them to
+the language model, and asks how many to hand over, which to leave out, and what to tell it.
+
+## Why this matters {#why-this-matters}
+
+Lessons 27 and 28's system now answers from the course's pages, Lesson 27's own page among them. Asked how many bytes a
+PostgreSQL page holds, it replies "A PostgreSQL page holds 8 bytes.", and its second source is Lesson 27's page, which
+quotes that very wrong reply. Whether that page made the reply wrong is the question of
+[Exercise 1 of the lab](l29_lab_rag_tuning.md#exercise-1-the-page-question-at-each-k). Asked how many credits the
+course is worth, which no page says, the system answers anyway. A threshold of 0.50 on the nearest part's similarity
+refuses all 10 such questions the lab asks, and keeps 25 of the 30 that the pages answer.
+
+The final project, "chat with your data", is this system on a collection you choose; the project's brief says what the
+collection may be and what to hand in. Lesson 28 built the backend; this lesson adds the language model and makes three
+choices, each by a measurement: how many parts the language model reads, which parts are near enough to give it, and
+which instruction it follows.
+
+## 1. The answering program on the backend
+
+### Lesson 27's pipeline on the backend {#c1-connect}
+
+The final project's answering program is Lesson 27's answering pipeline with Lesson 28's backend as its retrieval
+stage. It calls only the backend's `search`, which returns the k nearest parts with their file, section and
+similarity; it never opens the store. Each part goes into the prompt under the label `[file, section]`, not under a
+lesson number, and the same files and sections are printed under the reply as its sources. The program knows which
+parts it gave the language model, not which of them the language model used.
+
+One function, `ask(question, k, threshold, rule)`, does it in four moves:
+
+1. `backend.search(question, k)` returns the k nearest parts.
+2. The parts whose similarity is below the threshold are dropped.
+3. If none is left, `ask` returns the **fixed reply**, `NOTHING` ("No part of the collection is near enough to
+   answer."), with no source, and the language model is not called.
+4. Otherwise the prompt holds the question, each part under its `[file, section]`, an instruction and the question
+   again; `generate` returns the reply, and the parts' files and sections are its sources.
+
+The lines between the parts and the question asked again are the **instruction**, the `rule` of `ask`. Lesson 27's,
+`RULE`, says to answer from the context only, in one sentence, and to reply "I don't know." when the context does not
+hold the answer.
+
+```{mermaid}
+%%| label: fig-tuning
+%%| fig-cap: "k, the threshold t and the prompt decide what the language model reads."
+%%| fig-alt: "A flow chart from top to bottom. The question goes to search(question, k), then to the box parts with similarity at least t. From there an arrow labelled none goes to the fixed reply, and an arrow labelled some goes to the prompt, which holds each part under its file and section and the instruction, then to the language model of Lesson 27, then to the reply and its sources. The search box, the threshold box and the prompt box, the three settings, are orange; the others are green."
+flowchart TB
+  Q["question"] --> S["search(question, k)"]
+  S --> T["parts with similarity<br>at least t"]
+  T -- none --> N["fixed reply"]
+  T -- some --> P["prompt: [file, section]<br>+ instruction"]
+  P --> M["language model<br>(L27)"]
+  M --> R["reply + sources"]
+  classDef setting fill:#fff3e0,stroke:#555
+  classDef rest fill:#e8f5e9,stroke:#555
+  class S,T,P setting
+  class Q,N,M,R rest
+```
+
+The orange boxes are the three settings: k decides how many parts the search returns, the threshold t which of them go
+on, and the prompt what the language model is told about them. The green boxes are Lessons 27 and 28's, unchanged.
+
+Run [Step 1 of the lab](l29_lab_rag_tuning.md#step-1-the-language-model-on-the-backend) now; predict its (a) first.
+Besides `ask`, its cell defines `REPLIES`, `FACTS`, `right` and `score`, which
+[One gold set, one setting at a time](#c1-measure) explains after the quote.
+
+```python
+LM = "Qwen/Qwen2.5-0.5B-Instruct"
+LM_REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
+tokenizer = AutoTokenizer.from_pretrained(LM, revision=LM_REVISION)
+llm = AutoModelForCausalLM.from_pretrained(LM, revision=LM_REVISION,
+                                           dtype=torch.float32)
+RULE = ("Answer the question from the context above only, in one sentence.\n"
+        "If the context does not hold the answer, reply: I don't know.")
+NOTHING = "No part of the collection is near enough to answer."
+REPLIES = {}                                    # each prompt's reply, kept
+
+def ids_of(messages):
+    """The messages in the model's template, as word pieces' numbers."""
+    return tokenizer.apply_chat_template(messages, add_generation_prompt=True,
+                                         return_dict=True)["input_ids"]
+
+def generate(messages, new=48):
+    """Lesson 27's greedy reply, kept: a prompt asked again is not sent."""
+    key = (messages[0]["content"], new)
+    if key not in REPLIES:
+        ids = torch.tensor([ids_of(messages)])
+        with torch.no_grad():
+            out = llm.generate(ids, max_new_tokens=new, do_sample=False)
+        REPLIES[key] = tokenizer.decode(out[0, ids.shape[1]:],
+                                        skip_special_tokens=True).strip()
+    return REPLIES[key]
+
+def prompt(question, found, rule=RULE):
+    """Lesson 27's prompt: each part under its file and section."""
+    context = "\n\n".join(f"[{r.file}, {r.section}]\n{r.text}"
+                          for r in found.itertuples())
+    text = (f"Question: {question}\n\nContext:\n{context}\n\n{rule}"
+            f"\n\nQuestion: {question}")
+    return [{"role": "user", "content": text}]
+
+def ask(question, k=3, threshold=0.0, rule=RULE):
+    """RAG on the backend: the reply from the k nearest parts whose
+    similarity is at least the threshold, and their file and section."""
+    found = backend.search(question, k)
+    found = found[found["similarity"] >= threshold]
+    if found.empty:                             # no part near enough
+        return NOTHING, []
+    reply = generate(prompt(question, found, rule))
+    return reply, [f"{r.file}, {r.section}" for r in found.itertuples()]
+
+def show(question, reply, sources=()):
+    """A question, its reply wrapped at 80 characters, its sources."""
+    print(question)
+    print(textwrap.fill(reply, 80, initial_indent="   -> ",
+                        subsequent_indent="      "))
+    for source in sources:
+        print("     ", source)
+
+FACTS = {  # Lesson 27's: a question, the value a right answer holds
+    "How many of the shop's customers never placed an order?": "558",
+    "How many bytes does a PostgreSQL page hold?": "8192",
+    "How many values does a DuckDB vector hold?": "2048",
+    "On which port does the lab's MongoDB server listen?": "27017",
+    "How many connections does PostgreSQL allow at once by default?": "100",
+    "In what year did Gilbert and Lynch prove the CAP theorem?": "2002",
+    "Which section's last seat do two students try to take at once?": "74",
+    "How many rows does the registrar's roster have?": "1388",
+    "How many earthquakes are in the course's saved copy of the catalog?": "7088",
+    "How many orders did the shop's guests place?": "1574",
+}
+
+def right(text, value):
+    """Lesson 27's rule: the text holds the value, commas removed, with no
+    digit or point just before it and no digit or decimal part just after."""
+    pattern = rf"(?<![\d.]){re.escape(value)}(?!\d|\.\d)"
+    return re.search(pattern, text.replace(",", "")) is not None
+
+def score(k=3, threshold=0.0, rule=RULE):
+    """The questions of FACTS whose reply holds their value."""
+    return [q for q, v in FACTS.items()
+            if right(ask(q, k, threshold, rule)[0], v)]
+
+question = "How many bytes does a PostgreSQL page hold?"
+reply, sources = ask(question)                  # Lesson 27's k = 3
+show(question, reply, sources)
+start = time.perf_counter()
+three = score()                                 # about two minutes
+seconds = time.perf_counter() - start           # Step 2 compares with it
+print("right with k = 3:", len(three), "of", len(FACTS))
+```
+
+~~~text
+How many bytes does a PostgreSQL page hold?
+   -> A PostgreSQL page holds 8 bytes.
+      l09_concept_row_column_stores.md, Pages
+      l27_concept_rag_concepts.md, The language model alone
+      l16_concept_benchmark.md, A whole table, or an index
+right with k = 3: 5 of 10
+~~~
+
+The page question, asked with Lesson 27's k = 3 and a threshold of 0, gets the reply "A PostgreSQL page holds 8
+bytes.", which does not hold the value 8192 that `FACTS` gives it. Its first source is the file
+`l09_concept_row_column_stores.md`, section Pages. Its second is Lesson 27's page, section "The language model alone",
+which quotes that very wrong reply beside the right value
+([Lesson 28's lab](l28_lab_rag_backend.md#step-5-old-questions-new-parts) found it there, when it ran the gold set
+again). Over the ten questions with values, 5 of 10 replies are right, Lesson 27's count: the starting point every
+setting below is measured against.
+
+### One gold set, one setting at a time {#c1-measure}
+
+A RAG system's **settings** are k, the threshold t and the prompt. **Tuning** chooses each setting by a measurement on
+one gold set: change one setting, keep the others as they were, count on the same gold set, and read the replies that
+changed, not only the count.
+
+The lab has three gold sets, one for each kind of measurement:
+
+- `FACTS`, Lesson 27's ten questions with values: the right replies, and the questions whose parts hold the value;
+- `GOLD`, Lesson 26's twenty questions, each with the lesson that answers it: hit@k;
+- `NONE`, ten questions no page answers, written for this lesson: the threshold.
+
+The control is Lesson 27's setting, its three values together: k = 3, t = 0 and Lesson 27's instruction. k and t are
+each measured against it; the instruction is measured at Step 3's k = 3 and t = 0.50. `score(k, threshold, rule)`,
+whose `rule` is the instruction, returns the questions of `FACTS` whose reply is right by Lesson 27's rule for a right
+reply, `right`, as a list: its length is the count, and two settings' lists show which questions changed.
+
+A reply is slow to generate, and the lab sends many prompts. The language model replies greedily, so on one machine the
+same prompt gets the same reply. `generate` therefore keeps each reply in `REPLIES`, under its prompt, and sends the
+language model only prompts it has not seen. Two settings that give a question the same parts, in the same order, with
+the same instruction, build the same prompt, and the second one costs nothing.
+
+## 2. How many parts {#c2-k}
+
+The search returns the k nearest parts, the **top-k**; from here on, simply k. With exact search, which orders the parts
+the same way at every k, the k nearest parts are among the k + 1 nearest. A question whose k parts hold the value still
+has that part at k + 1, and a question whose lesson is among its k parts' lessons still has it there. So hit@k and the
+questions whose parts hold the value never fall as k grows.
+
+Right replies are another matter. A part added can bring the value to a question whose parts lacked it (a retrieval
+failure fixed), or bring a wrong value or a distraction to a question whose reply was right (a generation failure made).
+Right replies can rise, stay or fall: they are measured, not inferred.
+
+Each part also adds its word pieces to the prompt, and the language model reads the whole prompt for every reply. Write
+$w_0$ for the word pieces of the prompt with no part (the instruction and the question) and $w_i$ for part $i$'s. With
+k parts, the prompt has
+
+$$
+w_0 + w_1 + \dots + w_k
+$$
+
+word pieces. Lesson 27 wrote $p_0$ and $s_i$ for these; this lesson writes $w$, because here $s_i$ is a similarity.
+
+**By hand.** Five made-up questions; for each, the rank, among its five nearest parts, of the first part that holds its
+value:
+
+| Question | Q1 | Q2 | Q3 | Q4 | Q5 |
+|---|---|---|---|---|---|
+| Rank of the first part holding the value | 1 | 2 | 1 | 4 | none |
+
+A question's k parts hold the value when that rank is at most k:
+
+| k | Questions whose k parts hold the value | Count |
+|---|---|---|
+| 1 | Q1, Q3 | 2 |
+| 2 | Q1, Q2, Q3 | 3 |
+| 3 | Q1, Q2, Q3 | 3 |
+| 5 | Q1, Q2, Q3, Q4 | 4 |
+
+The count goes 2, 3, 3, 4: it stays or rises. Q5's value is in none of its five nearest parts, so no k up to 5 gives
+it.
+
+Say every prompt has $w_0 = 70$ word pieces before any part, and each part $w_i = 200$, the same for all five
+questions. Then $w_0 + w_1 + \dots + w_k$ is, for k = 1, 2, 3 and 5, row by row:
+
+$$
+\begin{aligned}
+70 + 200 &= 270\\
+70 + 2 \times 200 &= 470\\
+70 + 3 \times 200 &= 670\\
+70 + 5 \times 200 &= 1070
+\end{aligned}
+$$
+
+Every part added costs another 200 word pieces, for every question, while the count of questions whose parts hold the
+value rose only twice.
+
+Now Q1. Its first part holds the value, and its reply with k = 1 is right. Its second part quotes a wrong value, and
+with k = 2 its reply gives that wrong value. Q1's rank is 1 at every k, so its parts still hold the value at k = 2: the
+wrong reply is a generation failure, made by the part added. A rank says whether the value was given, not whether the
+reply used it: right replies cannot be read off the ranks.
+
+Run [Step 2 of the lab](l29_lab_rag_tuning.md#step-2-how-many-parts) now; predict its (a) first.
+
+```python
+GOLD = {  # Lesson 26's gold set: a question, the lesson that answers it
+    "my earlier changes when one statement in a transaction is refused": 8,
+    "count the customers who never ordered as zero": 11,
+    "pandas drops the rows whose group is missing": 12,
+    "tied rows get the same rank and the next number is skipped": 13,
+    "months with no data are missing from the moving average": 14,
+    "read a query plan from the most indented step": 16,
+    "a server alone cannot become primary": 17,
+    "a field renamed after the reader's sample shortens the answer": 18,
+    "a document with no customer field against one with null": 20,
+    "a slow reader puts the old value back after the delete": 21,
+    "a password with an at sign breaks the connection string": 22,
+    "the pool runs dry when a connection is not given back": 23,
+    "the INSERT is sent only at the flush": 24,
+    "a dependency the rows can refute but never prove": 5,
+    "a professor who teaches no section yet": 3,
+    "a mobile phone number kept in its own table": 4,
+    "the database cannot see a row that points to the wrong person": 2,
+    "a load that stops halfway without a transaction": 1,
+    "the minimum and maximum of each row group let a query skip it": 10,
+    "the fact table in the middle of a star schema": 6,
+}
+
+def lesson_of(file):
+    """A course page's lesson, from its file's name: l09_... is 9."""
+    return int(file[1:3])
+
+def hit_at(k):
+    """Lesson 26's hit@k: the share of the gold questions whose lesson is
+    the lesson of one of their k nearest parts."""
+    return sum(lesson in [lesson_of(f) for f in backend.search(q, k)["file"]]
+               for q, lesson in GOLD.items()) / len(GOLD)
+
+def holds(found, value):
+    """Lesson 27's: whether one of the parts found holds the value."""
+    return any(right(text, value) for text in found["text"])
+
+print(" k  hit@k  holds  word pieces")
+for k in (1, 2, 3, 5, 10):
+    holding = sum(holds(backend.search(q, k), v) for q, v in FACTS.items())
+    size = sum(len(ids_of(prompt(q, backend.search(q, k)))) for q in FACTS)
+    print(f"{k:2}  {hit_at(k):5.2f}  {holding:5}  {size // len(FACTS):11}")
+start = time.perf_counter()
+one = score(k=1)                                # about a minute
+print("right with k = 1:", len(one), "of", len(FACTS))
+print("k = 1's replies took less time than k = 3's:",
+      time.perf_counter() - start < seconds)
+```
+
+~~~text
+ k  hit@k  holds  word pieces
+ 1   0.80      6          260
+ 2   0.85      8          491
+ 3   0.90      8          693
+ 5   0.90      8         1122
+10   0.95     10         2207
+right with k = 1: 5 of 10
+k = 1's replies took less time than k = 3's: True
+~~~
+
+hit@k rises from 0.80 at k = 1 to 0.95 at k = 10, and the questions whose parts hold the value from 6 to 10 of 10;
+neither count falls from one row to the next. The prompt's word pieces, a mean over the ten questions, grow from 260 to
+2207. Right replies: 5 of 10 with k = 1, as with k = 3 in Step 1. It is a tie, and the last line says k = 1's replies
+took less time. From k = 1 to k = 3, two more questions got the value in their parts (6 to 8), and the count of right
+replies did not rise. A tie in the count is not yet a tie in the questions: which replies changed is for the lab to show
+you.
+
+## 3. A similarity threshold {#c3-threshold}
+
+Every question has k nearest parts, even one that no page answers: the nearest are still the nearest, however far. A
+**similarity threshold** t gives the language model only those of the k nearest parts whose similarity is at least t;
+when even the nearest is below t, the question is **refused**: the program returns the fixed reply, and nothing is sent
+to the language model.
+
+In symbols, for a question whose k nearest parts $p_1, \dots, p_k$ have similarities $s_1 \ge s_2 \ge \dots \ge s_k$
+(two decimals, as `search` rounds them):
+
+$$
+\text{the parts given are the } p_i \text{ with } s_i \ge t, \qquad \text{the question is refused when } s_1 < t.
+$$
+
+Since $s_1$ is the largest, the question is refused exactly when no part is given.
+
+A question the collection answers is **answerable**; one it does not answer is **unanswerable**. A threshold is chosen
+from both kinds' nearest similarities, $s_1$: it should keep the answerable questions and refuse the unanswerable ones.
+A higher t refuses as many or more of both kinds, since every question below a lower t is below the higher one too. And
+a similarity measures how near the embedding model puts a part's text to the question, by meaning as
+[Lesson 25](l25_concept_text_embeddings.qmd) measured it, not whether the part answers it, so the two kinds can
+overlap: an unanswerable question can have a nearer part than an answerable one. A threshold judges nearness, not
+truth.
+
+**By hand.** Six made-up answerable questions, A to F, and four unanswerable ones, U to X, with their nearest
+similarity $s_1$:
+
+| Question | A | B | C | D | E | F | U | V | W | X |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Answerable | yes | yes | yes | yes | yes | yes | no | no | no | no |
+| $s_1$ | 0.71 | 0.64 | 0.58 | 0.52 | 0.47 | 0.44 | 0.49 | 0.41 | 0.36 | 0.30 |
+
+An answerable question is kept when $s_1 \ge t$; an unanswerable one is refused when $s_1 < t$:
+
+| t | Answerable kept (of 6) | Unanswerable refused (of 4) |
+|---|---|---|
+| 0.40 | 6: A to F (F's 0.44 is at least 0.40) | 2: W, X |
+| 0.45 | 5: A to E (F's 0.44 is below) | 3: V, W, X (U's 0.49 is kept) |
+| 0.50 | 4: A to D (E's 0.47 is below) | 4: U to X (U's 0.49 is below) |
+
+No t keeps A to F and refuses U to X. Keeping F needs $t \le 0.44$, and refusing U needs $t > 0.49$: no t is both. U is
+above E and F.
+
+```{dot}
+//| label: fig-threshold
+//| fig-cap: "No value of t keeps every answerable question and refuses every unanswerable one."
+//| fig-alt: "A horizontal axis of nearest similarity from 0.30 to 0.75, with ticks every 0.05. Above it, a row of six blue points labelled answerable, A to F, at 0.71, 0.64, 0.58, 0.52, 0.47 and 0.44. Below that row, a row of four red points labelled unanswerable, U to X, at 0.49, 0.41, 0.36 and 0.30. A dashed grey vertical line at t = 0.45 crosses both rows: F lies just left of it, E right of it, and the red point U lies right of it, between E and D."
+digraph {
+	graph [layout=neato splines=false outputorder=edgesfirst pad="0.6,0.2"]
+	node [shape=point width=0.02 style=invis label=""]
+	a0 [pos="0,0!"]
+	a1 [pos="5.4,0!"]
+	t0 [pos="0,-0.07!"]
+	t1 [pos="0.6,-0.07!"]
+	t2 [pos="1.2,-0.07!"]
+	t3 [pos="1.8,-0.07!"]
+	t4 [pos="2.4,-0.07!"]
+	t5 [pos="3,-0.07!"]
+	t6 [pos="3.6,-0.07!"]
+	t7 [pos="4.2,-0.07!"]
+	t8 [pos="4.8,-0.07!"]
+	t9 [pos="5.4,-0.07!"]
+	u0 [pos="0.6,0!"]
+	u1 [pos="1.2,0!"]
+	u2 [pos="1.8,0!"]
+	u3 [pos="2.4,0!"]
+	u4 [pos="3,0!"]
+	u5 [pos="3.6,0!"]
+	u6 [pos="4.2,0!"]
+	u7 [pos="4.8,0!"]
+	d0 [pos="1.8,0.15!"]
+	d1 [pos="1.8,1.45!"]
+	node [shape=circle width=0.1 height=0.1 fixedsize=true style=filled label=""]
+	A [pos="4.92,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	B [pos="4.08,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	C [pos="3.36,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	D [pos="2.64,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	E [pos="2.04,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	F [pos="1.68,1.1!" color="#1f77b4" fillcolor="#1f77b4"]
+	U [pos="2.28,0.5!" color="#d62728" fillcolor="#d62728"]
+	V [pos="1.32,0.5!" color="#d62728" fillcolor="#d62728"]
+	W [pos="0.72,0.5!" color="#d62728" fillcolor="#d62728"]
+	X [pos="0,0.5!" color="#d62728" fillcolor="#d62728"]
+	node [shape=plaintext margin=0 style="" fontname=Helvetica fontsize=12]
+	lA [pos="4.92,1.3!" label="A" fontcolor="#1f77b4"]
+	lB [pos="4.08,1.3!" label="B" fontcolor="#1f77b4"]
+	lC [pos="3.36,1.3!" label="C" fontcolor="#1f77b4"]
+	lD [pos="2.64,1.3!" label="D" fontcolor="#1f77b4"]
+	lE [pos="2.04,1.3!" label="E" fontcolor="#1f77b4"]
+	lF [pos="1.6,1.3!" label="F" fontcolor="#1f77b4"]
+	lU [pos="2.28,0.7!" label="U" fontcolor="#d62728"]
+	lV [pos="1.32,0.7!" label="V" fontcolor="#d62728"]
+	lW [pos="0.72,0.7!" label="W" fontcolor="#d62728"]
+	lX [pos="0,0.7!" label="X" fontcolor="#d62728"]
+	rA [pos="-0.8,1.1!" label="answerable" fontcolor="#1f77b4"]
+	rU [pos="-0.9,0.5!" label="unanswerable" fontcolor="#d62728"]
+	lt [pos="1.8,1.62!" label="t = 0.45" fontcolor="#7f7f7f"]
+	k0 [pos="0,-0.22!" label="0.30" fontcolor="#333333"]
+	k1 [pos="0.6,-0.22!" label="0.35" fontcolor="#333333"]
+	k2 [pos="1.2,-0.22!" label="0.40" fontcolor="#333333"]
+	k3 [pos="1.8,-0.22!" label="0.45" fontcolor="#333333"]
+	k4 [pos="2.4,-0.22!" label="0.50" fontcolor="#333333"]
+	k5 [pos="3,-0.22!" label="0.55" fontcolor="#333333"]
+	k6 [pos="3.6,-0.22!" label="0.60" fontcolor="#333333"]
+	k7 [pos="4.2,-0.22!" label="0.65" fontcolor="#333333"]
+	k8 [pos="4.8,-0.22!" label="0.70" fontcolor="#333333"]
+	k9 [pos="5.4,-0.22!" label="0.75" fontcolor="#333333"]
+	kx [pos="2.7,-0.5!" label="nearest similarity" fontcolor="#333333"]
+	edge [dir=none color="#333333"]
+	a0 -> a1
+	a0 -> t0
+	u0 -> t1
+	u1 -> t2
+	u2 -> t3
+	u3 -> t4
+	u4 -> t5
+	u5 -> t6
+	u6 -> t7
+	u7 -> t8
+	a1 -> t9
+	d0 -> d1 [color="#7f7f7f" style=dashed]
+}
+```
+
+The dashed line is t = 0.45. Every point on or right of it is kept, every point left of it refused. Among the blue points,
+only F is left of it: an answerable question refused. Among the red ones, U is right of it, between E and D: an
+unanswerable question kept. Moving the line right of U refuses it, but only after the line has passed E and F too.
+
+Run [Step 3 of the lab](l29_lab_rag_tuning.md#step-3-a-similarity-threshold) now; predict its (a) first.
+
+```python
+NONE = [  # ten questions no page answers
+    "Which room does the course meet in?",
+    "Who grades the course's final project?",
+    "What is the instructor's email address?",
+    "When is the first partial exam?",
+    "How do I bake sourdough bread?",
+    "Who won the 2024 World Series?",
+    "How many students passed the course last year?",
+    "What is the weather in Humacao today?",
+    "How many credits is the course worth?",
+    "What textbook does the course use?",
+]
+answerable = list(FACTS) + list(GOLD)           # 30 questions the pages answer
+near = {q: backend.search(q, 1)["similarity"][0] for q in answerable + NONE}
+for t in (0.3, 0.4, 0.45, 0.5, 0.55):
+    kept = sum(near[q] >= t for q in answerable)
+    refused = sum(near[q] < t for q in NONE)
+    print(f"t = {t:.2f}: {kept} of {len(answerable)} answerable kept, "
+          f"{refused} of {len(NONE)} unanswerable refused")
+for question in NONE[-2:]:
+    for t in (0.0, 0.5):
+        reply, sources = ask(question, threshold=t)
+        show(question, reply, sources)
+held = score(threshold=0.5)
+print("right with k = 3 and t = 0.50:", len(held), "of", len(FACTS))
+print("right at t = 0 only:", sorted(set(three) - set(held)))
+print("right at t = 0.50 only:", sorted(set(held) - set(three)))
+```
+
+~~~text
+t = 0.30: 30 of 30 answerable kept, 2 of 10 unanswerable refused
+t = 0.40: 29 of 30 answerable kept, 4 of 10 unanswerable refused
+t = 0.45: 28 of 30 answerable kept, 7 of 10 unanswerable refused
+t = 0.50: 25 of 30 answerable kept, 10 of 10 unanswerable refused
+t = 0.55: 20 of 30 answerable kept, 10 of 10 unanswerable refused
+How many credits is the course worth?
+   -> The course is worth 1 credit.
+      l04_concept_logical_design.md, One-to-many: the key goes to the many side
+      l05_concept_normalization.md, A split that adds rows
+      l03_concept_er_modeling.md, 1. Things, facts and links
+How many credits is the course worth?
+   -> No part of the collection is near enough to answer.
+What textbook does the course use?
+   -> The course uses the textbook "Learning Concepts: Data Lifecycle" by
+      [Author Name].
+      l01_concept_data_lifecycle.md, Learning objectives
+      l03_concept_er_modeling.md, 1. Things, facts and links
+      l27_concept_rag_concepts.md, Learning objectives
+What textbook does the course use?
+   -> No part of the collection is near enough to answer.
+right with k = 3 and t = 0.50: 5 of 10
+right at t = 0 only: []
+right at t = 0.50 only: []
+~~~
+
+The 30 answerable questions are `FACTS` and `GOLD`; the 10 unanswerable ones are `NONE`. Down the table, the answerable
+kept go 30, 29, 28, 25, 20 and the unanswerable refused 2, 4, 7, 10, 10: each row keeps as many or fewer, and refuses as
+many or more, than the row above. No row keeps all 30 and refuses all 10: t = 0.30 keeps the 30 but refuses only 2, and
+t = 0.50 refuses the 10 but keeps 25. The two kinds overlap, as in the toy; the questions where they meet are for the
+lab to show you.
+
+Then the replies. At t = 0 the credits question gets "The course is worth 1 credit.", and the textbook question a
+made-up title by "[Author Name]", each with three sources. At t = 0.50 both get the fixed reply. On the ten questions
+with values, 5 of 10 are right at k = 3 and t = 0.50, as at t = 0, and the last two lines print empty lists: no right
+reply was lost and none was gained.
+
+## 4. The prompt, and choosing
+
+### The prompt {#c4-prompt}
+
+The instruction is part of the prompt, and the language model reads it for every reply, so it is a setting too. Its
+effect on the right replies is measured on the gold set, never assumed. The page question suggests a fix: its parts
+disagree, since its second source quotes a wrong value. `NEAREST` adds to Lesson 27's instruction one line for that
+case: the parts are in order, the nearest to the question first; if they disagree, use the first.
+
+Run [Step 4 of the lab](l29_lab_rag_tuning.md#step-4-the-prompt) now; predict its (a) first.
+
+```python
+NEAREST = ("Answer the question from the context above only, in one sentence.\n"
+           "The parts are in order, the nearest to the question first; "
+           "if they disagree, use the first.\n"
+           "If the context does not hold the answer, reply: I don't know.")
+other = score(threshold=0.5, rule=NEAREST)      # about two minutes
+print("right with Lesson 27's instruction:", len(held), "of", len(FACTS))
+print("right with NEAREST:", len(other), "of", len(FACTS))
+for question in FACTS:
+    if (question in held) != (question in other):
+        reply, sources = ask(question, threshold=0.5, rule=NEAREST)
+        show(question, reply)
+```
+
+~~~text
+right with Lesson 27's instruction: 5 of 10
+right with NEAREST: 2 of 10
+How many connections does PostgreSQL allow at once by default?
+   -> The parts are in order, the nearest to the question first; if they
+      disagree, use the first.
+Which section's last seat do two students try to take at once?
+   -> Section 3.
+How many earthquakes are in the course's saved copy of the catalog?
+   -> I don't know.
+~~~
+
+At Step 3's setting, k = 3 and t = 0.50, Lesson 27's instruction gets 5 of 10 right and `NEAREST` 2 of 10: the line
+written as a fix lowered the count. The cell prints, under `NEAREST`, the reply of each question whose verdict changed.
+The page question is not among them, and it was wrong under Lesson 27's instruction (Step 1, and Step 3 changed no
+verdict), so it is wrong under both. The connections question's reply is no answer at all: the language model
+repeated the new line as its reply. A difference of one question in ten would say little by itself; here too, read the replies that changed
+before deciding. The lab keeps Lesson 27's instruction.
+
+### Choosing, and your collection {#c4-choose}
+
+Choose the three settings per use and per collection, the cheap measurements first. What needs no language model comes
+first: hit@k, the questions whose parts hold the value, and the nearest similarities. The replies, which the language
+model must write one by one, come last. A high threshold suits a use where a wrong value costs more than a refusal.
+Between settings with as many right replies, choose by what the use weighs more: the sources a reader checks, or the
+time.
+
+| Setting | The lab's choice | Its measurement | Choose otherwise when |
+|---|---|---|---|
+| k | 3 | 5 of 10 right, a tie with k = 1; the value in 8 questions' parts against 6 (Step 2) | time counts more than the sources: k = 1, with 260 word pieces against 693 |
+| threshold | t = 0.50 | all 10 unanswerable refused, 25 of 30 answerable kept, no right reply lost or gained (Step 3) | a refusal costs more than a made-up value: a lower t |
+| instruction | Lesson 27's | 5 of 10 right, against 2 with `NEAREST` (Step 4) | another instruction gives more right replies on your gold set |
+
+k = 3 is kept for a reader who checks the sources: with it, the value is in more questions' parts. Your collection gets
+the same cells on your own folder, as
+[Exercise 2 of the lab](l29_lab_rag_tuning.md#exercise-2-another-collection) does with Lessons 25 to 27's pages
+standing for it, and your own gold sets: questions with values, questions with the file that answers each, and
+questions it does not answer. Its similarities and its best k are its own, so the course's 0.50 and 3 are where you
+start measuring, not what you hand in. The project's brief says what to hand in.
+
+## Three more things {#to-read-later}
+
+1. **Settings interact.** Each setting was measured with the others fixed: Step 4 compared the two instructions at Step
+   3's k = 3 and t = 0.50. At another k the two instructions could rank otherwise, so a setting is chosen for the
+   others' values.
+2. **A gold set used to choose is no longer a fair test.** The settings were chosen because they did well on these
+   questions, so their count on them flatters them. Keep a few questions aside, never used to choose, and count them
+   once, at the end.
+3. **Other means, not run here.** A reranker, a second model that orders the k parts again before they reach the
+   prompt; keyword and meaning search together, the two that [Lesson 25](l25_concept_text_embeddings.qmd) compared;
+   and a larger language model.
+
+## Common errors {#common-errors}
+
+Five ways to choose a setting with no evidence, each with its fix:
+
+1. **Two settings changed at once.** A count that moves cannot then be given to either. Change one and keep the others,
+   as Step 4 does at Step 3's k and t.
+2. **hit@k taken for right replies.** In Step 2, hit@1 is 0.80, below hit@3's 0.90, yet both k get 5 of 10 right
+   replies. Count the replies.
+3. **A threshold chosen from answerable questions only.** Nothing then shows what it lets through. Measure questions it
+   should refuse too, as `NONE` does.
+4. **`>` written for "at least".** A question whose nearest similarity equals t is then refused: with t = 0.44 in
+   section 3's example, F. Write `>=`.
+5. **An instruction adopted because it reads well.** `NEAREST` reads as a fix and lowered the right replies from 5 to 2
+   in Step 4. Measure it.
+
+## A frequent question {#a-frequent-question}
+
+**"Why not give the language model every part above the threshold?"** More parts cost word pieces, and time for each
+reply, and from k = 1 to k = 3 they did not raise the right replies here. In Step 2, with k = 10 every question's parts
+hold its value, 10 of 10, but its prompts average 2207 word pieces, about three times k = 3's 693. Holding is not
+answering: at k = 3 the parts hold the value for 8 questions, and 5 replies are right. And the language model reads
+every part for every reply. So k caps the number of parts, and the threshold drops the far ones among them.
+
+## Exercises
+
+- In the [lab](l29_lab_rag_tuning.md), after its four steps, two tasks: *the page question at each k*
+  ([Exercise 1 of the lab](l29_lab_rag_tuning.md#exercise-1-the-page-question-at-each-k)), on what each part added
+  does to one reply; and *another collection*
+  ([Exercise 2 of the lab](l29_lab_rag_tuning.md#exercise-2-another-collection)), the same cells on another folder.
+- In the [exercises with solutions](l29_exercises_rag_tuning.qmd), by hand and with one SQL box:
+    - *The settings by hand*: [Exercise 1 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-1-basic), the
+      answering program by hand; [Exercise 2 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-2-basic),
+      choosing k by hand; [Exercise 3 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-3-intermediate), a
+      threshold by hand; and
+      [Exercise 4 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-4-intermediate), the threshold table in
+      SQL.
+    - *Reading a measurement*:
+      [Exercise 5 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-5-intermediate), more parts, other
+      replies; and [Exercise 6 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-6-intermediate), two
+      instructions.
+    - *Choosing*: [Exercise 7 on the exercise page](l29_exercises_rag_tuning.qmd#exercise-7-advanced), SolarIsla, a
+      solar installer.
+
+## Summary
+
+| Concept | When | Call / formula |
+|---|----|---------------|
+| **The answering program on the backend** | the final project's replies | Lesson 27's answering pipeline on Lesson 28's backend: it calls only `search`, puts each part in the prompt under its file and section, and shows those files and sections under the reply as its sources; it knows which parts it gave, not which the language model used; `ask(question, k, threshold, rule)` |
+| **Setting, tuning** | before any setting is chosen | a RAG system's settings are k, a similarity threshold and the prompt; tuning chooses each by a measurement on one gold set, one setting changed at a time, the count read with the replies that changed; greedy replies are the same for the same prompt on one machine, so `generate` keeps each reply in `REPLIES` and sends only prompts not seen before; `score(k, threshold, rule)` |
+| **k, measured** | how many parts | with exact search, which orders the parts the same way at every k, the k nearest are among the k + 1 nearest, so hit@k and the questions whose parts hold the value never fall as k grows; right replies can rise, stay or fall; each part adds its word pieces to the prompt: $w_0+w_1+\dots+w_k$ |
+| **Similarity threshold** | which parts are near enough | only the parts, of the k nearest, whose similarity is at least t; when even the nearest is below t, the question is refused: the fixed reply, nothing sent to the language model; t chosen from answerable and unanswerable questions' nearest similarities; a higher t refuses as many or more of both, and the two can overlap; `found["similarity"] >= threshold` |
+| **The prompt, measured** | which instruction | an instruction's effect on the right replies is measured on the gold set, never assumed: one that reads as an improvement can lower the count; a difference of one or two questions out of ten is read in the replies that changed; `score(..., rule=NEAREST)` |
+| **Choosing the settings** | per use, per collection | what needs no language model first (hit@k, the parts holding the value, the nearest similarities), then the replies; a high threshold where a wrong value costs more than a refusal; at a tie, the sources a reader checks or the time; measured again on another collection, whose similarities and best k are its own |
+
+## Key points
+
+- A threshold gives the language model only those of the k nearest parts whose similarity is at least t, and refuses,
+  with a fixed reply, a question whose nearest part is below t; a higher t refuses as many or more of the questions the
+  collection cannot answer, and of those it can.
+- With exact search, which orders the parts the same way at every k, more parts never lower hit@k or the questions
+  whose parts hold the value, and each part adds word pieces the language model reads for every reply; right replies
+  can rise, stay or fall.
+- A wrong reply whose parts given hold the value is a generation failure, whatever k: the value was there and the
+  language model did not give it; a part added or removed can turn it right or wrong again, so each fix (the text
+  corrected, the instruction, k, the threshold) is measured.
+- Choose k, the threshold and the prompt per use and per collection by measurements on one gold set, one at a time,
+  cheapest first; weigh a wrong value against a refusal, and the sources against time.
+
+## Where to go deeper
+
+Optional: what the exercises need is on this page.
+
+- LanceDB, ["Vector Search"](https://docs.lancedb.com/search/vector-search): a search for a vector's nearest rows, its
+  k and its other options.
+- Hugging Face, ["Generation strategies"](https://huggingface.co/docs/transformers/generation_strategies): greedy
+  decoding, the strategy used here, and the strategies that sample.

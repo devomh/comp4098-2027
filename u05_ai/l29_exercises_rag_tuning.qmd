@@ -1,0 +1,520 @@
+---
+title: "Tuning RAG: k, a Similarity Threshold and the Prompt, Measured on a Gold Set: exercises"
+unit: "V"
+lesson: 29
+type: exercises
+tags: [RAG, tuning, top-k, similarity threshold, prompt, gold set, hit@k, word pieces, DuckDB]
+difficulty: intermediate
+---
+
+# Tuning RAG: k, a Similarity Threshold and the Prompt, Measured on a Gold Set: exercises
+
+> **Concept page:** [Tuning RAG: k, a Similarity Threshold and the Prompt, Measured on a Gold Set](l29_concept_rag_tuning.qmd).
+> Read it first. The [lab](l29_lab_rag_tuning.md) connects the language model to the backend and measures each setting on
+> the course's own pages.
+
+Try each exercise before you open its solution. Exercise 4 has a box that runs DuckDB inside this page: nothing to
+install, save or send. Everything else is worked by hand, and no model runs in the page. Every collection, similarity,
+reply and count on this page is made up.
+
+The notation is the concept page's. A question's $k$ nearest parts $p_1, \dots, p_k$ have similarities
+$s_1 \ge \dots \ge s_k$, with two decimals, as `search` rounds them. With a threshold $t$, the parts given to the
+language model are the $p_i$ with $s_i \ge t$, and the question is refused when $s_1 < t$. A prompt's word pieces are
+$w_0 + w_1 + \dots + w_k$: $w_0$ the prompt with no part (the instruction and the question), $w_i$ part $i$'s.
+
+## The settings by hand
+
+#### Exercise 1 (Basic)
+
+A museum answers visitors' questions from its guides with the answering program of the lab, at $k = 3$. For two
+questions, `search` returns these three parts:
+
+| question | file | section | similarity |
+|----------|------|---------|--:|
+| How much does a student ticket cost? | `tickets.md` | Prices | $0.71$ |
+| | `tickets.md` | Discounts | $0.58$ |
+| | `tours.md` | Group tours | $0.46$ |
+| Can I bring my dog? | `visits.md` | Rules | $0.44$ |
+| | `hours.md` | Holidays | $0.31$ |
+| | `tours.md` | Group tours | $0.29$ |
+
+When no part passes the threshold, the program gives the fixed reply "No part of the collection is near enough to
+answer."
+
+**(a)** With the threshold at $0.50$: for each question, the parts given to the language model and the sources shown under its reply,
+or the reply.
+
+**(b)** The same with the threshold at $0.45$.
+
+**(c)** The highest $t$ at which the dog question gets a part, and that part's source.
+
+**(d)** Four replies from the museum's gold set, with the value each should hold:
+
+| reply | value |
+|-------|--:|
+| A student ticket costs 12 dollars. | $12$ |
+| The museum holds about 1,200 objects. | $1200$ |
+| It opens at 9.30 in the morning. | $9$ |
+| Group tours need three weeks' notice. | $3$ |
+
+Apply [Lesson 27](l27_concept_rag_concepts.qmd)'s rule for a right reply to them: which are right, and how many?
+
+::: {.solucion}
+**Answer:** (a) The ticket question: `tickets.md`, Prices and `tickets.md`, Discounts; the dog question: "No part of the
+collection is near enough to answer." (b) The ticket question: `tickets.md`, Prices, `tickets.md`, Discounts and
+`tours.md`, Group tours; the dog question: "No part of the collection is near enough to answer." (c) $t = 0.44$:
+`visits.md`, Rules. (d) The first and the second are right, the third and the fourth are not: $2$ of $4$.
+
+**(a)** Of the $k$ nearest parts, those whose similarity is at least $t$ are given; when even the nearest is below $t$,
+the question is refused ([section 3 of the concept page](l29_concept_rag_tuning.qmd#c3-threshold)).
+
+- The ticket question: $0.71 \ge 0.50$ and $0.58 \ge 0.50$, so Prices and Discounts are given; $0.46 < 0.50$, so Group
+  tours is not. The prompt holds the two parts, each under its file and section, and the same two are shown under the
+  reply as its sources ([section 1 of the concept page](l29_concept_rag_tuning.qmd#c1-connect)).
+- The dog question: its nearest part has $s_1 = 0.44 < 0.50$, so it is refused. The program writes the fixed reply
+  itself: nothing is sent to the language model, and no source is shown.
+
+**(b)** At $t = 0.45$ the ticket question's third part passes too, $0.46 \ge 0.45$: three parts given and three sources
+shown. The dog question is still refused, $0.44 < 0.45$.
+
+**(c)** The dog question gets a part when $s_1 \ge t$, that is $0.44 \ge t$. The highest such $t$ is $0.44$ itself: at
+$t = 0.44$ the part `visits.md`, Rules is given, since a part at exactly $t$ passes, and the other two, $0.31$ and
+$0.29$, are not.
+
+**(d)** Lesson 27's rule: a reply is right when it holds the value in digits, commas removed, with no digit or point just
+before it and no digit or decimal part just after it.
+
+- "A student ticket costs 12 dollars.": $12$, then a space: right.
+- "The museum holds about 1,200 objects.": with the comma removed, $1200$: right.
+- "It opens at 9.30 in the morning.": the $9$ is followed by the decimal part $.30$, so the number the reply gives is
+  $9.30$, not the value $9$: not right.
+- "Group tours need three weeks' notice.": "three" is a word, with no digit, so the rule finds no $3$: not right by the
+  rule, though a reader would call the reply right. The rule misses a right value written in words.
+
+$$
+\begin{aligned}
+1 + 1 + 0 + 0 &= 2 && \text{right replies, of 4}
+\end{aligned}
+$$
+:::
+
+::: {.error-comun}
+"At $t = 0.44$ the dog question is still refused: its nearest part is not above $0.44$." **Incorrect:** a part is given
+when its similarity is *at least* $t$, and $0.44 \ge 0.44$. At $t = 0.44$ the part `visits.md`, Rules is given; the
+question is refused at any $t$ above $0.44$, so at $0.45$ and $0.50$.
+:::
+
+#### Exercise 2 (Basic)
+
+A gold set has eight questions. For each, the rank, among its five nearest parts, of the first part that holds the value
+(none: no part of the five holds it):
+
+| question | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 |
+|----------|--:|--:|--:|--:|--:|--:|--:|--:|
+| rank | $2$ | $1$ | $3$ | none | $1$ | $5$ | $1$ | $2$ |
+
+The prompt with no part has $w_0 = 80$ word pieces, each part adds $w_i = 210$, the reply needs $48$ word pieces kept for
+it, and the language model's window holds $1500$.
+
+**(a)** For $k$ of $1$, $3$ and $5$: the questions whose $k$ parts hold the value.
+
+**(b)** The prompt's word pieces for each of those $k$, and the largest $k$ that fits the window with the reply's word
+pieces kept.
+
+**(c)** The right replies were counted at each of those $k$: $3$ of $8$ with one part, $5$ of $8$ with three, $5$ of
+$8$ with five. Choose $k$ and say what it saves.
+
+::: {.solucion}
+**Answer:** (a) $3$, $6$ and $7$ of $8$. (b) $290$, $710$ and $1130$ word pieces; $k = 6$. (c) $k = 3$; it saves $420$
+word pieces in each prompt against $k = 5$.
+
+**(a)** A question's $k$ parts hold the value when its rank is at most $k$ ([section 2 of the concept
+page](l29_concept_rag_tuning.qmd#c2-k)):
+
+- $k = 1$: Q2, Q5 and Q7, $3$ of $8$;
+- $k = 3$: those and Q1, Q3 and Q8 (Q3's rank is $3$ itself), $6$ of $8$;
+- $k = 5$: those and Q6, $7$ of $8$. Q4 has no part holding its value among the five: no $k$ up to $5$ brings it.
+
+**(b)** The prompt holds $w_0$ and one $w_i$ for each part:
+
+$$
+\begin{aligned}
+80 + 210 &= 290 && \text{one part} \\
+80 + 3 \cdot 210 &= 710 && \text{three parts} \\
+80 + 5 \cdot 210 &= 1130 && \text{five parts}
+\end{aligned}
+$$
+
+The reply's word pieces are kept out of the window, and the prompt takes the rest:
+
+$$
+\begin{aligned}
+1500 - 48 &= 1452 && \text{room for the prompt} \\
+80 + 6 \cdot 210 &= 1340 && \text{six parts: fits} \\
+80 + 7 \cdot 210 &= 1550 && \text{seven parts: does not fit}
+\end{aligned}
+$$
+
+**(c)** $k = 3$ has as many right replies as $k = 5$, $5$ of $8$, and more than $k = 1$:
+
+$$
+\begin{aligned}
+1130 - 710 &= 420 && \text{word pieces saved in each prompt}
+\end{aligned}
+$$
+
+The language model reads those $420$ word pieces fewer for each reply. $k = 5$ gives Q6's value to the language model,
+yet the count of right replies does not rise. The largest $k$ that fits, $6$, is a limit, not a choice: its replies were never counted.
+:::
+
+::: {.error-comun}
+"With $k = 3$ the prompt holds $3 \cdot 210 = 630$ word pieces." **Incorrect:** the prompt with no part already has the
+instruction and the question, $w_0 = 80$. The prompt holds $80 + 630 = 710$.
+:::
+
+#### Exercise 3 (Intermediate)
+
+A gold set has eight questions the collection answers (answerable) and six it does not (unanswerable). The nearest
+similarity $s_1$ of each:
+
+| questions | nearest similarities |
+|-----------|----------------------|
+| answerable | $0.72$, $0.66$, $0.61$, $0.57$, $0.53$, $0.50$, $0.46$, $0.41$ |
+| unanswerable | $0.52$, $0.44$, $0.39$, $0.33$, $0.27$, $0.21$ |
+
+**(a)** For each $t$ of $0.40$, $0.45$, $0.50$ and $0.55$: the answerable questions kept and the unanswerable ones
+refused.
+
+**(b)** The lowest $t$, in hundredths, that refuses all six unanswerable questions, and how many answerable ones it keeps.
+
+**(c)** Why does no $t$ keep all eight answerable questions and refuse all six unanswerable ones? What does the nearest
+unanswerable question get at the third $t$, $0.50$?
+
+::: {.solucion}
+**Answer:** (a) The table below. (b) $t = 0.53$, which keeps $5$ of $8$. (c) The unanswerable question at $0.52$ is
+nearer than three answerable ones, at $0.50$, $0.46$ and $0.41$; at $t = 0.50$ it is not refused, and its parts reach
+the language model, which may write a made-up value.
+
+| $t$ | answerable kept | unanswerable refused |
+|--:|--:|--:|
+| $0.40$ | $8$ of $8$ | $4$ of $6$ |
+| $0.45$ | $7$ of $8$ | $5$ of $6$ |
+| $0.50$ | $6$ of $8$ | $5$ of $6$ |
+| $0.55$ | $4$ of $8$ | $6$ of $6$ |
+
+**(a)** An answerable question is kept when $s_1 \ge t$; an unanswerable one is refused when $s_1 < t$. Each count is
+on its own set:
+
+- $t = 0.40$: every answerable question is at least $0.40$; the unanswerable $0.39$, $0.33$, $0.27$, $0.21$ are below it;
+- $t = 0.45$: $0.41$ is no longer kept; $0.44$ is now refused;
+- $t = 0.50$: $0.46$ is no longer kept, and $0.50$ is kept, since it is exactly $t$; $0.52$ is not refused;
+- $t = 0.55$: $0.53$ and $0.50$ are no longer kept; $0.52$ is now refused.
+
+A higher $t$ refuses as many questions or more of both kinds: the answerable kept fall from $8$ to $4$ while the
+unanswerable refused rise from $4$ to $6$.
+
+**(b)** The highest unanswerable similarity is $0.52$, so all six are refused when $0.52 < t$: in hundredths, $t =
+0.53$. It keeps the answerable $0.72$, $0.66$, $0.61$, $0.57$ and $0.53$, the last since $0.53 \ge 0.53$: $5$ of $8$.
+
+**(c)** Keeping all eight needs $t \le 0.41$, the lowest answerable similarity; refusing all six needs $t > 0.52$, the
+highest unanswerable one. Both cannot hold, since $0.52 > 0.41$. A similarity measures how near the embedding model puts
+a part's text to the question, by meaning as [Lesson 25](l25_concept_text_embeddings.qmd) measured it, not whether the
+part answers it: an unanswerable question can have parts nearer than an answerable question's. A threshold judges
+nearness, not truth. At $t = 0.50$, the question at $0.52$ is not refused: its parts at $0.50$ or above are given to the language
+model, which may write a made-up value from them.
+:::
+
+::: {.error-comun}
+"At $t = 0.50$, the answerable question at $0.50$ is refused: its similarity is not above $t$." **Incorrect:** "at least
+$t$" is $s_1 \ge t$, not $s_1 > t$. At $t = 0.50$ that question is kept, and the count is $6$ of $8$, not $5$.
+:::
+
+#### Exercise 4 (Intermediate)
+
+The nearest similarities of ten questions, and three thresholds, are in two tables:
+
+| question | answerable | similarity |
+|----------|-----------|--:|
+| q1 | true | $0.68$ |
+| q2 | true | $0.61$ |
+| q3 | true | $0.55$ |
+| q4 | true | $0.50$ |
+| q5 | true | $0.47$ |
+| q6 | true | $0.39$ |
+| q7 | false | $0.52$ |
+| q8 | false | $0.45$ |
+| q9 | false | $0.33$ |
+| q10 | false | $0.24$ |
+
+: `nearest (question VARCHAR, answerable BOOLEAN, similarity DOUBLE)`
+
+::: {style="max-width: 12em"}
+| t |
+|--:|
+| $0.4$ |
+| $0.5$ |
+| $0.6$ |
+
+: `thresholds (t DOUBLE)`
+:::
+
+::: {.sql-data name=tuning}
+```sql
+CREATE TABLE nearest (question VARCHAR, answerable BOOLEAN, similarity DOUBLE);
+INSERT INTO nearest VALUES
+  ('q1', true, 0.68), ('q2', true, 0.61), ('q3', true, 0.55),
+  ('q4', true, 0.5), ('q5', true, 0.47), ('q6', true, 0.39),
+  ('q7', false, 0.52), ('q8', false, 0.45), ('q9', false, 0.33),
+  ('q10', false, 0.24);
+CREATE TABLE thresholds (t DOUBLE);
+INSERT INTO thresholds VALUES (0.4), (0.5), (0.6);
+```
+:::
+
+In the box, write one query that returns one row for each $t$: `t`, the answerable questions kept (`kept`) and the
+unanswerable ones refused (`refused`), in the order of `t`. Pair each question with each threshold by a `CROSS JOIN`
+([Lesson 15](../u02_analytical/l15_concept_data_at_scale.qmd)), and count each kind with `count(*) FILTER (WHERE ...)`,
+which counts only the group's rows that its `WHERE` keeps
+([Lesson 12](../u02_analytical/l12_concept_aggregation.qmd#to-read-later)).
+
+::: {.sql-box engine=duckdb data=tuning ordered=yes}
+```sql
+SELECT t
+FROM nearest
+CROSS JOIN thresholds
+GROUP BY t
+ORDER BY t;
+```
+
+```{.sql .wrong}
+SELECT t,
+       count(*) FILTER (WHERE answerable AND similarity > t) AS kept,
+       count(*) FILTER (WHERE NOT answerable AND similarity < t) AS refused
+FROM nearest
+CROSS JOIN thresholds
+GROUP BY t
+ORDER BY t;
+```
+
+```{.sql .wrong}
+SELECT t,
+       count(*) FILTER (WHERE answerable AND similarity >= t) AS kept,
+       count(*) FILTER (WHERE similarity < t) AS refused
+FROM nearest
+CROSS JOIN thresholds
+GROUP BY t
+ORDER BY t;
+```
+:::
+
+::: {.solucion}
+**Answer:** three rows, in the order of `t`: $(0.4, 5, 2)$, $(0.5, 4, 3)$, $(0.6, 2, 4)$.
+
+The `CROSS JOIN` gives each of the ten questions once for each threshold, $30$ rows; `GROUP BY t` makes one group for
+each threshold, and each `FILTER` counts its own rows of the group: kept, the answerable rows at least $t$; refused, the
+unanswerable rows below $t$.
+
+```sql
+SELECT t,
+       count(*) FILTER (WHERE answerable AND similarity >= t) AS kept,
+       count(*) FILTER (WHERE NOT answerable AND similarity < t) AS refused
+FROM nearest
+CROSS JOIN thresholds
+GROUP BY t
+ORDER BY t;
+```
+
+~~~text
+t    kept  refused
+0.4  5     2
+0.5  4     3
+0.6  2     4
+~~~
+
+The order of the rows counts here: `ORDER BY t`. Another query that returns the same rows is right too, such as one with
+`sum(CASE WHEN ... THEN 1 ELSE 0 END)` in place of each `FILTER`. A threshold that keeps no question still gets its row,
+with $0$: `count(*)` over a group with no matching row is $0$.
+:::
+
+::: {.error-comun}
+`similarity > t` in the count of kept. **Incorrect:** "at least $t$" is `>=`. With `>`, q4, at exactly $0.5$, is lost at
+$t = 0.5$, and that row reads $3$ kept, not $4$.
+:::
+
+## Reading a measurement
+
+#### Exercise 5 (Intermediate)
+
+Six questions were asked with one part and with three ($k$ of $1$ and of $3$), everything else the same. For each: whether its parts hold the
+value, and whether the reply is right.
+
+| question | one part: holds | one part: right | three parts: holds | three parts: right |
+|----------|:--:|:--:|:--:|:--:|
+| Q1 | yes | yes | yes | no |
+| Q2 | no | no | yes | yes |
+| Q3 | yes | yes | yes | yes |
+| Q4 | no | no | no | no |
+| Q5 | yes | no | yes | no |
+| Q6 | no | no | yes | no |
+
+With three parts, Q1's third part quotes last year's price. Q1's right part has similarity $0.69$, the old price's part
+$0.55$.
+
+**(a)** The right replies at each $k$.
+
+**(b)** The retrieval failures and the generation failures at each $k$.
+
+**(c)** The questions whose verdict changed (right at one $k$ only), why each changed, and a fix for Q1.
+
+::: {.solucion}
+**Answer:** (a) $2$ of $6$ at $k = 1$ and $2$ of $6$ at $k = 3$. (b) At $k = 1$: $3$ retrieval failures and $1$
+generation failure; at $k = 3$: $1$ retrieval failure and $3$ generation failures. (c) Q1 and Q2: Q2 gained, its value
+reached at $k = 3$; Q1 lost, the old price added, a generation failure. For Q1: correct the old text, or a threshold
+above $0.55$ and not above $0.69$, or $k = 1$, each measured again on all six questions.
+
+**(a)** $k = 1$: Q1 and Q3. $k = 3$: Q2 and Q3. The same count, on other questions.
+
+**(b)** A wrong reply is a retrieval failure when no part given holds the value, and a generation failure when one does
+([Lesson 27](l27_concept_rag_concepts.qmd)):
+
+- $k = 1$: Q2, Q4 and Q6 are wrong with no part holding the value, retrieval failures; Q5 is wrong with it, a generation
+  failure;
+- $k = 3$: Q4 alone is a retrieval failure; Q1, Q5 and Q6 are generation failures. Q6's verdict did not change, but its
+  failure did: its value now reaches the language model, which still replies wrong.
+
+**(c)** A tie in the count is not "no change": two verdicts changed
+([section 2 of the concept page](l29_concept_rag_tuning.qmd#c2-k)).
+
+- Q2, wrong at $k = 1$ and right at $k = 3$: its value is in a part that $k = 3$ adds, so a retrieval failure was fixed.
+- Q1, right at $k = 1$ and wrong at $k = 3$: the value was already given, and the part added quotes another price. More
+  parts made a generation failure.
+
+Fixes for Q1, each measured again on all six questions:
+
+- correct the old text in the collection, so no part quotes last year's price;
+- a threshold $t$ with $0.55 < t \le 0.69$: the right part passes and the old price's does not. Other questions' parts
+  can be dropped or refused too, so the six are counted again;
+- $k = 1$: Q1 is right again, but Q2 is lost, and the count is $2$ of $6$ once more.
+:::
+
+::: {.error-comun}
+"At $k = 3$, Q1 is a retrieval failure: it found the wrong price." **Incorrect:** a retrieval failure has no part holding
+the value. Q1's first part holds it at $k = 3$, so its wrong reply is a generation failure, and so is Q6's.
+:::
+
+#### Exercise 6 (Intermediate)
+
+Two instructions, A and B, were measured on the same ten questions, everything else the same:
+
+| question | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|----------|---|---|---|---|---|---|---|---|---|---|
+| A | right | wrong | right | right | wrong | right | wrong | right | right | wrong |
+| B | right | right | right | right | right | right | wrong | wrong | right | wrong |
+
+**(a)** Each instruction's right replies.
+
+**(b)** The questions that are right with one instruction only.
+
+**(c)** A colleague says that B is better and switches to it. Judge.
+
+::: {.solucion}
+**Answer:** (a) A: $6$ of $10$; B: $7$ of $10$. (b) Right with B only: questions 2 and 5; right with A only:
+question 8. (c) Not yet decided: B is ahead by one question, net of three that changed. Read those three replies, and
+measure both instructions on more questions before switching, or keep A with the reason stated.
+
+**(a)** A is right on questions 1, 3, 4, 6, 8 and 9; B on questions 1 to 6 and 9.
+
+**(b)** Questions 2 and 5 are wrong with A and right with B; question 8 is right with A and wrong with B. The other seven
+have the same verdict with both.
+
+**(c)** These ten questions do not show that B is better: the count says B is ahead by $7 - 6 = 1$, and that one is
+the net of three questions that changed, two gained and one lost. A difference of one
+question out of ten is read in the replies that changed before deciding ([section 4 of the concept
+page](l29_concept_rag_tuning.qmd#c4-prompt)): what did B change in questions 2 and 5, and why did question 8 turn wrong?
+Then both are measured on more questions. Until then, switching or keeping A are both choices to state with their reason.
+:::
+
+::: {.error-comun}
+"B has $7$ right and A $6$: B is better." **Incorrect:** the totals hide that three questions changed. A gain of one of
+ten is not a proof; it is a reason to read those three replies.
+:::
+
+## Choosing
+
+#### Exercise 7 (Advanced)
+
+SolarIsla, a solar installer, answers customers from the $140$ support guides on its website, with a RAG system on a CPU
+server. A wrong value (a breaker's amperes, a warranty's years) can damage equipment or a claim; a refused question goes
+to a phone line, open on weekdays. Its gold set has $20$ answerable and $10$ unanswerable questions. It measured, one
+setting at a time:
+
+| $k$ | hit@k | right replies | word pieces |
+|--:|--:|--:|--:|
+| $1$ | $0.75$ | $11$ of $20$ | $280$ |
+| $3$ | $0.90$ | $13$ of $20$ | $720$ |
+| $5$ | $0.95$ | $12$ of $20$ | $1160$ |
+
+| $t$ | answerable kept | unanswerable refused |
+|--:|--:|--:|
+| $0.40$ | $20$ of $20$ | $5$ of $10$ |
+| $0.50$ | $18$ of $20$ | $9$ of $10$ |
+| $0.55$ | $15$ of $20$ | $10$ of $10$ |
+
+At $k = 3$, instruction A has $13$ of $20$ right replies and instruction B $12$ of $20$.
+
+Choose, and justify from the measurements: **(a)** $k$; **(b)** $t$; **(c)** the instruction; **(d)** what to measure
+again after the guides change.
+
+::: {.solucion}
+**Answer:** $k = 3$, $t = 0.55$ and instruction A, with what to measure again in (d).
+
+**(a)** $k = 3$, the most right replies, $13$ of $20$. $k = 5$ has the highest hit@k, $0.95$, but one right reply fewer,
+$12$ of $20$, and $1160 - 720 = 440$ word pieces more in each prompt: the two parts it adds raise hit@k, yet the right
+replies fall, so at least one reply that $k = 3$ got right turned wrong. $k = 1$ reads the fewest word pieces but has
+$11$ of $20$.
+
+**(b)** $t = 0.55$, the highest of the three: all ten unanswerable questions refused, $15$ of $20$ answerable ones kept.
+For SolarIsla a made-up value costs more than a call: an unanswerable question that is not refused reaches the language
+model, which may write a breaker's amperes no guide gives. At $t = 0.50$ one unanswerable question gets through, and at
+$t = 0.40$ five do. The price is the five answerable questions refused: they go to the phone line. Before adopting
+$t = 0.55$, count the right replies at $k = 3$ and that $t$, as [Step 3 of the lab](l29_lab_rag_tuning.md#step-3-a-similarity-threshold) did at its threshold: a refused
+question goes to the phone line even if its reply was right.
+
+**(c)** A, by one question: $13$ against $12$ of $20$. That is thin, and the choice says so: read the replies that
+changed, and keep measuring both as the gold set grows ([section 4 of the concept
+page](l29_concept_rag_tuning.qmd#c4-choose)).
+
+**(d)** After each ingestion of the changed guides, first what needs no language model: hit@k and the nearest
+similarities of the answerable and the unanswerable questions; then the right replies. That is
+[Lesson 28](l28_concept_rag_backend.qmd)'s regression check, the gold set after each ingestion against the run before.
+New texts can move the nearest similarities, so the threshold and the best $k$ are measured again with them.
+:::
+
+## Special cases and common errors
+
+::: {.error-comun}
+"A part at exactly $t$ is dropped." **Incorrect:** a part is given when its similarity is at least $t$, $s_i \ge t$. At
+$t = 0.44$ the dog question of Exercise 1 gets its part at $0.44$, and in Exercise 3 the answerable question at $0.50$
+is kept at $t = 0.50$.
+:::
+
+::: {.error-comun}
+"The prompt's word pieces are $k \cdot w_i$." **Incorrect:** the prompt with no part has its own word pieces, $w_0$, the
+instruction and the question. In Exercise 2, $k = 3$ gives $80 + 3 \cdot 210 = 710$, not $630$.
+:::
+
+::: {.error-comun}
+"Refused: every question below $t$." **Incorrect:** the count of refused is the unanswerable questions below $t$; an
+answerable question below $t$ is refused too, but it is one the count of kept has lost. In Exercise 4, counting every question below $t$ gives $3$ refused at $t = 0.4$, not $2$: q6 is answerable.
+:::
+
+::: {.error-comun}
+"More parts turned the reply wrong: a retrieval failure." **Incorrect:** when the parts given still hold the value, the
+wrong reply is a generation failure. In Exercise 5, Q1 at $k = 3$ has its right part and last
+year's price: the part added made the reply wrong.
+:::
+
+::: {.error-comun}
+"One question more of ten proves the new instruction better." **Incorrect:** a difference of one is the net of the
+questions that changed, three in Exercise 6. Read those replies, and measure on more questions, before deciding.
+:::
