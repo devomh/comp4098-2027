@@ -37,10 +37,10 @@ install.
 | Module | Lessons | What you will do |
 |-----------|---|--------------------|
 | 1. [Relational Foundations & Transactional SQL](u01_relational/l01_concept_data_lifecycle.qmd) | L01-L08 | Model a problem with entities and relationships, normalize it to third normal form, and build it in PostgreSQL with constraints and transactions |
-| 2. Analytical SQL & Architecture | L09-L16 | Compare row and column storage; query files with DuckDB; use joins, aggregations, window functions and CTEs; measure PostgreSQL against DuckDB on a large table |
-| 3. NoSQL and Flexible Data Models | L17-L20 | Weigh the trade-offs of distributed systems; model nested data as documents; query it with MongoDB's aggregation pipeline |
-| 4. Security and Data Access | L21-L24 | Build a cache with Redis; carry out an SQL injection in the lab and close the hole; organize database access with connection pools, DAOs and SQLAlchemy |
-| 5. Modern Architectures & AI | L25-L30 | Turn text into embeddings, search it by similarity, and build the final project, a system that answers questions about your own data |
+| 2. [Analytical SQL & Architecture](u02_analytical/l09_concept_row_column_stores.qmd) | L09-L16 | Compare row and column storage; query files with DuckDB; use joins, aggregations, window functions and CTEs; measure PostgreSQL against DuckDB on a large table |
+| 3. [NoSQL and Flexible Data Models](u03_nosql/l17_concept_cap_theorem.qmd) | L17-L20 | Weigh the trade-offs of distributed systems; model nested data as documents; query it with MongoDB's aggregation pipeline |
+| 4. [Security and Data Access](u04_data_access/l21_concept_redis_cache.qmd) | L21-L24 | Build a cache with Redis; carry out an SQL injection in the lab and close the hole; organize database access with connection pools, DAOs and SQLAlchemy |
+| 5. [Modern Architectures & AI](u05_ai/l25_concept_text_embeddings.qmd) | L25-L30 | Turn text into embeddings, search it by similarity, and build the final project, a system that answers questions about your own data |
 
 ## Running the labs
 
